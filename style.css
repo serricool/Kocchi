@@ -1,0 +1,89 @@
+/* Couleurs : les mêmes bornes que dans app.js (glace, orange, rouge). */
+:root {
+  --ice: #cbe9f5; --navy: #07263f; --orange: #ff8b1e;
+  --high: calc(env(safe-area-inset-top) + 6px); --low: max(24px, calc(env(safe-area-inset-bottom) + 14px)); --side: 28px;
+  --digit: min(74vw, 36vh);
+  font: 400 19px/1.25 -apple-system, system-ui, sans-serif; -webkit-text-size-adjust: 100%;
+}
+* { box-sizing: border-box; margin: 0; }
+[hidden] { display: none !important; }
+html, body { height: 100%; overflow: hidden; background: var(--ice); color: var(--navy); overscroll-behavior: none; -webkit-tap-highlight-color: transparent; -webkit-user-select: none; user-select: none; }
+button, a, input { font: inherit; color: inherit; }
+button { border: 0; border-radius: 0; background: none; padding: 0; cursor: pointer; touch-action: manipulation; text-align: left; }
+:focus-visible { outline: 3px solid currentColor; outline-offset: -3px; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.layer { position: fixed; inset: var(--note, 0px) 0 0; overflow: hidden; }
+.busy, .settling { pointer-events: none; }
+.noted { --high: 6px; }
+b { font-weight: 700; }
+.big, #num { font-weight: 800; letter-spacing: -.07em; line-height: .8; font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+/* Choix : trois bandes qui remplissent l'écran. */
+#bands { position: absolute; inset: 0; overflow: hidden; }
+#top { position: absolute; top: var(--high); left: var(--side); right: var(--side); display: flex; justify-content: space-between; align-items: center; min-height: 44px; font-size: 17px; font-weight: 600; font-variant-numeric: tabular-nums; transition: color .6s; }
+#top button { min-height: 44px; font-weight: 600; }
+.band { position: absolute; left: 0; width: 100%; overflow: hidden; transition: color .6s; }
+.in { position: absolute; left: var(--side); right: var(--side); bottom: 24px; }
+#bands .band:last-child .in { bottom: var(--low); }
+.row { display: flex; align-items: flex-end; margin-bottom: 14px; }
+.band .big { font-size: min(28.7vw, 13.5vh); margin-left: -.05em; transform-origin: center; will-change: transform; }
+.km { font-weight: 600; margin-left: 12px; line-height: 1; }
+.dir { margin-left: auto; padding-left: 10px; line-height: 1.1; text-align: right; }
+.label { display: block; }
+.label b, .label span { display: block; line-height: 1.25; }
+
+/* Flèche : un nombre géant, et sa couleur partout. */
+#quest { transition: color .45s; }
+#quest > * { position: absolute; }
+#qbg { inset: 0; }
+.corner { top: var(--high); width: 44px; height: 44px; font-weight: 700; letter-spacing: 1px; text-align: center; }
+#more { right: 16px; }
+.corner svg { width: 24px; height: 24px; display: block; margin: auto; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+#arrow { top: max(calc(env(safe-area-inset-top) + 56px), 15.2vh); left: 50%; width: min(84px, 11vh); margin-left: calc(min(84px, 11vh) / -2); transition: opacity .5s; }
+#arrow svg { display: block; width: 100%; fill: currentColor; will-change: transform; }
+#num { top: 48.5vh; left: -50vw; width: 200vw; text-align: center; font-size: var(--digit); margin-top: -.4em; text-indent: -.07em; transition: transform .6s cubic-bezier(.3, .7, .1, 1); }
+#unit, #hint { left: var(--side); right: var(--side); text-align: center; }
+#unit { top: 66.4vh; font-size: 22px; font-weight: 600; }
+#hint { top: calc(66.4vh + 34px); font-size: 17px; }
+/* Trois zones fixes : le nom à gauche (il rétrécit s'il le faut), le retour au centre exact, « Terminé » à droite. */
+#qname { left: var(--side); bottom: var(--low); width: calc(50vw - var(--side) - 24px); }
+#back { left: 50%; bottom: calc(var(--low) + 1.875em - 28px); width: 56px; height: 56px; margin-left: -28px; }
+#back svg { display: block; width: 28px; height: 20px; margin: auto; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+#done { right: 0; bottom: 0; padding: 36px var(--side) calc(var(--low) + 1.25em) 20px; font-weight: 700; }
+.flying #qbg, .flying #num { visibility: hidden; }
+
+/* Écrans de départ, d'attente et fiche d'un lieu. */
+#sheet { background: var(--ice); display: flex; flex-direction: column; overflow-y: auto; }
+#sheet .corner { position: absolute; left: 16px; }
+#sheet .menu { position: absolute; top: var(--high); right: var(--side); min-height: 44px; font-size: 17px; font-weight: 600; }
+.mid { flex: 1; display: flex; flex-direction: column; justify-content: flex-end; gap: 12px; padding: calc(var(--high) + 60px) var(--side) 32px; }
+.mid .big { font-size: min(28.7vw, 15vh); margin: 0 0 12px -.05em; }
+.mid h1, .mid .big.word { font-size: 34px; line-height: 1.1; letter-spacing: -.02em; font-weight: 800; }
+.mid .big.word { font-size: min(21vw, 13vh); letter-spacing: -.055em; line-height: 1; margin-bottom: 0; }
+.mid ol { padding-left: 24px; display: grid; gap: 10px; }
+.go, .second { flex: none; display: block; width: 100%; padding: 26px var(--side); font-size: 22px; font-weight: 700; background: var(--orange); color: var(--navy); }
+.second { background: #ffc583; }
+#sheet > :last-child:is(.go, .second) { padding-bottom: calc(var(--low) + 14px); }
+.band:active, .go:active, .second:active, .item:active { filter: brightness(.94); }
+#top button:active, #done:active, .corner:active, #back:active, .menu:active { opacity: .5; }
+
+/* Menu et lieux : du texte et des filets, sans cadres. */
+#page { background: var(--ice); overflow-y: auto; padding: calc(var(--high) + 54px) var(--side) calc(var(--low) + 20px); -webkit-overflow-scrolling: touch; }
+#page .corner { position: absolute; left: 16px; }
+#page h1 { font-size: 44px; line-height: 1; font-weight: 800; letter-spacing: -.04em; margin: 6px 0 20px; overflow-wrap: anywhere; }
+#page > p { font-size: 17px; margin: 0 0 18px; }
+.item { width: 100%; min-height: 58px; padding: 14px 0; display: flex; justify-content: space-between; align-items: center; gap: 16px; border-top: 1px solid rgba(7, 38, 63, .22); text-decoration: none; overflow-wrap: anywhere; }
+button.item, a.item { font-weight: 600; }
+.item .value { flex: none; font-weight: 400; font-variant-numeric: tabular-nums; }
+#page .fine { font-size: 15px; margin-top: 18px; border-top: 1px solid rgba(7, 38, 63, .22); padding-top: 18px; }
+.segments { display: flex; gap: 22px; margin: 6px 0 8px; }
+.segments button { min-height: 44px; font-size: 17px; opacity: .6; }
+.segments button[aria-pressed=true] { font-weight: 700; opacity: 1; }
+input[type=search] { display: block; width: 100%; height: 48px; border: 0; border-bottom: 2px solid var(--navy); border-radius: 0; background: none; padding: 0; outline: 0; -webkit-appearance: none; appearance: none; -webkit-user-select: text; user-select: text; }
+input::placeholder { color: var(--navy); opacity: .6; }
+
+/* Message : une bande de plus, en haut. */
+#note { position: fixed; z-index: 5; top: 0; left: 0; right: 0; width: 100%; padding: calc(env(safe-area-inset-top) + 14px) var(--side) 16px; background: var(--navy); color: #fff; font-size: 17px; }
+@media (max-height: 600px) { :root { font-size: 17px; } .go, .second { padding-block: 18px; font-size: 20px; } .mid { padding-bottom: 20px; } .row { margin-bottom: 8px; } .in { bottom: 14px; } }
+@media (orientation: landscape) and (max-height: 450px) { body::after { content: 'Remets ton iPhone droit'; position: fixed; inset: 0; z-index: 9; background: var(--ice); display: grid; place-items: center; font-size: 22px; font-weight: 700; } }
+@media (max-width: 340px) { :root { --side: 20px; } }

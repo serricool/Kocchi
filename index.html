@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; manifest-src 'self'; worker-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Kocchi!">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#cbe9f5">
+<meta name="format-detection" content="telephone=no">
+<title>Kocchi!</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<section id="choose" class="layer" hidden><div id="bands"></div><nav id="top"></nav></section>
+<section id="quest" class="layer" hidden>
+  <div id="qbg"></div>
+  <button id="more" class="corner" type="button" aria-label="Plus">···</button>
+  <div id="arrow" aria-hidden="true"><svg viewBox="0 0 100 100"><path d="M50 4 88 94 50 74 12 94Z"/></svg></div>
+  <p id="num"></p>
+  <p id="unit"></p>
+  <p id="hint"></p>
+  <p id="way" class="sr"></p>
+  <p id="qname" class="label"></p>
+  <button id="back" type="button" aria-label="Revenir au choix"><svg viewBox="0 0 28 20" aria-hidden="true"><path d="M7 17.5H18.5A5.75 5.75 0 0 0 18.5 6H4M8.5 1.5 4 6 8.5 10.5"/></svg></button>
+  <button id="done" type="button">Terminé</button>
+</section>
+<section id="sheet" class="layer" hidden></section>
+<section id="page" class="layer" hidden></section>
+<button id="note" type="button" hidden></button>
+<input id="file" type="file" hidden aria-label="Fichier de lieux">
+<div id="live" class="sr" role="status"></div>
+<noscript>Cette page a besoin de JavaScript.</noscript>
+<script src="geo.js"></script>
+<script type="module" src="app.js"></script>
+</body>
+</html>
