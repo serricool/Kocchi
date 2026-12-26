@@ -1,7 +1,7 @@
 // Garde la page disponible sans réseau. Tous les fichiers viennent de la même copie :
 // changer CACHE à chaque mise à jour, elle s'affiche à l'ouverture suivante.
-const CACHE = 'kocchi-3';
-const FILES = ['./', 'index.html', 'style.css', 'geo.js', 'app.js', 'manifest.webmanifest', 'icon-180.png', 'icon-192.png', 'icon-512.png'];
+const CACHE = 'kocchi-4';
+const FILES = ['./', 'index.html', 'style.css', 'geo.js', 'fete.js', 'app.js', 'manifest.webmanifest', 'icon-180.png', 'icon-192.png', 'icon-512.png'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES.map(f => new Request(f, { cache: 'reload' })))).then(() => self.skipWaiting()));
 });

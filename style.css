@@ -2,7 +2,7 @@
 :root {
   --ice: #cbe9f5; --navy: #07263f; --orange: #ff8b1e;
   --high: calc(env(safe-area-inset-top) + 6px); --low: max(24px, calc(env(safe-area-inset-bottom) + 14px)); --side: 28px;
-  --digit: min(74vw, 36vh);
+  --digit: min(71vw, 35vh);
   font: 400 19px/1.25 -apple-system, system-ui, sans-serif; -webkit-text-size-adjust: 100%;
 }
 * { box-sizing: border-box; margin: 0; }
@@ -18,12 +18,14 @@ button { border: 0; border-radius: 0; background: none; padding: 0; cursor: poin
 /* Depuis l'icône, iOS annonce un écran plus court que le vrai, de la hauteur de l'heure : 100vh donne la bonne taille. */
 @media (display-mode: standalone) {
   html, body { height: 100vh; }
+  .fete { height: 100vh; }
   .layer { bottom: auto; height: calc(100vh - var(--note, 0px)); }
 }
-/* L'heure et la batterie restent blanches sur iPhone : un voile les rend lisibles. */
-body::before { content: ''; position: fixed; z-index: 4; top: 0; left: 0; right: 0; height: calc(env(safe-area-inset-top) + 8px); background: linear-gradient(rgba(7, 38, 63, .4), rgba(7, 38, 63, .24) 60%, rgba(7, 38, 63, 0)); pointer-events: none; }
+/* iOS choisit l'heure en noir ou en blanc selon le fond : rien par-dessus la couleur. Dans les listes, un bandeau uni empêche les textes de passer dessous. */
+.page::before { content: ''; position: fixed; z-index: 1; top: var(--note, 0px); left: 0; right: 0; height: env(safe-area-inset-top); background: var(--ice); }
 b { font-weight: 700; }
-.big, #num { font-weight: 800; letter-spacing: -.07em; line-height: .8; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.mid :is(p, b), .fine, #note { text-wrap: pretty; text-wrap: balance; }
+.big, #num { font-weight: 800; letter-spacing: -.045em; line-height: .8; font-variant-numeric: tabular-nums; white-space: nowrap; }
 
 /* Choix : trois bandes qui remplissent l'écran. */
 #bands { position: absolute; inset: 0; overflow: hidden; }
@@ -32,11 +34,18 @@ b { font-weight: 700; }
 .band { position: absolute; left: 0; width: 100%; overflow: hidden; transition: color .6s; }
 .band + .band { border-top: 1px solid rgba(7, 38, 63, .22); }
 .in { position: absolute; left: var(--side); right: var(--side); bottom: 24px; }
-#bands .band:last-child .in { bottom: var(--low); }
+.band:last-child .in { bottom: var(--low); }
 .row { display: flex; align-items: flex-end; margin-bottom: 14px; }
 .band .big { font-size: min(28.7vw, 13.5vh); margin-left: -.05em; transform-origin: center; will-change: transform; }
+.mid small { font-size: 22px; font-weight: 600; letter-spacing: 0; margin-left: 10px; }
+.mid p:empty { display: none; }
 .km { font-weight: 600; margin-left: 12px; line-height: 1; }
-.dir { margin-left: auto; padding-left: 10px; line-height: 1.1; text-align: right; }
+.side { margin-left: auto; padding-left: 10px; text-align: right; }
+.dir { display: block; line-height: 1.1; }
+i { font-style: normal; }
+.side .emo { display: block; font-size: 40px; line-height: 1; margin-bottom: 12px; }
+#qemo { top: 76vh; left: 0; right: 0; text-align: center; font-size: 48px; line-height: 1; }
+.fete { position: fixed; z-index: 8; top: 0; left: 0; width: 100%; height: 100%; }
 .label { display: block; }
 .label b, .label span { display: block; line-height: 1.25; }
 
@@ -49,7 +58,7 @@ b { font-weight: 700; }
 .corner svg { width: 24px; height: 24px; display: block; margin: auto; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
 #arrow { top: max(calc(env(safe-area-inset-top) + 56px), 15.2vh); left: 50%; width: min(84px, 11vh); margin-left: calc(min(84px, 11vh) / -2); transition: opacity .5s; }
 #arrow svg { display: block; width: 100%; fill: currentColor; will-change: transform; }
-#num { top: 48.5vh; left: -50vw; width: 200vw; text-align: center; font-size: var(--digit); margin-top: -.4em; text-indent: -.07em; transition: transform .6s cubic-bezier(.3, .7, .1, 1); }
+#num { top: 48.5vh; left: -50vw; width: 200vw; text-align: center; font-size: var(--digit); margin-top: -.4em; text-indent: -.045em; transition: transform .6s cubic-bezier(.3, .7, .1, 1); }
 #unit, #hint { left: var(--side); right: var(--side); text-align: center; }
 #unit { top: 66.4vh; font-size: 22px; font-weight: 600; }
 #hint { top: calc(66.4vh + 34px); font-size: 17px; }
@@ -62,9 +71,9 @@ b { font-weight: 700; }
 .flying #qbg, .flying #num { visibility: hidden; }
 
 /* Écrans de départ, d'attente et fiche d'un lieu. */
-#sheet { background: var(--ice); display: flex; flex-direction: column; overflow-y: auto; }
-#sheet .corner { position: absolute; left: 16px; }
-#sheet .menu { position: absolute; top: var(--high); right: var(--side); min-height: 44px; font-size: 17px; font-weight: 600; }
+.sheet { background: var(--ice); display: flex; flex-direction: column; overflow-y: auto; }
+.sheet .corner { position: absolute; left: 16px; }
+.sheet .menu { position: absolute; top: var(--high); right: var(--side); min-height: 44px; font-size: 17px; font-weight: 600; }
 .mid { flex: 1; display: flex; flex-direction: column; justify-content: flex-end; gap: 12px; padding: calc(var(--high) + 60px) var(--side) 32px; }
 .mid .big { font-size: min(28.7vw, 15vh); margin: 0 0 12px -.05em; }
 .mid h1, .mid .big.word { font-size: 34px; line-height: 1.1; letter-spacing: -.02em; font-weight: 800; }
@@ -72,17 +81,17 @@ b { font-weight: 700; }
 .mid ol { padding-left: 24px; display: grid; gap: 10px; }
 .go, .second { flex: none; display: block; width: 100%; padding: 26px var(--side); font-size: 22px; font-weight: 700; background: var(--orange); color: var(--navy); }
 .second { background: #ffc583; }
-#sheet > :last-child:is(.go, .second) { padding-bottom: calc(var(--low) + 14px); }
+.sheet > :last-child:is(.go, .second) { padding-bottom: calc(var(--low) + 14px); }
 
 /* Menu et lieux : du texte et des filets, sans cadres. */
-#page { background: var(--ice); overflow-y: auto; padding: calc(var(--high) + 54px) var(--side) calc(var(--low) + 20px); -webkit-overflow-scrolling: touch; }
-#page .corner { position: absolute; left: 16px; }
-#page h1 { font-size: 44px; line-height: 1; font-weight: 800; letter-spacing: -.04em; margin: 6px 0 20px; overflow-wrap: anywhere; }
-#page > p { font-size: 17px; margin: 0 0 18px; }
+.page { background: var(--ice); overflow-y: auto; padding: calc(var(--high) + 54px) var(--side) calc(var(--low) + 20px); -webkit-overflow-scrolling: touch; }
+.page .corner { position: absolute; left: 16px; }
+.page h1 { font-size: 44px; line-height: 1; font-weight: 800; letter-spacing: -.04em; margin: 6px 0 20px; overflow-wrap: anywhere; }
+.page > p { font-size: 17px; margin: 0 0 18px; }
 .item { width: 100%; min-height: 58px; padding: 14px 0; display: flex; justify-content: space-between; align-items: center; gap: 16px; border-top: 1px solid rgba(7, 38, 63, .22); text-decoration: none; overflow-wrap: anywhere; }
 button.item, a.item { font-weight: 600; }
 .item .value { flex: none; font-weight: 400; font-variant-numeric: tabular-nums; }
-#page .fine { font-size: 15px; margin-top: 18px; border-top: 1px solid rgba(7, 38, 63, .22); padding-top: 18px; }
+.page .fine { font-size: 15px; margin-top: 18px; border-top: 1px solid rgba(7, 38, 63, .22); padding-top: 18px; }
 /* Vraie confirmation : la question, puis deux réponses éloignées. */
 .ask { display: flex; align-items: center; justify-content: space-between; min-height: 58px; border-top: 1px solid rgba(7, 38, 63, .22); }
 .ask button { min-height: 58px; padding: 0 0 0 26px; font-weight: 700; }
@@ -94,7 +103,7 @@ input[type=search] { display: block; width: 100%; height: 48px; border: 0; borde
 input::placeholder { color: var(--navy); opacity: .6; }
 
 /* Message : une bande de plus, en haut. */
-#note { position: fixed; z-index: 5; top: 0; left: 0; right: 0; width: 100%; padding: calc(env(safe-area-inset-top) + 14px) var(--side) 16px; background: var(--navy); color: #fff; font-size: 17px; }
+#note { position: fixed; z-index: 5; top: 0; left: 0; right: 0; width: 100%; padding: calc(env(safe-area-inset-top) + 14px) var(--side) 16px; background: #fff; color: var(--navy); font-size: 17px; font-weight: 600; }
 @media (max-height: 600px) { :root { font-size: 17px; } .go, .second { padding-block: 18px; font-size: 20px; } .mid { padding-bottom: 20px; } .row { margin-bottom: 8px; } .in { bottom: 14px; } }
 @media (orientation: landscape) and (max-height: 450px) { body::after { content: 'Remets ton iPhone droit'; position: fixed; inset: 0; z-index: 9; background: var(--ice); display: grid; place-items: center; font-size: 22px; font-weight: 700; } }
 @media (max-width: 340px) { :root { --side: 20px; } }

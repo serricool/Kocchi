@@ -1,4 +1,4 @@
-const VERSION = '2.1';
+const VERSION = '2.2';
 const KEY = 'kocchi';
 const $ = id => document.getElementById(id);
 const note = $('note');
@@ -207,16 +207,19 @@ function ghost() {
   // Sans leurs identifiants, les copies perdraient leur mise en page : on fige l'image à l'écran.
   b.forEach((n, i) => { if (i && (a[i].id || a[i] instanceof SVGElement)) freeze(a[i], n); });
   freeze(from, copy);
+  copy.style.lineHeight = 1.25; // sans unité, pour que chaque texte garde le sien
   copy.inert = true;
   copy.setAttribute('aria-hidden', 'true');
   copy.classList.add('ghost');
   return { copy, top: from.scrollTop };
 }
-const KEEP = ['position', 'top', 'left', 'right', 'bottom', 'width', 'height', 'margin', 'padding', 'display', 'flexDirection', 'justifyContent', 'alignItems', 'gap', 'background', 'color', 'font', 'letterSpacing', 'lineHeight', 'fontVariantNumeric', 'textAlign', 'textIndent', 'transform', 'opacity', 'overflow', 'fill', 'stroke', 'strokeWidth', 'strokeLinecap', 'strokeLinejoin', 'whiteSpace', 'visibility'];
+const KEEP = ['position', 'top', 'left', 'right', 'bottom', 'width', 'height', 'margin', 'padding', 'display', 'flexDirection', 'justifyContent', 'alignItems', 'gap', 'background', 'color', 'fontSize', 'fontWeight', 'fontFamily', 'letterSpacing', 'lineHeight', 'fontVariantNumeric', 'textAlign', 'textIndent', 'transform', 'opacity', 'overflow', 'fill', 'stroke', 'strokeWidth', 'strokeLinecap', 'strokeLinejoin', 'whiteSpace', 'visibility'];
 function freeze(from, to) {
   const s = getComputedStyle(from);
   KEEP.forEach(k => { to.style[k] = s[k]; });
 }
+const grounds = n => { const bands = n.querySelectorAll('.band'), bg = n.querySelector('#qbg, [data-was=qbg]'); return bands.length ? [...bands] : [bg || n]; };
+const cold = n => { const [r, , b] = getComputedStyle(grounds(n)[0]).backgroundColor.match(/[\d.]+/g); return +b > +r; };
 function hush() {
   document.body.classList.add('settling');
   clearTimeout(settle);
@@ -232,11 +235,15 @@ function melt(g) {
   const texts = n => n.id === 'choose' || n.dataset.was === 'choose' ? n.querySelectorAll('.in, nav') : [...n.children].filter(k => k.id !== 'qbg' && k.dataset.was !== 'qbg');
   texts(g.copy).forEach(n => play(n, { opacity: [getComputedStyle(n).opacity, 0] }, 220));
   const inn = [...texts(to)].map(n => play(n, { opacity: [0, n.id === 'arrow' ? n.style.opacity || 1 : 1] }, 320, { delay: calm.matches ? 0 : 260, fill: 'backwards' }));
+  // Du bleu à l'orange, un fondu direct donne un beige terne : on passe par un blanc chaud.
+  g.copy.querySelectorAll('.go, .second').forEach(n => play(n, { background: [getComputedStyle(n).backgroundColor, '#fff4e6'] }, 160));
+  to.querySelectorAll('.go, .second').forEach(n => play(n, { background: ['#fff4e6', getComputedStyle(n).backgroundColor] }, 320, { delay: calm.matches ? 0 : 260, fill: 'backwards' }));
+  if (cold(g.copy) !== cold(to)) [...document.querySelectorAll('.ghost')].flatMap(grounds).forEach(n => play(n, { background: [getComputedStyle(n).backgroundColor, '#fff4e6'] }, 260));
   play(g.copy, { opacity: [1, 0] }, 600).finished.then(() => g.copy.remove(), () => g.copy.remove());
   return inn;
 }
 
-let was = '';
+let was = '', drawing = false;
 function draw(plain) {
   const m = mode(), key = page || m, g = plain === true || (was === key && key !== 'choose' && key !== 'place') ? null : ghost();
   was = key;
@@ -251,14 +258,17 @@ function draw(plain) {
   } else {
     fillSheet(sheets[m]());
   }
+  drawing = true;
   tick();
   paint(0);
+  drawing = false;
   melt(g);
 }
 // Le nom tient toujours dans sa zone : deux lignes au plus, et un texte un peu plus petit s'il le faut.
 function nameIt(p) {
   const zone = $('qname'), full = parseFloat(getComputedStyle(document.documentElement).fontSize);
   zone.replaceChildren(...label(p));
+  put($('qemo'), p.emoji);
   zone.classList.toggle('solo', !p.desc);
   let size = full;
   [...zone.children].forEach((n, i) => {
@@ -281,8 +291,8 @@ function open(p) {
   draw();
   $('page').scrollTop = 0;
 }
-function tell(text) { told = { text, until: Date.now() + 4000 }; tick(); setTimeout(tick, 4100); }
-$('note').addEventListener('click', () => { told = null; tick(); });
+function tell(text) { told = { text, until: Date.now() + 3000 }; tick(); setTimeout(tick, 3100); }
+addEventListener('pointerdown', () => { if (told) { told = null; tick(); } }, true);
 
 /* ---------- Écrans de départ et fiche d'un lieu ---------- */
 const mid = (...kids) => el('div', { class: 'mid' }, ...kids);
@@ -407,7 +417,7 @@ function stretch(band, back) {
   // Taille finale du nombre, sans attendre la fin de sa propre transition.
   const z = width($('num').textContent), big = parseFloat(getComputedStyle($('num')).fontSize) * z / parseFloat(getComputedStyle(n).fontSize);
   const box = $('num').getBoundingClientRect(), dy = box.top + box.height / 2 - (a.top + a.height / 2 + H - band.getBoundingClientRect().bottom - (goal - pad));
-  const dx = innerWidth / 2 - .035 * parseFloat(getComputedStyle($('num')).fontSize) * z - (a.left + a.width / 2), // même retrait que #num, dont les chiffres sont serrés
+  const dx = innerWidth / 2 - .0225 * parseFloat(getComputedStyle($('num')).fontSize) * z - (a.left + a.width / 2), // même retrait que #num, dont les chiffres sont serrés
      o = { easing: 'cubic-bezier(.35, .75, .15, 1)', direction: back ? 'reverse' : 'normal' }, ms = 620;
   const from = band.style.background, moves = all.map(b => {
     const t = parseFloat(b.style.top), h = parseFloat(b.style.height);
@@ -417,7 +427,7 @@ function stretch(band, back) {
   if (pressed !== 'none') moves.push(play(inner, { scale: [pressed, 1] }, 200, { easing: 'ease-out' }));
   moves.push(play(inner, { bottom: [pad + 'px', goal + 'px'] }, ms, o));
   moves.push(play(n, { transform: ['none', `translate(${dx}px, ${dy}px) scale(${big})`] }, ms, o));
-  band.querySelectorAll('.dir, .km').forEach(x => moves.push(play(x, { opacity: [1, 0, 0, 0] }, ms, o)));
+  band.querySelectorAll('.side, .km').forEach(x => moves.push(play(x, { opacity: [1, 0, 0, 0] }, ms, o)));
   // Le choix est la page de gauche, la flèche celle de droite : ce qui leur est propre glisse dans ce sens.
   moves.push(play($('top'), { opacity: [1, 0, 0], transform: ['none', 'translateX(-60vw)'] }, ms, o));
   const text = band.querySelector('.label'), same = Math.abs(text.offsetHeight - $('qname').offsetHeight) < 1 && $('qname').firstChild.style.fontSize === getComputedStyle(text.firstChild).fontSize;
@@ -477,14 +487,31 @@ $('done').addEventListener('click', () => { if (!busy) leave('done'); });
 function leave(mark) {
   const p = byId(state.current), before = status()[p.id];
   undo = { id: p.id, before };
+  const book = state.test || state;
+  if (mark === 'done' && before !== 'done') book.trio = [...(book.trio || []), p.id];
   if (before !== 'done') status()[p.id] = mark; // passer une quête déjà faite ne retire pas le point
   state.current = null;
+  const trio = (book.trio || []).map(byId).filter(Boolean), party = trio.length >= 3 && !calm.matches;
+  if (trio.length >= 3) book.trio = [];
+  say(trio.length >= 3 ? 'Trois lieux découverts' : mark === 'done' ? 'Quête terminée' : 'Quête passée');
+  if (!party) { save(); reset(); return draw(); }
+  // Trois lieux terminés, même en plusieurs jours : la fête, puis les trois suivants dessous.
+  state.current = p.id;
+  busy = true;
+  document.body.classList.add('busy');
   save();
-  reset();
-  draw();
-  say(mark === 'done' ? 'Quête terminée' : 'Quête passée');
+  Fete.run({ trio, score: count('done'), total: pool().length }, () => {
+    busy = false;
+    document.body.classList.remove('busy');
+    state.current = null;
+    save();
+    reset();
+    draw(true);
+  });
 }
 function undoLast() {
+  const book = state.test || state;
+  book.trio = (book.trio || []).filter(id => id !== undo.id);
   if (undo.before) status()[undo.id] = undo.before; else delete status()[undo.id];
   state.current = undo.id;
   undo = null;
@@ -538,7 +565,7 @@ function askErase(e) {
   hush();
 }
 function eraseAll() {
-  state = { places: [], status: {}, current: null, test: null };
+  state = { places: [], status: {}, current: null, test: null, trio: [] };
   wantTest = 0;
   undo = null;
   save();
@@ -581,6 +608,15 @@ $('file').addEventListener('change', async () => {
   }
   // Fusion : un petit fichier de nouveautés complète la liste, la progression est gardée.
   const merged = new Map(state.places.map(p => [p.id, p])), before = merged.size;
+  // Une ligne « ❌ Nom » retire le lieu placé au même endroit.
+  let gone = 0;
+  res.places = res.places.filter(p => {
+    if (p.emoji !== '❌') return true;
+    if (merged.delete(p.id)) gone++;
+    delete state.status[p.id];
+    if (state.current === p.id) state.current = null;
+    return false;
+  });
   res.places.forEach(p => merged.set(p.id, p));
   state.places = [...merged.values()];
   (res.marks || []).forEach(([id, v]) => { if (merged.has(id) && state.status[id] !== 'done') state.status[id] = v; });
@@ -589,6 +625,7 @@ $('file').addEventListener('change', async () => {
   save();
   if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
   const said = (merged.size > before ? `${plural(merged.size - before, 'lieu ajouté', 'lieux ajoutés')}, ${merged.size} au total.` : `${plural(res.places.length, 'lieu', 'lieux')} à jour, score gardé.`) +
+    (gone ? ` ${plural(gone, 'lieu retiré', 'lieux retirés')}.` : '') +
     (res.ignored ? ` ${plural(res.ignored, 'ligne sans position ignorée', 'lignes sans position ignorées')}.` : '');
   reset();
   draw();
@@ -652,10 +689,11 @@ function tickChoose() {
       box = '';
       message('away', () => [mid(el('p', { class: 'big' }, digits(near)[0]), el('p', {}, el('b', {}, 'kilomètres jusqu’à ton lieu le plus proche')), el('p', {}, 'En attendant, essaie la flèche là où tu es.')), btn("3 quêtes d'essai", startTest, 'go')]);
     } else if (box !== 'bands' || before !== picks.map(p => p.id).join()) {
-      const g = box === 'bands' ? ghost() : null;
+      const g = drawing ? null : ghost();
       box = 'bands';
       buildBands();
       show('choose');
+      if (g) paint(0);
       melt(g);
     }
   }
@@ -668,7 +706,7 @@ function buildBands() {
   $('bands').replaceChildren(...picks.map((p, i) => {
     track(p);
     const b = el('button', { type: 'button', class: 'band', 'data-id': p.id, onclick: () => pick(p, b) },
-      el('span', { class: 'in' }, el('span', { class: 'row' }, el('span', { class: 'big' }), el('span', { class: 'km' }), el('span', { class: 'dir' })), el('span', { class: 'label' }, ...label(p))));
+      el('span', { class: 'in' }, el('span', { class: 'row' }, el('span', { class: 'big' }), el('span', { class: 'km' }), el('span', { class: 'side' }, el('i', { class: 'emo' }, p.emoji), el('span', { class: 'dir' }))), el('span', { class: 'label' }, ...label(p))));
     b.style.top = (i ? first + rest * (i - 1) : 0) + '%';
     b.style.height = (i ? rest : first) + '%';
     return b;
@@ -710,7 +748,7 @@ function tick() {
   if (m === 'place' && !page) {
     const p = byId(sel);
     if (me) track(p);
-    put($('pdir'), me ? whereTo(p) : '');
+    put($('pdir'), me && Geo.distance(me, p) < 50000 ? whereTo(p) : '');
   }
   if (told && Date.now() > told.until) told = null;
   const t = nb(saveFailed ? SAVE_FAILED : told ? told.text : running && !page && (m === 'choose' || m === 'place') ? gpsText().replace('Je cherche ta position…', '') : '');
@@ -746,8 +784,9 @@ function paint(dt) {
   });
   if (m === 'place' && !page && $('pnum')) {
     const d = seen(byId(sel)), [n, u] = digits(d);
-    $('pnum').style.fontSize = n.length + u.length > 11 ? '60px' : '';
-    put($('pnum'), d === null ? '' : n + (u === 'mètres' ? '' : ' km'));
+    if (!$('pnum').firstChild) $('pnum').append(el('span'), el('small'));
+    put($('pnum').firstChild, d === null ? '' : n);
+    put($('pnum').lastChild, d === null ? '' : u === 'mètres' ? 'm' : 'km');
     if (d !== null) { $('sheet').style.background = rgb(heat(d)); $('sheet').style.color = ink(d); }
   }
   if (m === 'quest' && !$('quest').hidden) {

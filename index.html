@@ -27,18 +27,20 @@
   <p id="num"></p>
   <p id="unit"></p>
   <p id="hint"></p>
+  <p id="qemo" class="emo" aria-hidden="true"></p>
   <p id="way" class="sr"></p>
   <p id="qname" class="label"></p>
   <button id="back" type="button" aria-label="Revenir au choix"><svg viewBox="0 0 28 20" aria-hidden="true"><path d="M7 17.5H18.5A5.75 5.75 0 0 0 18.5 6H4M8.5 1.5 4 6 8.5 10.5"/></svg></button>
   <button id="done" type="button">Terminé</button>
 </section>
-<section id="sheet" class="layer" hidden></section>
-<section id="page" class="layer" hidden></section>
+<section id="sheet" class="layer sheet" hidden></section>
+<section id="page" class="layer page" hidden></section>
 <button id="note" type="button" hidden></button>
 <input id="file" type="file" accept=".csv,.json,text/csv,application/json" hidden aria-label="Fichier de lieux">
 <div id="live" class="sr" role="status"></div>
 <noscript>Cette page a besoin de JavaScript.</noscript>
 <script src="geo.js"></script>
+<script src="fete.js"></script>
 <script type="module" src="app.js"></script>
 </body>
 </html>
