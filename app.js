@@ -1,4 +1,4 @@
-const VERSION = '2.0';
+const VERSION = '2.1';
 const KEY = 'kocchi';
 const $ = id => document.getElementById(id);
 const note = $('note');
@@ -36,7 +36,7 @@ function startWatch() {
   watchId = navigator.geolocation.watchPosition(pos => {
     const c = pos.coords;
     const course = c.speed > 0.7 && Number.isFinite(c.heading) ? c.heading : null;
-    me = { lat: c.latitude, lng: c.longitude, acc: c.accuracy, at: Date.now(), course };
+    me = { lat: c.latitude, lng: c.longitude, acc: c.accuracy, at: Date.now(), course, speed: c.speed > 0.3 ? c.speed : 0 };
     geoError = null;
     tick();
   }, err => {
@@ -144,22 +144,22 @@ function heat(d) {
 const NAVY = '#07263f', WHITE = '#ffffff';
 const rgb = c => `rgb(${c.map(Math.round).join(', ')})`;
 const ink = d => d < 54 ? WHITE : NAVY;
-// Deux bandes voisines à la même distance gardent chacune leur nuance.
-const shade = (d, i) => {
-  const t = Math.min(1, Math.max(0, (d - 44) / 16));
-  return heat(d).map(x => (1 - t) * x * [1, .86, .93][i] + t * (x + (255 - x) * [0, .3, .12][i]));
-};
 
 /* ---------- Décompte : le GPS avance par à-coups, le nombre défile mètre par mètre ---------- */
 const counts = new Map();
+// Entre deux positions GPS (une par seconde), on prolonge la marche : même allure, même direction.
+function here() {
+  const age = Math.min(1500, Date.now() - me.at) / 1000;
+  return me.speed && me.course !== null ? Geo.move(me, me.course, me.speed * age) : me;
+}
 function track(p) {
-  const d = Geo.distance(me, p), c = counts.get(p.id);
+  const d = Geo.distance(here(), p), c = counts.get(p.id);
   if (!c) counts.set(p.id, { goal: d, v: d, way: 0 });
-  // Immobile, le GPS tremble : il faut 3 m pour changer de sens.
-  else if (Math.sign(d - c.goal) === c.way || Math.abs(d - c.goal) >= 3) { c.way = Math.sign(d - c.goal); c.goal = d; }
+  // À l'arrêt, le GPS tremble : il faut 2 m pour changer de sens. En marche, aucun seuil.
+  else if (me.speed || Math.sign(d - c.goal) === c.way || Math.abs(d - c.goal) >= 2) { c.way = Math.sign(d - c.goal); c.goal = d; }
 }
 function roll(dt) {
-  counts.forEach(c => { c.v += (c.goal - c.v) * (1 - Math.exp(-dt / 900)); if (Math.abs(c.goal - c.v) < .3) c.v = c.goal; });
+  counts.forEach(c => { c.v += (c.goal - c.v) * (1 - Math.exp(-dt / 300)); if (Math.abs(c.goal - c.v) < .3) c.v = c.goal; });
 }
 const seen = p => counts.has(p.id) ? counts.get(p.id).v : null;
 // Place prise par le nombre : 2 chiffres en grand, 3 un peu moins, 4 et plus au loin.
@@ -205,26 +205,29 @@ function ghost() {
   const copy = from.cloneNode(true), a = [from, ...from.querySelectorAll('*')], b = [copy, ...copy.querySelectorAll('*')];
   b.forEach((n, i) => { n.removeAttribute('id'); if (a[i].id) n.dataset.was = a[i].id; if (a[i].style.cssText) n.style.cssText = a[i].style.cssText; });
   // Sans leurs identifiants, les copies perdraient leur mise en page : on fige l'image à l'écran.
-  b.forEach((n, i) => { if (i && a[i].id) freeze(a[i], n); });
+  b.forEach((n, i) => { if (i && (a[i].id || a[i] instanceof SVGElement)) freeze(a[i], n); });
   freeze(from, copy);
   copy.inert = true;
   copy.setAttribute('aria-hidden', 'true');
   copy.classList.add('ghost');
   return { copy, top: from.scrollTop };
 }
-const KEEP = ['position', 'top', 'left', 'right', 'bottom', 'width', 'height', 'margin', 'padding', 'display', 'flexDirection', 'justifyContent', 'alignItems', 'gap', 'background', 'color', 'font', 'letterSpacing', 'lineHeight', 'fontVariantNumeric', 'textAlign', 'textIndent', 'transform', 'opacity', 'overflow', 'fill', 'whiteSpace', 'visibility'];
+const KEEP = ['position', 'top', 'left', 'right', 'bottom', 'width', 'height', 'margin', 'padding', 'display', 'flexDirection', 'justifyContent', 'alignItems', 'gap', 'background', 'color', 'font', 'letterSpacing', 'lineHeight', 'fontVariantNumeric', 'textAlign', 'textIndent', 'transform', 'opacity', 'overflow', 'fill', 'stroke', 'strokeWidth', 'strokeLinecap', 'strokeLinejoin', 'whiteSpace', 'visibility'];
 function freeze(from, to) {
   const s = getComputedStyle(from);
   KEEP.forEach(k => { to.style[k] = s[k]; });
+}
+function hush() {
+  document.body.classList.add('settling');
+  clearTimeout(settle);
+  settle = setTimeout(() => document.body.classList.remove('settling'), 500);
 }
 function melt(g) {
   const to = current();
   if (!g || !to) return;
   document.body.append(g.copy);
   // Un double toucher ne doit pas agir sur l'écran suivant.
-  document.body.classList.add('settling');
-  clearTimeout(settle);
-  settle = setTimeout(() => document.body.classList.remove('settling'), 500);
+  hush();
   g.copy.scrollTop = g.top;
   const texts = n => n.id === 'choose' || n.dataset.was === 'choose' ? n.querySelectorAll('.in, nav') : [...n.children].filter(k => k.id !== 'qbg' && k.dataset.was !== 'qbg');
   texts(g.copy).forEach(n => play(n, { opacity: [getComputedStyle(n).opacity, 0] }, 220));
@@ -256,6 +259,7 @@ function draw(plain) {
 function nameIt(p) {
   const zone = $('qname'), full = parseFloat(getComputedStyle(document.documentElement).fontSize);
   zone.replaceChildren(...label(p));
+  zone.classList.toggle('solo', !p.desc);
   let size = full;
   [...zone.children].forEach((n, i) => {
     const fits = lines => n.scrollWidth <= zone.clientWidth && n.offsetHeight <= size * 1.25 * lines + 2;
@@ -272,13 +276,12 @@ function fillSheet(kids) {
   $('sheet').scrollTop = 0;
 }
 function open(p) {
-  eraseArmed = 0;
   page = p;
   sel = null;
   draw();
   $('page').scrollTop = 0;
 }
-function tell(text) { told = { text, until: Date.now() + 7000 }; tick(); setTimeout(tick, 7100); }
+function tell(text) { told = { text, until: Date.now() + 4000 }; tick(); setTimeout(tick, 4100); }
 $('note').addEventListener('click', () => { told = null; tick(); });
 
 /* ---------- Écrans de départ et fiche d'un lieu ---------- */
@@ -333,9 +336,9 @@ const pages = {
     item('Importer un fichier', '', () => $('file').click()),
     state.places.length ? item('Enregistrer une sauvegarde', '', backup) : null,
     state.test || wantTest ? item("Finir l'essai", '', endTest) : item("3 quêtes d'essai autour de moi", '', startTest),
-    state.places.length ? item('Effacer mes lieux et mon score', '', eraseAll) : null,
-    el('p', { class: 'fine' }, "Supprimer l'icône efface tes lieux et ton score : fais une sauvegarde de temps en temps. Pour la remettre, importe-la. Si la position reste refusée depuis l'icône, ouvre la page dans Safari."),
-    el('p', { class: 'fine' }, `Version ${VERSION}. Tes lieux, ton score et ta position restent dans ce téléphone. Seul « Ouvrir dans Google Maps » envoie la destination à Google.`)
+    state.places.length ? item('Effacer mes lieux et mon score', '', askErase) : null,
+    el('p', { class: 'fine' }, "Supprimer l'icône efface tout : pense à la sauvegarde."),
+    el('p', { class: 'fine' }, `Version ${VERSION}. Rien ne quitte ton iPhone, sauf si tu ouvres Google Maps.`)
   ].filter(Boolean),
   list: () => {
     const rows = el('div'), tabs = el('div', { class: 'segments' });
@@ -389,6 +392,11 @@ function stretch(band, back) {
   busy = true;
   const q = $('quest'), all = [...$('bands').children], H = $('bands').getBoundingClientRect().bottom, inner = band.querySelector('.in'), n = band.querySelector('.big');
   document.body.classList.add('busy');
+  // Sous le doigt, la bande est un peu réduite : on mesure à taille réelle, sinon le nombre arrive de travers.
+  const pressed = getComputedStyle(inner).scale;
+  inner.style.transition = 'none';
+  inner.style.scale = 1;
+  band.classList.remove('hit');
   $('choose').hidden = false;
   q.hidden = false;
   q.classList.add('flying');
@@ -399,12 +407,14 @@ function stretch(band, back) {
   // Taille finale du nombre, sans attendre la fin de sa propre transition.
   const z = width($('num').textContent), big = parseFloat(getComputedStyle($('num')).fontSize) * z / parseFloat(getComputedStyle(n).fontSize);
   const box = $('num').getBoundingClientRect(), dy = box.top + box.height / 2 - (a.top + a.height / 2 + H - band.getBoundingClientRect().bottom - (goal - pad));
-  const dx = innerWidth / 2 - (a.left + a.width / 2) , o = { easing: 'cubic-bezier(.35, .75, .15, 1)', direction: back ? 'reverse' : 'normal' }, ms = 620;
+  const dx = innerWidth / 2 - .035 * parseFloat(getComputedStyle($('num')).fontSize) * z - (a.left + a.width / 2), // même retrait que #num, dont les chiffres sont serrés
+     o = { easing: 'cubic-bezier(.35, .75, .15, 1)', direction: back ? 'reverse' : 'normal' }, ms = 620;
   const from = band.style.background, moves = all.map(b => {
     const t = parseFloat(b.style.top), h = parseFloat(b.style.height);
     return b === band ? play(b, { top: [t + '%', '0%'], height: [h + '%', '100%'], background: [from, $('qbg').style.background], zIndex: [1, 1] }, ms, o)
       : play(b, { top: [t + '%', (t < at ? t - at : t + 100 - end) + '%'] }, ms, o);
   });
+  if (pressed !== 'none') moves.push(play(inner, { scale: [pressed, 1] }, 200, { easing: 'ease-out' }));
   moves.push(play(inner, { bottom: [pad + 'px', goal + 'px'] }, ms, o));
   moves.push(play(n, { transform: ['none', `translate(${dx}px, ${dy}px) scale(${big})`] }, ms, o));
   band.querySelectorAll('.dir, .km').forEach(x => moves.push(play(x, { opacity: [1, 0, 0, 0] }, ms, o)));
@@ -419,6 +429,7 @@ function stretch(band, back) {
     $('qname').style.visibility = '';
     show(back ? 'choose' : 'quest');
     moves.forEach(x => x.cancel());
+    inner.style.scale = inner.style.transition = '';
     document.body.classList.remove('busy');
     busy = false;
     tick();
@@ -519,17 +530,14 @@ function endTest() {
   reset();
   draw();
 }
-let eraseArmed = 0;
-function eraseAll(e) {
-  // Deux touchers séparés : confirm() bloquerait la page, un double toucher accidentel ne compte pas.
-  const since = Date.now() - eraseArmed;
-  if (since < 1200) return;
-  if (since > 6000) {
-    eraseArmed = Date.now();
-    e.currentTarget.firstChild.textContent = 'Sûr ? Attends 1 s, puis touche encore';
-    return;
-  }
-  eraseArmed = 0;
+// Une question, deux réponses : confirm() bloquerait la page.
+function askErase(e) {
+  const row = e.currentTarget;
+  row.replaceWith(el('div', { class: 'ask' }, el('span', {}, 'Tout effacer ?'), el('span', {},
+    btn('Non', () => open('menu')), btn('Oui, effacer', eraseAll, 'danger'))));
+  hush();
+}
+function eraseAll() {
   state = { places: [], status: {}, current: null, test: null };
   wantTest = 0;
   undo = null;
@@ -580,7 +588,7 @@ $('file').addEventListener('change', async () => {
   undo = null;
   save();
   if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
-  const said = `${plural(merged.size - before, 'lieu ajouté', 'lieux ajoutés')}, ${merged.size} au total.` +
+  const said = (merged.size > before ? `${plural(merged.size - before, 'lieu ajouté', 'lieux ajoutés')}, ${merged.size} au total.` : `${plural(res.places.length, 'lieu', 'lieux')} à jour, score gardé.`) +
     (res.ignored ? ` ${plural(res.ignored, 'ligne sans position ignorée', 'lignes sans position ignorées')}.` : '');
   reset();
   draw();
@@ -708,9 +716,10 @@ function tick() {
   const t = nb(saveFailed ? SAVE_FAILED : told ? told.text : running && !page && (m === 'choose' || m === 'place') ? gpsText().replace('Je cherche ta position…', '') : '');
   $('note').hidden = !t;
   put($('note'), t);
-  // Le message pousse l'écran vers le bas : aucun bouton n'est caché.
-  document.body.classList.toggle('noted', !!t);
-  document.documentElement.style.setProperty('--note', t ? $('note').offsetHeight + 'px' : '0px');
+  // Un message passager passe par-dessus ; un problème qui dure pousse l'écran, pour ne cacher aucun bouton.
+  const push = t && (saveFailed || !told);
+  document.body.classList.toggle('noted', !!push);
+  document.documentElement.style.setProperty('--note', push ? $('note').offsetHeight + 'px' : '0px');
 }
 setInterval(() => {
   if (!running || document.hidden) return;
@@ -723,6 +732,7 @@ setInterval(() => {
 let last = 0, shown = null;
 function paint(dt) {
   const m = mode();
+  if (me && counts.size) counts.forEach((c, id) => { const p = byId(id); if (p) track(p); });
   roll(dt);
   if (!$('choose').hidden && box === 'bands' && picks) picks.forEach((p, i) => {
     const b = $('bands').children[i], d = seen(p);
@@ -730,7 +740,7 @@ function paint(dt) {
     const [n, u] = digits(d);
     put(b.querySelector('.big'), n);
     put(b.querySelector('.km'), u === 'mètres' ? '' : 'km');
-    b.style.background = rgb(shade(d, i));
+    b.style.background = rgb(heat(d));
     b.style.color = ink(d);
     if (!i) $('top').style.color = ink(d);
   });
@@ -764,6 +774,18 @@ function frame(now) {
   last = now;
   if (!document.hidden) paint(dt);
 }
+
+/* ---------- Retour visuel : tout bouton répond dès que le doigt se pose ---------- */
+document.addEventListener('pointerdown', e => {
+  const b = e.target.closest && e.target.closest('button, a');
+  if (!b) return;
+  const at = Date.now();
+  b.classList.add('hit');
+  // Un toucher très bref reste visible.
+  const off = () => { removeEventListener('pointerup', off); removeEventListener('pointercancel', off); setTimeout(() => b.classList.remove('hit'), Math.max(0, 170 - (Date.now() - at))); };
+  addEventListener('pointerup', off);
+  addEventListener('pointercancel', off);
+});
 
 /* ---------- Démarrage ---------- */
 // Page ouverte deux fois : la plus récente fait foi.

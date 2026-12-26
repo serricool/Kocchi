@@ -15,6 +15,13 @@ button { border: 0; border-radius: 0; background: none; padding: 0; cursor: poin
 .layer { position: fixed; inset: var(--note, 0px) 0 0; overflow: hidden; }
 .busy, .settling { pointer-events: none; }
 .noted { --high: 6px; }
+/* Depuis l'icône, iOS annonce un écran plus court que le vrai, de la hauteur de l'heure : 100vh donne la bonne taille. */
+@media (display-mode: standalone) {
+  html, body { height: 100vh; }
+  .layer { bottom: auto; height: calc(100vh - var(--note, 0px)); }
+}
+/* L'heure et la batterie restent blanches sur iPhone : un voile les rend lisibles. */
+body::before { content: ''; position: fixed; z-index: 4; top: 0; left: 0; right: 0; height: calc(env(safe-area-inset-top) + 8px); background: linear-gradient(rgba(7, 38, 63, .4), rgba(7, 38, 63, .24) 60%, rgba(7, 38, 63, 0)); pointer-events: none; }
 b { font-weight: 700; }
 .big, #num { font-weight: 800; letter-spacing: -.07em; line-height: .8; font-variant-numeric: tabular-nums; white-space: nowrap; }
 
@@ -23,6 +30,7 @@ b { font-weight: 700; }
 #top { position: absolute; top: var(--high); left: var(--side); right: var(--side); display: flex; justify-content: space-between; align-items: center; min-height: 44px; font-size: 17px; font-weight: 600; font-variant-numeric: tabular-nums; transition: color .6s; }
 #top button { min-height: 44px; font-weight: 600; }
 .band { position: absolute; left: 0; width: 100%; overflow: hidden; transition: color .6s; }
+.band + .band { border-top: 1px solid rgba(7, 38, 63, .22); }
 .in { position: absolute; left: var(--side); right: var(--side); bottom: 24px; }
 #bands .band:last-child .in { bottom: var(--low); }
 .row { display: flex; align-items: flex-end; margin-bottom: 14px; }
@@ -47,6 +55,7 @@ b { font-weight: 700; }
 #hint { top: calc(66.4vh + 34px); font-size: 17px; }
 /* Trois zones fixes : le nom à gauche (il rétrécit s'il le faut), le retour au centre exact, « Terminé » à droite. */
 #qname { left: var(--side); bottom: var(--low); width: calc(50vw - var(--side) - 24px); }
+#qname.solo { bottom: calc(var(--low) + 1.25em); }
 #back { left: 50%; bottom: calc(var(--low) + 1.875em - 28px); width: 56px; height: 56px; margin-left: -28px; }
 #back svg { display: block; width: 28px; height: 20px; margin: auto; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 #done { right: 0; bottom: 0; padding: 36px var(--side) calc(var(--low) + 1.25em) 20px; font-weight: 700; }
@@ -64,8 +73,6 @@ b { font-weight: 700; }
 .go, .second { flex: none; display: block; width: 100%; padding: 26px var(--side); font-size: 22px; font-weight: 700; background: var(--orange); color: var(--navy); }
 .second { background: #ffc583; }
 #sheet > :last-child:is(.go, .second) { padding-bottom: calc(var(--low) + 14px); }
-.band:active, .go:active, .second:active, .item:active { filter: brightness(.94); }
-#top button:active, #done:active, .corner:active, #back:active, .menu:active { opacity: .5; }
 
 /* Menu et lieux : du texte et des filets, sans cadres. */
 #page { background: var(--ice); overflow-y: auto; padding: calc(var(--high) + 54px) var(--side) calc(var(--low) + 20px); -webkit-overflow-scrolling: touch; }
@@ -76,6 +83,10 @@ b { font-weight: 700; }
 button.item, a.item { font-weight: 600; }
 .item .value { flex: none; font-weight: 400; font-variant-numeric: tabular-nums; }
 #page .fine { font-size: 15px; margin-top: 18px; border-top: 1px solid rgba(7, 38, 63, .22); padding-top: 18px; }
+/* Vraie confirmation : la question, puis deux réponses éloignées. */
+.ask { display: flex; align-items: center; justify-content: space-between; min-height: 58px; border-top: 1px solid rgba(7, 38, 63, .22); }
+.ask button { min-height: 58px; padding: 0 0 0 26px; font-weight: 700; }
+.ask .danger { color: #b3150a; }
 .segments { display: flex; gap: 22px; margin: 6px 0 8px; }
 .segments button { min-height: 44px; font-size: 17px; opacity: .6; }
 .segments button[aria-pressed=true] { font-weight: 700; opacity: 1; }
@@ -87,3 +98,24 @@ input::placeholder { color: var(--navy); opacity: .6; }
 @media (max-height: 600px) { :root { font-size: 17px; } .go, .second { padding-block: 18px; font-size: 20px; } .mid { padding-bottom: 20px; } .row { margin-bottom: 8px; } .in { bottom: 14px; } }
 @media (orientation: landscape) and (max-height: 450px) { body::after { content: 'Remets ton iPhone droit'; position: fixed; inset: 0; z-index: 9; background: var(--ice); display: grid; place-items: center; font-size: 22px; font-weight: 700; } }
 @media (max-width: 340px) { :root { --side: 20px; } }
+
+/* Effet au toucher */
+.item, .band, .go, .second { position: relative; }
+.band { position: absolute; }
+.band, .go, .second, .item, #done, #back, .corner, .menu, #top button, .segments button, .ask button { isolation: isolate; }
+.item, #top button, .segments button, .ask button { position: relative; }
+:where(.band, .go, .second, .item, #done, #back, .corner, .menu, #top button, .segments button, .ask button)::after { content: ''; position: absolute; z-index: -1; opacity: 0; pointer-events: none; transition: opacity .35s; background: #fff; }
+:is(.band, .go, .second)::after { inset: 0; }
+.item::after { inset: 0 -28px; }
+:is(#back, .corner)::after { left: 50%; top: 50%; width: 48px; height: 48px; margin: -24px; border-radius: 50%; }
+:is(.menu, #top button)::after { inset: 2px -14px; border-radius: 24px; }
+:is(.segments button, .ask button)::after { inset: 0 -10px; border-radius: 24px; }
+.ask button::after { left: 14px; }
+#done::after { right: 12px; bottom: calc(var(--low) + 1.875em - 24px); width: calc(100% - 16px); height: 48px; border-radius: 24px; }
+.hit::after { transition: none; }
+.hit::after { opacity: .5; }
+.in, .go, .second, .item, #done, #back svg, #more, .corner svg, .menu, #top button, .segments button, .ask button { transition: scale .25s ease-out; }
+.in { transform-origin: 0 100%; }
+.go, .second, .item { transform-origin: 28px 50%; }
+:is(#done, #more, .menu, #top button, .segments button, .ask button).hit, .hit :is(.in, svg) { scale: .88; transition: scale .07s; }
+.hit:is(.item, .go, .second) { scale: .96; transition: scale .07s; }
