@@ -8,7 +8,7 @@ const SESSION = path.join(process.env.RUNNER_TEMP, 'session');
 async function http(method, url, body, ms = 900000) { const r = await fetch(url, { method, body: body && JSON.stringify(body), headers: { 'content-type': 'application/json' }, signal: AbortSignal.timeout(ms) }); return r.json(); }
 export async function session() {
   if (fs.existsSync(SESSION)) return fs.readFileSync(SESSION, 'utf8');
-  const r = await http('POST', 'http://localhost:4723/session', { capabilities: { alwaysMatch: { platformName: 'iOS', 'appium:automationName': 'XCUITest', 'appium:udid': UDID, 'appium:noReset': true, 'appium:newCommandTimeout': 0, 'appium:wdaLaunchTimeout': 600000, 'appium:wdaConnectionTimeout': 600000, 'appium:showXcodeLog': false, 'appium:skipLogCapture': true, 'appium:waitForIdleTimeout': 0 } } });
+  const r = await http('POST', 'http://localhost:4723/session', { capabilities: { alwaysMatch: { platformName: 'iOS', 'appium:automationName': 'XCUITest', 'appium:udid': UDID, 'appium:noReset': true, 'appium:isHeadless': true, 'appium:newCommandTimeout': 0, 'appium:wdaLaunchTimeout': 600000, 'appium:wdaConnectionTimeout': 600000, 'appium:showXcodeLog': false, 'appium:skipLogCapture': true, 'appium:waitForIdleTimeout': 0 } } });
   if (!r.value.sessionId) throw new Error(JSON.stringify(r.value).slice(0, 1500));
   fs.writeFileSync(SESSION, r.value.sessionId); return r.value.sessionId;
 }
