@@ -25,7 +25,7 @@ It speaks English, French, Dutch, Spanish, German, Italian and Portuguese (from 
 
 1. **Pick a place.** Kocchi! shows the three closest to you, or [as many as you want](#one-three-five-or-all). Tap the one you like.
 2. **Follow the arrow.** The screen is blue when you are far away, orange as you get closer and red when you are almost there.
-3. **Tap "Done".** Every three places, you fill a page of your stamp book. Finish your list and you get one too, even for a single place.
+3. **Tap "Done".** A page of your stamp book celebrates your finds. It follows "Places shown": every place, every three or every five, and always when you finish your list. It shows exactly the places you just found, up to five.
 
 ## Add a place
 

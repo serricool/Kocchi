@@ -1,5 +1,5 @@
 /* © 2026 Léo Fournier. All rights reserved. */
-const VERSION = '3.4.4';
+const VERSION = '3.4.5';
 const KEY = 'kocchi';
 const $ = id => document.getElementById(id);
 const note = $('note');
@@ -194,6 +194,7 @@ let page = null;          // null, 'menu', 'list' ou 'more'
 let sel = null;           // lieu ouvert dans la fiche
 let picks = null, pickedFrom = null, offset = 0;
 let glisse = 0;           // défilement de l'écran de choix, pour y revenir
+const rythme = () => Math.min(5, combien()); // la petite fête : un, trois ou cinq lieux, comme « Lieux proposés »
 const combien = () => look.nombre === 'all' ? Infinity : +look.nombre;
 let undo = null;          // { id, before } : dernière quête terminée ou passée
 let held = null;
@@ -452,7 +453,8 @@ const sheets = {
       mid(el('p', { class: 'big', id: 'pnum' }), el('p', { id: 'pdir' }), el('p', { class: 'label' }, ...label(p)), p.note && el('p', {}, p.note)),
       btn(T('goThere'), () => take(p), 'go'),
       btn(T(done ? 'reopen' : 'already'), () => {
-        if (done) delete status()[p.id]; else status()[p.id] = 'done';
+        const book = state.test || state;
+        if (done) { delete status()[p.id]; book.trio = (book.trio || []).filter(id => id !== p.id); } else status()[p.id] = 'done';
         undo = null;
         picks = null;
         sel = null;
@@ -776,12 +778,13 @@ function leave(mark) {
   if (mark === 'done' && before !== 'done') book.trio = [...(book.trio || []), p.id];
   if (before !== 'done') status()[p.id] = mark; // passer une quête déjà faite ne retire pas le point
   state.current = null;
-  const trio = (book.trio || []).map(byId).filter(Boolean), last = mark === 'done' && trio.length > 0 && !todo().length, full = trio.length >= 3 || last, party = full && !calm.matches; // trois lieux, ou les derniers de la liste
+  // Un lieu refait plusieurs fois ne compte qu'une fois.
+  const trio = [...new Set(book.trio || [])].map(byId).filter(q => q && status()[q.id] === 'done'), last = mark === 'done' && trio.length > 0 && !todo().length, full = trio.length >= rythme() || last, party = full && !calm.matches; // autant de lieux qu'à l'écran de choix, ou les derniers de la liste
   if (full) book.trio = [];
-  say(T(trio.length >= 3 ? 'saidThree' : mark === 'done' ? 'saidDone' : 'saidSkip'));
+  say(full && trio.length === 3 ? T('saidThree') : full && trio.length > 1 ? `${trio.length} ${T('found', { n: trio.length })}` : T(mark === 'done' ? 'saidDone' : 'saidSkip'));
   if (!party) { if (mark === 'done') sound(full ? 'party' : 'done'); save(); reset(); return draw(); }
   if (look.son) Son.party(Skin.name, trio.length);
-  // Trois lieux terminés, même en plusieurs jours, ou la liste finie : la fête, puis la suite dessous.
+  // Assez de lieux terminés, même en plusieurs jours, ou la liste finie : la fête, puis la suite dessous.
   state.current = p.id;
   busy = true;
   document.body.classList.add('busy');
@@ -1142,7 +1145,7 @@ function paint(dt) {
   const low = !$('quest').hidden && !busy ? $('qbg') : !$('choose').hidden ? visible(innerHeight - 1) : null;
   // iOS voile l'heure avec la couleur de <body> : elle suit le haut de l'écran, et <html> le bas.
   const high = !$('quest').hidden && !busy ? $('qbg') : !$('choose').hidden ? visible(0) : !$('sheet').hidden ? $('sheet') : null;
-  document.body.style.background = $('note').classList.contains('maj') ? 'var(--second)' : high ? high.style.background : '';
+  document.body.style.background = $('note').classList.contains('maj') ? 'var(--second)' : Fete.haut() ? Fete.haut() : high ? high.style.background : '';
   document.documentElement.style.background = low ? low.style.background : '';
 }
 // La bande que l'on voit à cette hauteur de l'écran.

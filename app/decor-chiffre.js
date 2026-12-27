@@ -22,18 +22,17 @@ const Chiffre = (() => {
     if (face !== on) { on = face; deco.firstChild.classList.toggle('face', face); }
   }
   // Page de fin : le score défile d'un cran à chaque lieu, une coche se trace en face.
-  const HIT = [.75, 1.25, 1.75];
   function fin(g, w, h, t, o, { clamp, out, inn, mix, emoji, wrap, SYS }) {
-    const s = getComputedStyle(document.body), ink = s.getPropertyValue('--menuink').trim(), short = h < 740, top = short ? 138 : 196, H = (h - top - (short ? 10 : 30)) / o.trio.length, big = short ? 58 : 84;
+    const s = getComputedStyle(document.body), ink = s.getPropertyValue('--menuink').trim(), HIT = Fete.coups(o.trio.length), short = h < 740, top = (short ? 138 : 196) + o.plus, H = (h - top - (short ? 10 : 30)) / o.trio.length, big = short ? 58 : 84;
     g.globalAlpha = 1; g.fillStyle = s.getPropertyValue('--menu').trim(); g.fillRect(0, 0, w, h);
     const come = out((t - .25) / .35), base = top - (short ? 28 : 40);
     // Le score, chiffre par chiffre, comme un compteur.
-    let n = o.score - o.trio.length; HIT.slice(0, o.trio.length).forEach(x => { n += out((t - x) / .42); });
+    let n = o.score - o.trio.length; HIT.forEach(x => { n += out((t - x) / .42); });
     const lo = Math.floor(n + 1e-6), f = n - lo, a = String(lo), b = String(lo + 1);
     g.fillStyle = ink; g.textBaseline = 'alphabetic'; g.textAlign = 'left'; g.font = `800 ${big}px ${SYS}`;
     const cell = g.measureText('0').width * .94;
     g.save(); g.beginPath(); g.rect(0, base - big * .86, w, big * 1.0); g.clip(); g.globalAlpha = come;
-    const L = Math.max(a.length, b.length);
+    const L = f < .001 ? a.length : Math.max(a.length, b.length);
     for (let i = 0; i < L; i++) {
       const u = a[a.length - L + i] || '', v = b[b.length - L + i] || '', x = 26 + i * cell, put = (c, y) => c && g.fillText(c, x + (cell - g.measureText(c).width) / 2, y);
       if (u === v || f < .001) put(u, base); else { put(u, base - f * big); put(v, base + (1 - f) * big); }

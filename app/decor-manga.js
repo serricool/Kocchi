@@ -119,12 +119,12 @@ const FX = [
     [[x + 62, y - 50, 27, 16], [x - 66, y + 40, 17, 10], [w - 40, h - 34, 34, 20], [w - 86, h - 22, 14, 8], [x + 96, y + 18, 12, 7], [x - 62, y - 58, 11, 6], [w - 26, 30, 15, 9]].forEach(([a, b, c, d]) => { const e = etoile(a, b, c, d); g.strokeStyle = K; g.lineWidth = 6; g.stroke(e); g.fillStyle = '#fff'; g.fill(e); });
   }
 ];
-const NOM = ['don', 'ban', 'kira'], HIT = [.75, 1.25, 1.75];
-const SORTE = [0, [1], [0, 1], [0, 1, 2]]; // un seul lieu : l'explosion remplit la page
+const NOM = ['don', 'ban', 'kira'];
+const SORTE = [0, [1], [0, 1], [0, 1, 2], [0, 1, 0, 2], [0, 1, 2, 0, 1]]; // un seul lieu : l'explosion remplit la page
 let page = null;
 function prepare(g, w, h, o, T) {
   const z = g.canvas.width / w, css = getComputedStyle(document.body), v = n => css.getPropertyValue(n).trim(), r = dice(63);
-  const top = 100, bas = h - 20, N = o.trio.length, H = (bas - top) / N, X = 10, G = 4.5, edge = [[0, 0], [13, -11], [-11, 13]].slice(0, N).concat([[0, 0]]).map(([a, b], i) => [top + H * i + a, top + H * i + b]);
+  const top = 100 + o.plus, bas = h - 20, N = o.trio.length, H = (bas - top) / N, X = 10, G = 4.5, edge = [[0, 0], [13, -11], [-11, 13], [13, -11], [-11, 13]].slice(0, N).concat([[0, 0]]).map(([a, b], i) => [top + H * i + a, top + H * i + b]);
   const at = (e, x) => mix(e[0], e[1], x / w);
   const cases = o.trio.map((_, i) => i).map(i => { const a = edge[i], b = edge[i + 1], p = i ? G : 0, q = i < N - 1 ? G : 0; return [[X, at(a, X) + p], [w - X, at(a, w - X) + p], [w - X, at(b, w - X) - q], [X, at(b, X) - q]]; });
   const sheet = f => { const c = document.createElement('canvas'); c.width = g.canvas.width; c.height = Math.ceil((H + 60) * z); const k = c.getContext('2d'); k.scale(z, z); k.lineJoin = 'round'; f(k); return c; };
@@ -145,9 +145,9 @@ function prepare(g, w, h, o, T) {
 }
 function fin(g, w, h, t, o, T) {
   if (!page || page.o !== o) page = prepare(g, w, h, o, T);
-  const Q = Math.min(1, page.H / 225), { H, list, ink, paper, spot } = page, seen = HIT.slice(0, o.trio.length).filter(x => t >= x).length;
+  const HIT = Fete.coups(o.trio.length), Q = Math.min(1, page.H / 225), { H, list, ink, paper, spot } = page, seen = HIT.filter(x => t >= x).length;
   g.globalAlpha = 1; g.fillStyle = paper; g.fillRect(0, 0, w, h);
-  g.fillStyle = ink; g.textAlign = 'left'; g.textBaseline = 'middle'; g.font = '400 21px KManga, sans-serif'; g.fillText(`${o.score - o.trio.length + seen} / ${o.total}`, 20, 76);
+  g.fillStyle = ink; g.textAlign = 'left'; g.textBaseline = 'middle'; g.font = `400 ${21 * o.ech}px KManga, sans-serif`; g.fillText(`${o.score - o.trio.length + seen} / ${o.total}`, 20, 76 + o.plus);
   const put = (c, q) => g.drawImage(c, 0, q.y0, w, c.height / page.z);
   list.forEach((q, rang) => {
     const i = q.n, s = t - HIT[rang], on = s > 0, sh = on ? Math.sin(s * 62) * 6 * (1 - clamp(s / .24)) : 0;
@@ -168,6 +168,7 @@ function fin(g, w, h, t, o, T) {
       g.fillStyle = [K, spot, '#fff'][i]; q.mot.forEach(m => g.fill(m));
       g.restore();
     }
+    if (list.length > 3) put(q.nom, q); // petites cases : le nom passe devant le bruit
     g.restore();
   });
   g.globalAlpha = 1;

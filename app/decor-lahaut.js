@@ -125,10 +125,10 @@ const Lahaut = (() => {
   }
   function fin(g, w, h, t, o, { out, emoji, wrap, SYS }) {
     ['objets', 'lum', 'lune', 'devant'].forEach(load);
-    const N = o.trio.length, hit = [.75, 1.25, 1.75].slice(0, N), top = 100, H = (h - top - 40) / N, FONT = `KHautText, ${SYS}`, z = Math.min(1, H / 200, w / 390 + .06) * 176, INK = '#fff4ea';
+    const N = o.trio.length, hit = Fete.coups(N), top = 100 + o.plus, H = (h - top - 40) / N, FONT = `KHautText, ${SYS}`, z = Math.min(1, H / 200, w / 390 + .06) * 176, INK = '#fff4ea';
     g.globalAlpha = 1; g.drawImage(backdrop(w, h), 0, 0, w, h);
-    g.fillStyle = INK; g.textAlign = 'left'; g.textBaseline = 'middle'; g.font = `400 19px ${FONT}`; g.globalAlpha = out((t - .28) / .3);
-    g.fillText(`${o.score - o.trio.length + hit.filter(x => t >= x).length} / ${o.total}`, 28, 75);
+    g.fillStyle = INK; g.textAlign = 'left'; g.textBaseline = 'middle'; g.font = `400 ${19 * o.ech}px ${FONT}`; g.globalAlpha = out((t - .28) / .3);
+    g.fillText(`${o.score - o.trio.length + hit.filter(x => t >= x).length} / ${o.total}`, 28, 75 + o.plus);
     o.trio.forEach((p, i) => {
       const y = top + H * i, s = t - hit[i], a = out((t - .28 - i * .06) / .3), max = w - z - 38;
       g.save(); g.translate(0, y + H / 2 + 6);
@@ -142,9 +142,9 @@ const Lahaut = (() => {
       const u = clamp((s + .16) / .5), b = 1 + 2.4 * (u - 1) ** 3 + 1.4 * (u - 1) ** 2, X = w - 6 - z / 2, Y = y + H / 2;
       g.save(); g.translate(X, Y); g.globalAlpha = clamp(u * 4); g.translate(0, (1 - b) * z * .34); g.scale(.72 + .28 * b, .72 + .28 * b);
       const spr = (img, k, q = 1) => { if (img && q > 0) { const f = g.globalAlpha; g.globalAlpha = f * q; g.drawImage(img, k * 340, 0, 340, 340, -z / 2, -z / 2, z, z); g.globalAlpha = f; } };
-      if (i === 0) { const m = tint('lune', 'fin'); if (m) { const R = z * .39; g.save(); g.translate(0, -z * .1); g.rotate((1 - b) * .5 - .1); g.drawImage(m, -R, -R, R * 2, R * 2); g.restore(); } }
-      spr(pic.objets, i);
-      if (i && pic.lum) for (let k = 0; k < 6; k++) { const q = clamp((s - .16 - (k * 5 % 6) * .07) / .1); if (q > 0) { g.save(); g.beginPath(); g.rect(-z / 2, -z / 2 + z * k / 9, z, z / 9 + .3); g.clip(); spr(pic.lum, i - 1, q); g.restore(); } }
+      if (i % 3 === 0) { const m = tint('lune', 'fin'); if (m) { const R = z * .39; g.save(); g.translate(0, -z * .1); g.rotate((1 - b) * .5 - .1); g.drawImage(m, -R, -R, R * 2, R * 2); g.restore(); } }
+      spr(pic.objets, i % 3);
+      if (i % 3 && pic.lum) for (let k = 0; k < 6; k++) { const q = clamp((s - .16 - (k * 5 % 6) * .07) / .1); if (q > 0) { g.save(); g.beginPath(); g.rect(-z / 2, -z / 2 + z * k / 9, z, z / 9 + .3); g.clip(); spr(pic.lum, i % 3 - 1, q); g.restore(); } }
       g.restore();
       const f = 1 - clamp((s - .1) / .7); if (s > 0 && f > 0) { const r = dice(5 + i * 7), P = new Path2D(STAR); g.fillStyle = '#fff3cf'; for (let k = 0; k < 9; k++) { const q = -Math.PI * (r() * 1.1 - .05), R = z * (.34 + .28 * r()) * (.7 + .5 * out(s / .5)), e = .35 + r() * .7; g.save(); g.globalAlpha = f; g.translate(X + Math.cos(q) * R, Y - z * .06 + Math.sin(q) * R * .8); g.scale(e, e); g.fill(P); g.restore(); } }
     });

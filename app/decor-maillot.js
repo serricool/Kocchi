@@ -67,7 +67,7 @@ const Maillot = (() => {
   const INSET = 'M-23.500 -28Q0 -35.500 23.500 -28V5.500Q23.500 23.500 0 34.800 -23.500 23.500 -23.500 5.500Z';
   // L'écusson : feutre, champ brodé, bourdon, emoji. z : pixels par unité (74 x 96 unités).
   function patch(e, z, i = 0, hem = true) {
-    const c = sheet(78 * z, 100 * z), g = c.getContext('2d'), f = FIELD[i], shape = new Path2D(SEAL);
+    const c = sheet(78 * z, 100 * z), g = c.getContext('2d'), f = FIELD[i % 3], shape = new Path2D(SEAL);
     g.scale(z, z); g.translate(39, 49);
     g.save(); g.shadowColor = 'rgba(0,12,26,.55)'; g.shadowBlur = 5 * z; g.shadowOffsetY = 2.6 * z; g.shadowOffsetX = 1.4 * z; g.fillStyle = '#041a2d'; g.lineJoin = 'round'; g.lineWidth = 5; g.strokeStyle = '#041a2d'; g.stroke(shape); g.restore();
     g.fillStyle = '#93a2ae'; g.fill(shape);
@@ -287,9 +287,9 @@ const Maillot = (() => {
     g.fillStyle = 'rgba(90,70,30,.10)'; for (let k = 1; k < h; k += 2) g.fillRect(x, y + k, w, .8); g.fillStyle = NAVY; g.fillRect(x, y, w, 1.6); g.fillRect(x, y + h - 1.6, w, 1.6);
     g.strokeStyle = GOLD; g.lineWidth = 1.5; g.setLineDash([3, 2]); [x + 5, x + w - 5].forEach(X => { g.beginPath(); g.moveTo(X, y + 3.5); g.lineTo(X, y + h - 3); g.stroke(); }); g.setLineDash([]); g.fillStyle = NAVY; g.fillText(t, x + 13, y + h / 2 + 1);
   }
-  const HIT = [.75, 1.45, 2.15];
+  const TEMPS = [.75, 1.45, 2.15];
   function fin(g, w, h, t, o, T) {
-    const N = o.trio.length, top = 100, H = (h - top - 34) / N, P = Math.min(1.62, H / 142), key = [w, h, o.trio.map(p => p.name).join(), ready(knit), ready(cloth), document.fonts.check('40px KMaillotText')].join();
+    const N = o.trio.length, HIT = N > 3 ? Fete.coups(N) : TEMPS.slice(0, N), top = 100 + o.plus, H = (h - top - 34) / N, P = Math.min(1.62, H / 142), key = [w, h, o.trio.map(p => p.name).join(), ready(knit), ready(cloth), document.fonts.check('40px KMaillotText')].join();
     if (!kept || kept.key !== key) {
       load(); const ice = getComputedStyle(document.body).getPropertyValue('--menu').trim(), [c, b, z] = backdrop(w, h, o, ice, T);
       o.trio.forEach((p, i) => {
@@ -302,16 +302,16 @@ const Maillot = (() => {
       kept = { key, c, patches: [], z, star: star(1.45 * z) };
     }
     g.globalAlpha = 1; g.drawImage(kept.c, 0, 0, w, h);
-    const n = HIT.slice(0, N).filter(x => t >= x).length; floc(g, `${o.score - o.trio.length + n} / ${o.total}`, 28, 84, 26, 1);
+    const n = HIT.filter(x => t >= x).length; floc(g, `${o.score - o.trio.length + n} / ${o.total}`, 28, 84 + o.plus, 26 * o.ech, 1);
     o.trio.forEach((p, i) => {
-      const s = t - HIT[i]; if (!kept.patches[i] && t >= [0, 1, 1.75][i]) kept.patches[i] = patch(p.emoji, P * kept.z, i, false); // brodés un par un, dans les temps calmes
+      const s = t - HIT[i]; if (!kept.patches[i] && t >= (i ? HIT[i - 1] + (N > 3 ? .16 : .25) : 0)) kept.patches[i] = patch(p.emoji, P * kept.z, i, false); // brodés un par un, dans les temps calmes
       if (s < -.16) return;
       const k = clamp((s + .16) / .16) ** 3, z = (2.4 - 1.4 * k) * (s > 0 ? 1 - .05 * Math.sin(clamp(s / .18) * Math.PI) : 1), W = 78 * P, B = 100 * P;
-      g.save(); g.globalAlpha = k; g.translate(w - 88, top + H * i + H / 2 + 17); g.rotate([-.07, .05, -.04][i]); g.scale(z, z);
+      g.save(); g.globalAlpha = k; g.translate(w - 88, top + H * i + H / 2 + 17); g.rotate([-.07, .05, -.04][i % 3]); g.scale(z, z);
       if (s > 0 && s < .5) fluff(g, i, s);
       g.globalAlpha = k; g.drawImage(kept.patches[i], -W / 2, -B / 2 + 1, W, B);
       if (s > .06) { g.save(); g.scale(P, P); g.translate(0, 0); sewn(g, clamp((s - .06) / .55)); g.restore(); } // la piqûre fait le tour
-      for (let j = 0; j <= i; j++) { const q = clamp((s - .28 - j * .13) / .2); if (q <= 0) continue; const m = j - i / 2, S = 38 * (1 + .7 * (1 - soft(q))) ; g.save(); g.globalAlpha = q; g.translate(m * 31, -46 * P - 11 + Math.abs(m) * 6); g.rotate(m * .2); g.drawImage(kept.star, -S / 2, -S / 2, S, S); g.restore(); }
+      for (let j = 0; j <= i; j++) { const q = clamp((s - .28 - j * .13) / .2); if (q <= 0) continue; const m = (j - i / 2) * (i > 2 ? .74 : 1), S = (i > 2 ? 30 : 38) * (1 + .7 * (1 - soft(q))) ; g.save(); g.globalAlpha = q; g.translate(m * 31, -46 * P - 11 + Math.abs(m) * 6); g.rotate(m * .2); g.drawImage(kept.star, -S / 2, -S / 2, S, S); g.restore(); }
       g.restore();
     });
     g.globalAlpha = 1;
@@ -320,7 +320,7 @@ const Maillot = (() => {
   const bits = [3, 8, 12].map(q => { const r = dice(q); return Array.from({ length: 20 }, (_, i) => [i / 20 * TAU + r() * .3, 60 + r() * 34, 4 + r() * 7, r() * 3]); });
   function fluff(g, i, s) {
     const f = 1 - clamp((s - .1) / .4); g.lineCap = 'round'; g.lineWidth = 1.5;
-    bits[i].forEach(([a, r, l, b], j) => { const R = 40 + r * soft(s / .36), x = Math.cos(a) * R, y = Math.sin(a) * R * 1.05 + s * s * 80; g.globalAlpha = f; g.strokeStyle = [GOLD, NAVY, '#fff'][j % 3]; g.save(); g.translate(x, y); g.rotate(a + b + s * 4); g.beginPath(); g.moveTo(-l, 0); g.quadraticCurveTo(0, b * 3 - 4, l, 0); g.stroke(); g.restore(); });
+    bits[i % 3].forEach(([a, r, l, b], j) => { const R = 40 + r * soft(s / .36), x = Math.cos(a) * R, y = Math.sin(a) * R * 1.05 + s * s * 80; g.globalAlpha = f; g.strokeStyle = [GOLD, NAVY, '#fff'][j % 3]; g.save(); g.translate(x, y); g.rotate(a + b + s * 4); g.beginPath(); g.moveTo(-l, 0); g.quadraticCurveTo(0, b * 3 - 4, l, 0); g.stroke(); g.restore(); });
   }
   // L'écusson qui voyage avec le volet.
   const badge = () => { const z = DPR(), p = copy('⭐', 1.4 * z); p.style.width = '109px'; p.style.display = 'block'; return p; };

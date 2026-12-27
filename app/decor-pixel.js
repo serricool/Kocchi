@@ -314,6 +314,7 @@ const DecorPixel = (() => {
   const spark = (x, h, r) => { for (let i = -r; i <= r; i++) { P(x + i, h, 0xffffff); P(x, h + i, 0xffffff); } if (r > 2) [[1, 1], [-1, 1], [1, -1], [-1, -1]].forEach(([a, b]) => P(x + a, h + b, 0xffffff)); };
   function treasure(i) {
     const n = 73;
+    if (i > 2) { const [f, tons, bord] = GEMMES[i - 3]; relief(n, f, tons, bord, { soft: i === 3 ? 0 : 1 }); if (i === 4) { R(0xf6e8ff, 24, 52, 7, 3); R(0xf6e8ff, 22, 50, 3, 4); } }
     if (i === 0) { const V = Array.from({ length: 10 }, (_, k) => { const a = k * Math.PI / 5, r = k % 2 ? 16.5 : 35; return [Math.sin(a) * r, 2 - Math.cos(a) * r]; }); relief(n, (x, y) => { let q = false; for (let a = 0, b = 9; a < 10; b = a++) { const [p, m] = V[a], [u, v] = V[b]; if (m > y !== v > y && x < (u - p) * (y - m) / (v - m) + p) q = !q; } return q; }, [0x084a86, 0x0a6fb4, 0x139bdc, 0x3cc6f4, 0x93e8ff, 0xe2fbff], 40, { slope: (x, y) => { const k = Math.floor(((Math.atan2(x, 2 - y) + Math.PI * 2) % (Math.PI * 2)) / (Math.PI / 5)) % 10, [a, b] = V[k], [d, e] = V[(k + 1) % 10], l = Math.hypot(d - a, e - b); return [-(e - b) / l * 1.9, (d - a) / l * 1.9]; } }); spark(27, 48, 3); spark(49, 40, 1); }
     if (i === 1) { relief(n, (x, y) => { const u = x / 27.5, v = -(y - 3) / 27; return (u * u + v * v - 1) ** 3 - u * u * v ** 3 <= 0; }, [0x780f34, 0xa81238, 0xd81f45, 0xff3b5c, 0xff7a8c, 0xffc0c8], 15, { soft: 2 }); R(0xfff5f2, 18, 55, 7, 3); R(0xfff5f2, 16, 53, 4, 5); R(0xfff5f2, 16, 46, 2, 3); R(0xffc0c8, 25, 55, 3, 2); }
     if (i === 2) {
@@ -327,6 +328,8 @@ const DecorPixel = (() => {
     }
     return cutout();
   }
+  // Le quatrième trésor est une émeraude, le cinquième un médaillon.
+  const GEMMES = [[(x, y) => Math.abs(x) / 31 + Math.max(0, Math.abs(y) - 12) / 24 < 1, [0x07503c, 0x0b7a58, 0x16a878, 0x3fd6a0, 0x9af5cf, 0xe6fff4], 12], [(x, y) => x * x + y * y < 33 * 33, [0x46127a, 0x6a1fb0, 0x9036dc, 0xb868f4, 0xdcaaff, 0xf6e8ff], 11]];
   // Un rayon sans trésor, quand il y a moins de trois lieux : des plantes, des livres et une lanterne.
   function garni(i, q) {
     pot(28, 18, 14, 'fleur', 0x3f6f9a, q); pot(214, 16, 12, 'fleur', 0xb3264a, q);
@@ -334,45 +337,45 @@ const DecorPixel = (() => {
     lantern(150, q + 52, 21, 32, 0xf0a03c, 1); if (night) lamp(150, q + 40, 90, [255, 176, 88], 1);
   }
   // L'étagère, éteinte puis éclairée : chaque lanterne s'allume quand son trésor se pose.
-  function cabinet(gh, top, z, full, pris) {
-    const keep = night; night = full; open(GW, gh); const lv = i => gh - top - z * (i + 1), warm = [255, 176, 88];
-    for (let y = 0; y < gh; y++) for (let x = 0; x < GW; x++) { const u = x % 24, v = y % 24, d = Math.abs(u - 12) + Math.abs(v - 12); P(x, gh - y, tone(0x3c4a86, d === 12 ? .16 : d < 3 ? .26 : d === 3 ? -.3 : (rnd(x, y) - .5) * .06)); } // papier peint
-    wood(0, gh - top + 20, GW, 12, 0x9a5a38, 1, 6); R(K, 0, gh - top + 21, GW, 1); R(0xd8945c, 0, gh - top + 19, GW, 1); R(K, 0, gh - top + 8, GW, 1); for (let x = 5; x < GW; x += 12) { box(0x7a4630, x, gh - top + 8, 6, 6); }
-    R(0x2a1a34, 0, gh - top + 7, GW, 12);
-    for (let i = 0; i < 3; i++) {
-      const b = lv(i); wood(8, b + z - 2, GW - 16, z - 12, 0x7a4636, 0, 13); veil(8, b + z - 2, GW - 16, 6, -.5); veil(8, b + z - 8, GW - 16, 3, -.3, 1);
-      wood(0, b + 10, GW, 10, 0xb06c40, 1, 5); R(0xe6a868, 0, b + 9, GW, 1); R(K, 0, b + 10, GW, 1); R(K, 0, b, GW, 2);
-      [0, GW - 9].forEach(x => { wood(x, b + z - 2, 9, z - 12, 0x9a5a38, 0, 9); R(K, x ? x - 1 : 9, b + z - 2, 1, z - 12); R(0xd8945c, x ? x : 7, b + z - 2, 1, z - 12); });
-      const q = b + 10, C = [0xb3264a, 0x2a4fa0, 0x1f7a5c][i]; // coussin à galon doré
+  function cabinet(gh, top, z, full, pris, L = GW) {
+    const keep = night, dx = L - GW; night = full; open(L, gh); const lv = i => gh - top - z * (i + 1), warm = [255, 176, 88];
+    for (let y = 0; y < gh; y++) for (let x = 0; x < L; x++) { const u = x % 24, v = y % 24, d = Math.abs(u - 12) + Math.abs(v - 12); P(x, gh - y, tone(0x3c4a86, d === 12 ? .16 : d < 3 ? .26 : d === 3 ? -.3 : (rnd(x, y) - .5) * .06)); } // papier peint
+    wood(0, gh - top + 20, L, 12, 0x9a5a38, 1, 6); R(K, 0, gh - top + 21, L, 1); R(0xd8945c, 0, gh - top + 19, L, 1); R(K, 0, gh - top + 8, L, 1); for (let x = 5; x < L; x += 12) { box(0x7a4630, x, gh - top + 8, 6, 6); }
+    R(0x2a1a34, 0, gh - top + 7, L, 12);
+    for (let i = 0; i < Math.max(3, pris.length); i++) {
+      const b = lv(i); wood(8, b + z - 2, L - 16, z - 12, 0x7a4636, 0, 13); veil(8, b + z - 2, L - 16, 6, -.5); veil(8, b + z - 8, L - 16, 3, -.3, 1);
+      wood(0, b + 10, L, 10, 0xb06c40, 1, 5); R(0xe6a868, 0, b + 9, L, 1); R(K, 0, b + 10, L, 1); R(K, 0, b, L, 2);
+      [0, L - 9].forEach(x => { wood(x, b + z - 2, 9, z - 12, 0x9a5a38, 0, 9); R(K, x ? x - 1 : 9, b + z - 2, 1, z - 12); R(0xd8945c, x ? x : 7, b + z - 2, 1, z - 12); });
+      const q = b + 10, C = [0xb3264a, 0x2a4fa0, 0x1f7a5c][i % 3]; // coussin à galon doré
       if (!pris.includes(i)) garni(i, q); else {
-      for (let j = 0; j < 14; j++) { const r = Math.round(33 - ((j - 7) / 7) ** 4 * 5); for (let x = -r; x <= r; x++) { const D = (x + j * 2 + 200) % 14 === 0 || (x - j * 2 + 200) % 14 === 0; P(226 + x, q + 14 - j, Math.abs(x) === r || j === 0 || j === 13 ? K : j === 7 ? ((x + 90) % 4 < 2 ? 0xffd060 : 0xb87a20) : tone(C, (D ? -.3 : 0) + (j < 5 ? .2 : j > 9 ? -.35 : 0))); } } [-36, 33].forEach(a => { R(K, 226 + a - 1, q + 9, 6, 9); R(0xffd060, 226 + a, q + 8, 4, 3); R(0xb87a20, 226 + a, q + 5, 4, 4); }); }
-      R(K, 270, b + z - 2, 1, 14); lantern(263, b + z - 16, 15, 21, 0xf0a03c, 1); if (night) { lamp(262, b + z - 34, 110, warm, 1.25); lamp(226, b + 40, 90, warm, .8); lamp(90, b + z * .5, 120, warm, .55); }
-      if (i === 0) pot(268, 14, 10, 'fleur', 0x3f6f9a, q);
-      if (i === 1) [[0x2a8d75, 17], [0xd8a03c, 15], [0xb3264a, 18]].forEach(([c, w], k) => { box(c, 283 - w, q + 6 + k * 6, w, 7); R(0xfff0d0, 284 - w, q + 3 + k * 6, 3, 2); R(tone(c, .4), 285 - w, q + 5 + k * 6, w - 4, 1); });
-      if (i === 2) for (let k = 0; k < 7; k++) { const x = [262, 270, 277, 266, 274, 183, 187][k], h = q + [4, 4, 4, 7, 7, 4, 7][k]; box(0xffc93c, x, h, 9, 4); R(0xfff3a8, x + 1, h - 1, 5, 1); R(0xb87a20, x + 1, h - 2, 7, 1); }
+      for (let j = 0; j < 14; j++) { const r = Math.round(33 - ((j - 7) / 7) ** 4 * 5); for (let x = -r; x <= r; x++) { const D = (x + j * 2 + 200) % 14 === 0 || (x - j * 2 + 200) % 14 === 0; P(dx + 226 + x, q + 14 - j, Math.abs(x) === r || j === 0 || j === 13 ? K : j === 7 ? ((x + 90) % 4 < 2 ? 0xffd060 : 0xb87a20) : tone(C, (D ? -.3 : 0) + (j < 5 ? .2 : j > 9 ? -.35 : 0))); } } [-36, 33].forEach(a => { R(K, dx + 226 + a - 1, q + 9, 6, 9); R(0xffd060, dx + 226 + a, q + 8, 4, 3); R(0xb87a20, dx + 226 + a, q + 5, 4, 4); }); }
+      R(K, dx + 270, b + z - 2, 1, 14); lantern(dx + 263, b + z - 16, 15, 21, 0xf0a03c, 1); if (night) { lamp(dx + 262, b + z - 34, 110, warm, 1.25); lamp(dx + 226, b + 40, 90, warm, .8); lamp(90, b + z * .5, 120, warm, .55); }
+      if (i % 3 === 0) pot(dx + 268, 14, 10, 'fleur', 0x3f6f9a, q);
+      if (i % 3 === 1) [[0x2a8d75, 17], [0xd8a03c, 15], [0xb3264a, 18]].forEach(([c, w], k) => { box(c, dx + 283 - w, q + 6 + k * 6, w, 7); R(0xfff0d0, dx + 284 - w, q + 3 + k * 6, 3, 2); R(tone(c, .4), dx + 285 - w, q + 5 + k * 6, w - 4, 1); });
+      if (i % 3 === 2) for (let k = 0; k < 7; k++) { const x = dx + [262, 270, 277, 266, 274, 183, 187][k], h = q + [4, 4, 4, 7, 7, 4, 7][k]; box(0xffc93c, x, h, 9, 4); R(0xfff3a8, x + 1, h - 1, 5, 1); R(0xb87a20, x + 1, h - 2, 7, 1); }
     }
     const c = bake(false, night ? [.42, .40, .56] : [1, 1, 1]); night = keep; return c;
   }
   let fin = null;
   function end(g, w, h, t, o, U) {
-    const z = w / GW, gh = Math.ceil(h / z), top = 80, row = Math.floor((gh - top - 12) / 3), N = o.trio.length, rang = N === 1 ? [1] : [0, 1, 2].slice(0, N), hit = [.75, 1.25, 1.75].slice(0, N), n = hit.filter(x => t >= x).length;
-    if (!fin || fin.gh !== gh || fin.N !== N) { const dark = cabinet(gh, top, row, false, rang), t2 = dark.getContext('2d'); t2.globalCompositeOperation = 'source-atop'; t2.fillStyle = 'rgba(24,16,58,.66)'; t2.fillRect(0, 0, GW, gh); fin = { gh, N, dark, full: cabinet(gh, top, row, true, rang), obj: [0, 1, 2].map(treasure), view: board(GW, gh) }; }
-    const v = fin.view, p = v.getContext('2d'); p.globalAlpha = 1; p.drawImage(fin.dark, 0, 0); if (t > .22) panel(p, 12, 43, 92, 26);
-    const clair = i => { const y = i ? top + row * i : 0, H = row + (i ? 0 : top); p.drawImage(fin.full, 0, y, GW, H, 0, y, GW, H); }; // un rayon s'éclaire
+    const N = o.trio.length, L = N > 4 ? 424 : N > 3 ? 356 : GW, dx = L - GW, z = w / L, gh = Math.ceil(h / z), top = Math.round(80 * L / GW), row = Math.floor((gh - top - 12) / Math.max(3, N)), rang = N === 1 ? [1] : o.trio.map((_, i) => i), hit = Fete.coups(N), n = hit.filter(x => t >= x).length;
+    if (!fin || fin.gh !== gh || fin.L !== L || fin.N !== N) { const dark = cabinet(gh, top, row, false, rang, L), t2 = dark.getContext('2d'); t2.globalCompositeOperation = 'source-atop'; t2.fillStyle = 'rgba(24,16,58,.66)'; t2.fillRect(0, 0, L, gh); fin = { gh, L, N, dark, full: cabinet(gh, top, row, true, rang, L), obj: o.trio.map((_, i) => treasure(rang[i])), view: board(L, gh) }; }
+    const e = L / GW, cy = Math.round(43 * e), v = fin.view, p = v.getContext('2d'); p.globalAlpha = 1; p.drawImage(fin.dark, 0, 0); if (t > .22) panel(p, 12, cy, Math.round(92 * e), Math.round(26 * e));
+    const clair = i => { const y = i ? top + row * i : 0, H = row + (i ? 0 : top); p.drawImage(fin.full, 0, y, L, H, 0, y, L, H); }; // un rayon s'éclaire
     if (N < 3 && t > hit[N - 1] + .3) [0, 1, 2].forEach(i => { if (!rang.includes(i)) clair(i); });
     const rows = o.trio.map((_, k) => {
-      const i = rang[k], y = top + row * i, s = t - hit[k], foot = y + row - 10; if (s > 0) clair(i); if (k === 0 && t > .22) panel(p, 12, 43, 92, 26);
-      if (t > .28 + k * .06) { const e = Skin.item(o.trio[k].emoji); p.fillStyle = 'rgba(16,8,30,.5)'; p.fillRect(17, foot - 2, 164, 3); panel(p, 13, foot - 112, 164, 108); p.fillStyle = '#21121e'; p.fillRect(26, foot - 4, 8, 4); p.fillRect(156, foot - 4, 8, 4); p.drawImage(e, 22, foot - 104); }
+      const i = rang[k], y = top + row * i, s = t - hit[k], foot = y + row - 10; if (s > 0) clair(i); if (k === 0 && t > .22) panel(p, 12, cy, Math.round(92 * e), Math.round(26 * e));
+      if (t > .28 + k * .06) { const e = Skin.item(o.trio[k].emoji); p.fillStyle = 'rgba(16,8,30,.5)'; p.fillRect(17, foot - 2, 164 + dx, 3); panel(p, 13, foot - 112, 164 + dx, 108); p.fillStyle = '#21121e'; p.fillRect(26, foot - 4, 8, 4); p.fillRect(156 + dx, foot - 4, 8, 4); p.drawImage(e, 22, foot - 104); }
       if (s > -.16) {
-        const k = U.clamp((s + .16) / .16), q = s > 0 ? Math.round(Math.abs(Math.sin(U.clamp(s / .26) * Math.PI)) * 7 * (1 - U.clamp(s / .26))) : 0, Y = foot - 13 - 71 - q - Math.round((1 - k * k) * 90);
-        p.drawImage(fin.obj[i], 226 - 36, Y + (i < 2 ? 6 : 0));
-        if (s > 0 && s < .7) for (let j = 0; j < 20; j++) { const a = j / 20 * Math.PI * 2 + rnd(j, i) * .3, r = 34 + (18 + rnd(j, i + 5) * 30) * U.out(s / .34), X = Math.round(226 + Math.cos(a) * r), Q = Math.round(foot - 50 + Math.sin(a) * r * .9 + s * s * 50), b = s > .5 ? 1 : j % 3 ? 2 : 3; p.fillStyle = ['#fff3a8', '#ffc93c', ['#93e8ff', '#ff7a8c', '#ffffff'][i]][j % 3]; p.fillRect(X, Q, b, b); if (j % 5 === 0 && s < .5) { p.fillRect(X - 2, Q, 5, 1); p.fillRect(X, Q - 2, 1, 5); } }
+        const u = U.clamp((s + .16) / .16), q = s > 0 ? Math.round(Math.abs(Math.sin(U.clamp(s / .26) * Math.PI)) * 7 * (1 - U.clamp(s / .26))) : 0, Y = foot - 13 - 71 - q - Math.round((1 - u * u) * 90);
+        p.drawImage(fin.obj[k], dx + 226 - 36, Y + (i === 2 ? 0 : 6));
+        if (s > 0 && s < .7) for (let j = 0; j < 20; j++) { const a = j / 20 * Math.PI * 2 + rnd(j, i) * .3, r = 34 + (18 + rnd(j, i + 5) * 30) * U.out(s / .34), X = Math.round(dx + 226 + Math.cos(a) * r), Q = Math.round(foot - 50 + Math.sin(a) * r * .9 + s * s * 50), b = s > .5 ? 1 : j % 3 ? 2 : 3; p.fillStyle = ['#fff3a8', '#ffc93c', ['#93e8ff', '#ff7a8c', '#ffffff'][i % 3]][j % 3]; p.fillRect(X, Q, b, b); if (j % 5 === 0 && s < .5) { p.fillRect(X - 2, Q, 5, 1); p.fillRect(X, Q - 2, 1, 5); } }
       }
       return foot;
     });
     g.imageSmoothingEnabled = false; g.drawImage(v, 0, 0, w, gh * z); g.textBaseline = 'middle'; g.fillStyle = '#07263f'; const F = `KPixelText, ${U.SYS}`;
-    if (t > .22) { g.textAlign = 'center'; g.font = `400 21px ${F}`; g.fillText(`${o.score - o.trio.length + n} / ${o.total}`, 58 * z, 57 * z); }
-    o.trio.forEach((q, i) => { if (t <= .28 + i * .06) return; g.textAlign = 'left'; let size = 23, d = 17, L; const m = 142 * z, base = rows[i] - (q.desc ? 37 : 26); do { g.font = `400 ${size * 1.12}px ${F}`; L = U.wrap(g, q.name, m); } while ((L.length > 2 || L.some(l => g.measureText(l).width > m)) && --size > 13); L.forEach((l, j) => g.fillText(l, 24 * z, base * z - (L.length - 1 - j) * size * 1.12)); if (!q.desc) return; do g.font = `400 ${d * 1.12}px ${F}`; while (g.measureText(q.desc).width > m && --d > 11); g.fillStyle = '#5a4a58'; g.fillText(q.desc, 24 * z, (rows[i] - 20) * z); g.fillStyle = '#07263f'; });
+    if (t > .22) { g.textAlign = 'center'; g.font = `400 ${18 * z / w * GW}px ${F}`; U.milieu(g, `${o.score - o.trio.length + n} / ${o.total}`, (12 + 46 * e) * z, (cy + 13.6 * e) * z); }
+    o.trio.forEach((q, i) => { if (t <= .28 + i * .06) return; g.textAlign = 'left'; const f = N > 3 ? .84 : 1; let size = 23 * f, d = 17 * f, L; const m = (142 + dx) * z, base = rows[i] - (q.desc ? (N > 3 ? 20 + 20 / z : 37) : 26); do { g.font = `400 ${size * 1.12}px ${F}`; L = U.wrap(g, q.name, m); } while ((L.length > 2 || L.some(l => g.measureText(l).width > m)) && --size > 13); L.forEach((l, j) => g.fillText(l, 24 * z, base * z - (L.length - 1 - j) * size * 1.12)); if (!q.desc) return; do g.font = `400 ${d * 1.12}px ${F}`; while (g.measureText(q.desc).width > m && --d > 11); g.fillStyle = '#5a4a58'; g.fillText(q.desc, 24 * z, (rows[i] - 20) * z); g.fillStyle = '#07263f'; });
   }
 
   // Accueil : la silhouette d'un quartier au bas de chaque bande, dans la couleur de la bande.

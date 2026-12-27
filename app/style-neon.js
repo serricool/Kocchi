@@ -316,26 +316,25 @@ const Neon = (() => {
     { bg: ['#ff5c36', '#dc2410'], ink: '#fff8de', no: '#ffd84a', cell: '#5c0f22', glow: '#ff6a3a' },
     { bg: ['#6ff0fa', '#17b9d2'], ink: '#04303c', no: '#0a5f74', cell: '#1c2f86', glow: '#4fe8ff' }
   ];
-  const HIT = [.75, 1.25, 1.75];
   // Allumage d'un étage : il monte, faiblit une seule fois, puis tient.
   const lit = s => s <= 0 ? 0 : s < .09 ? .72 * s / .09 : s < .2 ? .72 - .34 * smooth(.09, .2, s) : .38 + .62 * smooth(.2, .42, s);
   let stage = null;
-  function floor(p, i, on, z, SYS, wrap) {
-    const W = 264, H = 166, c = mk(W * z, H * z), g = c.getContext('2d'), F = FLOOR[i], r = dice(17 + i * 31); g.scale(z, z);
+  function floor(p, i, on, z, SYS, wrap, H = 166, n = 3) {
+    const W = 264, c = mk(W * z, H * z), g = c.getContext('2d'), F = FLOOR[i % 3], r = dice(17 + i * 31); g.scale(z, z);
     // à gauche, le pictogramme en tubes sur sa tôle
     const v = g.createRadialGradient(52, 78, 8, 52, 83, 120); v.addColorStop(0, F.cell); v.addColorStop(1, '#07131f'); g.fillStyle = v; g.fillRect(0, 0, 102, H);
-    g.fillStyle = 'rgba(255,255,255,.08)'; g.fillRect(0, 0, 102, 1.5); g.fillStyle = 'rgba(210,230,235,.5)'; [[6, 6], [96, 6], [6, 160], [96, 160]].forEach(([x, y]) => { g.beginPath(); g.arc(x, y, 1.6, 0, TAU); g.fill(); });
-    g.save(); g.beginPath(); g.rect(0, 0, 102, H); g.clip(); picto(g, p.emoji, 51, 83, 88, on ? 1 : 0); g.restore();
+    g.fillStyle = 'rgba(255,255,255,.08)'; g.fillRect(0, 0, 102, 1.5); g.fillStyle = 'rgba(210,230,235,.5)'; [[6, 6], [96, 6], [6, H - 6], [96, H - 6]].forEach(([x, y]) => { g.beginPath(); g.arc(x, y, 1.6, 0, TAU); g.fill(); });
+    g.save(); g.beginPath(); g.rect(0, 0, 102, H); g.clip(); picto(g, p.emoji, 51, H / 2, Math.min(88, H * .72), on ? 1 : 0); g.restore();
     // à droite, le caisson : plexiglas éclairé par des tubes couchés
     const x0 = 105, w = W - x0, q = g.createRadialGradient(x0 + w * .5, H * .4, 10, x0 + w * .5, H * .45, 130); q.addColorStop(0, F.bg[0]); q.addColorStop(1, F.bg[1]); g.fillStyle = q; g.fillRect(x0, 0, w, H);
     for (let k = 0; k < 4; k++) { const y = 21 + k * 41.5, l = g.createLinearGradient(0, y - 18, 0, y + 18); l.addColorStop(0, 'rgba(255,255,255,0)'); l.addColorStop(.5, 'rgba(255,255,255,.2)'); l.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = l; g.fillRect(x0, y - 18, w, 36); }
     g.fillStyle = 'rgba(40,20,0,.16)'; for (let k = 0; k < 30; k++) { g.beginPath(); g.arc(x0 + r() * w, H - 2 - r() ** 3 * H * .8, .35 + r() * .7, 0, TAU); g.fill(); } g.fillRect(x0 + w * .62, 0, .7, H);
     g.fillStyle = 'rgba(255,255,255,.35)'; g.fillRect(x0, 0, w, 1.4); g.fillStyle = 'rgba(0,0,0,.2)'; g.fillRect(x0, H - 2, w, 2);
-    g.fillStyle = F.no; g.textAlign = 'right'; g.textBaseline = 'alphabetic'; g.font = `400 19px KNeonTexte, ${SYS}`; g.fillText(`${3 - i}F`, W - 8, 22);
-    const max = w - 20; let size = 39, lines, desc = p.desc || '';
+    g.fillStyle = F.no; g.textAlign = 'right'; g.textBaseline = 'alphabetic'; g.font = `400 19px KNeonTexte, ${SYS}`; g.fillText(`${n - i}F`, W - 8, 22);
+    const max = w - (H < 150 ? 40 : 20); let size = Math.min(39, H * .3), lines, desc = p.desc || '';
     do { g.font = `400 ${size}px KNeonTexte, ${SYS}`; lines = wrap(g, p.name, max); } while ((lines.length > (size > 27 ? 2 : 3) || lines.some(l => g.measureText(l).width > max)) && --size > 13);
-    let small = 18; do g.font = `400 ${small}px KNeonTexte, ${SYS}`; while (desc && g.measureText(desc).width > max && --small > 11);
-    const tall = lines.length * size * 1.02 + (desc ? small * 1.35 : 0), y0 = Math.max(26, (H - tall) / 2 + 5);
+    let small = H < 150 ? 15 : 18; do g.font = `400 ${small}px KNeonTexte, ${SYS}`; while (desc && g.measureText(desc).width > max && --small > 11);
+    const tall = lines.length * size * 1.02 + (desc ? small * 1.35 : 0), y0 = Math.max(H < 150 ? 8 : 26, (H - tall) / 2 + (H < 150 ? 1 : 5));
     g.fillStyle = F.ink; g.textAlign = 'left'; g.font = `400 ${size}px KNeonTexte, ${SYS}`; lines.forEach((l, j) => g.fillText(l, x0 + 11, y0 + size * .8 + j * size * 1.02));
     if (desc) { g.font = `400 ${small}px KNeonTexte, ${SYS}`; g.fillText(desc, x0 + 11, y0 + lines.length * size * 1.02 + small * .98); }
     if (!on) { g.globalCompositeOperation = 'multiply'; g.fillStyle = '#6a99a8'; g.fillRect(x0, 0, w, H); g.fillStyle = '#7fb4c4'; g.fillRect(0, 0, 102, H); g.globalCompositeOperation = 'source-over'; }
@@ -351,27 +350,28 @@ const Neon = (() => {
     return c;
   }
   // La lumière d'un étage déborde sur le métal, le mur et les câbles d'à côté.
-  function spill(g, i, y, l) {
-    const [r, v, b] = hex(FLOOR[i].glow), q = g.createRadialGradient(212, y + 83, 40, 212, y + 83, 200), c = a => `rgba(${r},${v},${b},${a})`; q.addColorStop(0, c(0)); q.addColorStop(.42, c(.26)); q.addColorStop(1, c(0));
-    g.save(); g.globalAlpha = l; g.globalCompositeOperation = 'lighter'; g.beginPath(); g.rect(-50, y - 120, 500, 406); g.rect(30, y, 264, 166); g.clip('evenodd'); g.fillStyle = q; g.fillRect(-50, y - 120, 500, 406); g.restore();
+  function spill(g, i, y, l, H = 166) {
+    const [r, v, b] = hex(FLOOR[i % 3].glow), q = g.createRadialGradient(212, y + H / 2, 40, 212, y + H / 2, 200), c = a => `rgba(${r},${v},${b},${a})`; q.addColorStop(0, c(0)); q.addColorStop(.42, c(.26)); q.addColorStop(1, c(0));
+    g.save(); g.globalAlpha = l; g.globalCompositeOperation = 'lighter'; g.beginPath(); g.rect(-50, y - 120, 500, 406); g.rect(30, y, 264, H); g.clip('evenodd'); g.fillStyle = q; g.fillRect(-50, y - 120, 500, 406); g.restore();
   }
   function fin(g, w, h, t, o, { wrap, SYS }) {
     load('tour'); const u = Math.max(w / 390, h / 844), ox = (w - 390 * u) / 2, oy = (h - 844 * u) * .12, dpr = Math.min(2, g.canvas.width / w), key = [w, h, o.trio.map(p => p.id || p.name).join()].join();
     if (!stage || stage.key !== key) { const r = dice(13); stage = { key, on: [], drops: Array.from({ length: 58 }, () => [r() * 430, r() * 900, 12 + r() * 34, .6 + r() * .9, .25 + r() * .45]) }; }
     // une fois la page finie, ses grandes images sont rendues
     clearTimeout(fin.bye); fin.bye = setTimeout(() => { stage = null; spare.digits = {}; }, 2500);
-    const Y = i => 169 + 178 * i, z = Math.min(2.4, u * dpr), N = o.trio.length, tour = N === 1 ? [null, o.trio[0], null] : [0, 1, 2].map(i => o.trio[i]), etage = (i, on) => tour[i] ? floor(tour[i], i, on, z, SYS, wrap) : etoiles(i, on, z);
+    const N = o.trio.length, HIT = Fete.coups(N), etages = Math.max(3, N), pas = 534 / etages, HE = N > 3 ? pas - 8 : 166, Y = i => 169 + pas * i, z = Math.min(2.4, u * dpr), tour = N === 1 ? [null, o.trio[0], null] : Array.from({ length: etages }, (_, i) => o.trio[i]), etage = (i, on) => tour[i] ? floor(tour[i], i, on, z, SYS, wrap, HE, etages) : etoiles(i, on, z);
     // Le fond : la tour éteinte. Chaque étage y est fixé dès qu'il tient, on ne le redessine plus.
     if (!stage.base || !stage.tour && pic.tour) {
       const c = stage.base = mk(w * dpr, h * dpr), b = c.getContext('2d'); stage.tour = !!pic.tour; stage.done = 0;
       b.fillStyle = '#0c4a5a'; b.fillRect(0, 0, c.width, c.height); b.scale(dpr, dpr); b.translate(ox, oy); b.scale(u, u); if (pic.tour) b.drawImage(pic.tour, 0, 0, 390, 844);
-      tour.forEach((p, i) => b.drawImage(etage(i, false), 30, Y(i), 264, 166));
-    } else { const i = [0, 1, 2].find(k => !stage.on[k]); if (i !== undefined) stage.on[i] = etage(i, true); }
-    const L = tour.map((p, i) => lit(t - (p ? HIT[N === 1 ? 0 : i] : HIT[N - 1] + .3))), n = HIT.slice(0, N).filter(x => t >= x).length;
-    for (let i; (i = L.findIndex((l, k) => l === 1 && stage.on[k] && !(stage.done & 1 << k))) >= 0;) { stage.done |= 1 << i; const b = stage.base.getContext('2d'); b.drawImage(stage.on[i], 30, Y(i), 264, 166); spill(b, i, Y(i), 1); }
+      if (N > 3) { b.fillStyle = '#062a38'; b.fillRect(26, 165, 272, 530); }
+      tour.forEach((p, i) => b.drawImage(etage(i, false), 30, Y(i), 264, HE));
+    } else { const i = tour.findIndex((p, k) => !stage.on[k]); if (i >= 0) stage.on[i] = etage(i, true); }
+    const L = tour.map((p, i) => lit(t - (p ? HIT[N === 1 ? 0 : i] : HIT[N - 1] + .3))), n = HIT.filter(x => t >= x).length;
+    for (let i; (i = L.findIndex((l, k) => l === 1 && stage.on[k] && !(stage.done & 1 << k))) >= 0;) { stage.done |= 1 << i; const b = stage.base.getContext('2d'); b.drawImage(stage.on[i], 30, Y(i), 264, HE); spill(b, i, Y(i), 1, HE); }
     g.drawImage(stage.base, 0, 0, w, h);
     g.save(); g.translate(ox, oy); g.scale(u, u);
-    L.forEach((l, i) => { if (!(stage.done & 1 << i) && l > 0 && stage.on[i]) { g.globalAlpha = l; g.drawImage(stage.on[i], 30, Y(i), 264, 166); spill(g, i, Y(i), l); } });
+    L.forEach((l, i) => { if (!(stage.done & 1 << i) && l > 0 && stage.on[i]) { g.globalAlpha = l; g.drawImage(stage.on[i], 30, Y(i), 264, HE); spill(g, i, Y(i), l, HE); } });
     // Le score : une enseigne, un petit sursaut à chaque lieu.
     const s = String(o.score - o.trio.length + n), tot = String(o.total), fit = Math.min(1, 246 / (wide(s) * .098 + 12 + (190 + wide(tot)) * .054)), size = 98 * fit, W = wide(s) * size / 1000, last = n ? t - HIT[n - 1] : 9, pop = 1 + .07 * Math.sin(clamp(last / .22) * Math.PI);
     g.save(); g.translate(40 + W / 2, 110); g.scale(pop, pop); number(g, s, [1, 0], 0, 0, size); g.restore();

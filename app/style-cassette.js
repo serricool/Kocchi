@@ -2,7 +2,7 @@
 /* Cassette : une cassette vidéo posée sur une table en bois, sa fiche derrière, tout écrit au feutre.
    Trois images seulement, sans couleur : le relief de la cassette, le grain du bois, l'ombre de la fenêtre (rendus par notre propre moteur). Les teintes viennent de la distance. */
 (() => {
-  const NS = 'http://www.w3.org/2000/svg', $ = id => document.getElementById(id), HIT = [.75, 1.25, 1.75];
+  const NS = 'http://www.w3.org/2000/svg', $ = id => document.getElementById(id);
   const mk = (w, h) => { const c = document.createElement('canvas'); c.width = Math.max(1, Math.round(w)); c.height = Math.max(1, Math.round(h)); return c; };
   // Une image fixe à l'écran coûte moins qu'une toile : dessinée à part, elle y est déposée d'un bloc (sinon, toile ordinaire).
   const hors = typeof OffscreenCanvas !== 'undefined' && !!OffscreenCanvas.prototype.transferToImageBitmap && typeof ImageBitmapRenderingContext !== 'undefined';
@@ -259,9 +259,9 @@
     const z = Math.min(2.5, devicePixelRatio || 2), table = mk(w * z, h * z), g = table.getContext('2d'); g.scale(z, z); g.fillStyle = css(BOISFIN.bois); g.fillRect(0, 0, w, h);
     if (!pic.relief) return { cle, table, lot: [] };
     bois(g, BOISFIN, w, h); lumiere(g, BOISFIN.ombre, .5, w, h);
-    const haut = Math.min(92, h * .118), pas = (h - haut - 6) / o.trio.length, k = Math.min(w / 390, pas / 247);
+    const haut = o.trio.length > 3 ? Math.min(112, h * .136) : Math.min(92, h * .118), pas = (h - haut - 6) / o.trio.length, k = Math.min(w / 390, pas / 247);
     const lot = o.trio.map((p, i) => {
-      const s = LOT[i % 3], c = mk(IW * k * z, IH * k * z), b = mk(IW * k * z, IH * k * z), x = w / 2 + s.x * U * k, y = haut + pas * (i + .5), f = (n, fn) => { const g = n.getContext('2d'); g.scale(k * z, k * z); fn(g); return n; };
+      const s = LOT[i % 3], c = mk(IW * k * z, IH * k * z), b = mk(IW * k * z, IH * k * z), N = o.trio.length, x = w / 2 + (N > 3 ? (i % 2 ? 1 : -1) * (w / 2 - BOX.w * k / 2 - 8) : s.x * U * k), y = haut + pas * (i + .5), f = (n, fn) => { const g = n.getContext('2d'); g.scale(k * z, k * z); fn(g); return n; };
       f(b, g => dessous(g, i === 1 ? .82 : .9, null));
       f(c, g => {
         dessus(g, { ...s, papier: BOISFIN.papier, trait: s.volet, fond: BOISFIN.fond }, s.claire);
@@ -285,7 +285,7 @@
     [p.b, null, p.c].forEach(c => c ? FEN.forEach(([x, y, w, h]) => g.drawImage(c, x * z, y * z, w * z, h * z, x, y, w, h)) : tourne(g, angle(s, t, i, 0), p.m)); g.restore();
   }
   function fin(g, w, h, t, o, { out }) {
-    charge(); clearTimeout(repos); repos = setTimeout(vide, 2500); const S = pose(w, h, o); g.globalAlpha = 1; g.drawImage(S.table, 0, 0, w, h);
+    charge(); clearTimeout(repos); repos = setTimeout(vide, 2500); const S = pose(w, h, o), HIT = Fete.coups(o.trio.length); g.globalAlpha = 1; g.drawImage(S.table, 0, 0, w, h);
     S.lot.forEach((p, i) => {
       const s = t - HIT[i], u = clamp((s + .34) / .34); if (u <= 0) return;
       if (p.plat) { return bobine(g, p, S.k, s, t, i); }
@@ -298,7 +298,7 @@
       if (s > .6 && S.lot.slice(0, i).every(q => q.plat)) { const T = S.table.getContext('2d'); cale(T, p, S.k); T.drawImage(p.b, 0, 0, IW, IH); T.drawImage(p.c, 0, 0, IW, IH); languette(T, 1); T.restore(); p.plat = true; }
     });
     // Le score, sur un bout de ruban collé en haut.
-    const n = o.score - o.trio.length + HIT.slice(0, o.trio.length).filter(x => t >= x).length, q = clamp((t - .26) / .22); if (q <= 0) return;
+    const n = o.score - o.trio.length + HIT.filter(x => t >= x).length, q = clamp((t - .26) / .22); if (q <= 0) return;
     const k = Math.min(w / 390, h / 760), txt = `${n} / ${o.total}`; g.save(); g.globalAlpha = q; g.translate(22 * k, Math.max(52 * k, h * .064)); g.rotate(-.026 - (1 - out(q)) * .1); g.scale(k * (1 + .25 * (1 - out(q))), k * (1 + .25 * (1 - out(q)))); g.font = '33px KCassette, -apple-system, system-ui, sans-serif';
     const W = g.measureText(`${o.score} / ${o.total}`).width + 44; g.save(); g.shadowColor = 'rgba(60,34,0,.45)'; g.shadowBlur = 5; g.shadowOffsetY = 2; g.fillStyle = '#f8f3e2'; ruban(g, 0, 0, W, 45); g.fill(); g.restore(); const l = g.createLinearGradient(0, 0, W, 0); [[0, 'rgba(120,90,40,.14)'], [.1, 'rgba(120,90,40,0)'], [.9, 'rgba(120,90,40,0)'], [1, 'rgba(120,90,40,.16)']].forEach(a => l.addColorStop(...a)); g.fillStyle = l; ruban(g, 0, 0, W, 45); g.fill();
     g.fillStyle = BLEU; g.textAlign = 'left'; g.textBaseline = 'middle'; g.fillText(txt, 22, 24); g.restore();
