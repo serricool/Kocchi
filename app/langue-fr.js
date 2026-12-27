@@ -5,8 +5,6 @@ Langues.add('fr', {
   steps: ['Touche Partager (carré avec une flèche vers le haut, parfois rangé sous « … »).', 'Choisis « Sur l’écran d’accueil » et laisse « Ouvrir comme app web » activé.', 'Ouvre Kocchi! depuis son icône, puis importe tes lieux là-bas.'],
   stay: 'Continuer dans Safari',
   tagline: 'Suis la flèche jusqu’à tes lieux.',
-  load: 'Importer mes lieux', loadAbout: 'Fichier CSV ou sauvegarde',
-  tryIt: 'Essayer autour de moi', tryAbout: '3 quêtes, à 80, 150 et 250 mètres',
   toFind: ['lieu à découvrir', 'lieux à découvrir'], start: 'Démarrer', resume: 'Reprendre',
   language: 'Langue', close: 'Fermer', back: 'Retour', more: 'Plus', toChoice: 'Revenir au choix', done: 'Terminé', placeFile: 'Fichier de lieux', upright: 'Remets ton iPhone droit',
   // Menu
@@ -14,7 +12,12 @@ Langues.add('fr', {
   endTest: 'Finir l’essai', threeTests: '3 quêtes d’essai autour de moi', offer: 'Lieux proposés', offers: { 1: ['Un seul', 'Le plus proche'], 3: ['Trois', 'Les plus proches'], 5: ['Cinq', 'Glisse pour voir la suite'], all: ['Tous', 'La liste complète'] },
   style: 'Style', colour: 'Couleur des menus', sounds: 'Sons', yes: 'Oui', no: 'Non',
   erase: 'Effacer mes lieux et mon score', eraseAsk: 'Tout effacer ?', eraseYes: 'Oui, effacer', eraseNo: 'Non',
-  keepIcon: 'Supprimer l’icône efface tout : pense à la sauvegarde.', about: 'Version {v}. Rien ne quitte ton iPhone, sauf si tu ouvres Google Maps.',
+  keepIcon: 'Supprimer l’icône efface tout : pense à la sauvegarde.', about: 'Version {v}. Rien ne quitte ton iPhone, sauf si tu cherches un lieu ou ouvres Google Maps.',
+  // Adding a place
+  whereTo: 'Où veux-tu aller ?', typeName: 'Tape le nom d’un lieu', haveCsv: 'J’ai déjà un fichier .csv', csvReady: 'Ma liste de lieux est prête', addPlace: 'Ajouter un lieu', placeName: 'Nom du lieu', nameOrLink: 'Nom ou lien du lieu',
+  typeHint: 'Un nom, ou un lien Google Maps ou Plans.', shortLink: 'Ce lien ne donne pas la position du lieu. Tape son nom à la place.', notFound: 'Rien trouvé. Ajoute la ville, ou colle les coordonnées du lieu depuis Google Maps.', searchDown: 'La recherche ne répond pas. Réessaie dans un instant.', credit: 'Recherche : © les contributeurs d’OpenStreetMap',
+  yourPlace: 'Ton lieu', changeEmoji: 'Changer d’emoji', change: 'Changer', nameField: 'Nom', about2: 'Description', noteField: 'Note', optional: 'Facultatif', addIt: 'Ajouter', myPlace: 'Mon lieu', unseen: '{n} à voir', fresh: 'Nouveau',
+  kinds: ['Café', 'Boulangerie', 'Glacier', 'Sur le pouce', 'Restaurant', 'Bar', 'Club', 'Lieu de culte', 'Musée', 'Art', 'Tour', 'Château', 'Point de vue', 'Gare ou arrêt', 'Parc', 'Plage', 'Sommet', 'Librairie', 'Musique', 'Vêtements', 'Marché', 'Hôtel', 'Spectacle', 'Animaux', 'Sport', 'Monument', 'À voir', 'Boutique'],
   // Places
   test: 'Essai', testName: 'Essai {n}', testNote: 'Point au hasard. S’il tombe dans un bâtiment ou un jardin, arrête-toi devant.',
   tabTodo: 'À faire', tabDone: 'Faites', tabSkip: 'Passées', search: 'Rechercher', searchPlace: 'Rechercher un lieu', noMatch: 'Aucun lieu trouvé', nothing: 'Rien ici',

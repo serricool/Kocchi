@@ -1,4 +1,4 @@
-const VERSION = '3.3';
+const VERSION = '3.4';
 const KEY = 'kocchi';
 const $ = id => document.getElementById(id);
 const note = $('note');
@@ -279,7 +279,7 @@ function melt(g, how = {}) {
   Passage.run(Skin.name, { to, from, ...how }).then(done);
 }
 // À quelle profondeur est chaque écran : descendre et revenir n'ont pas le même sens.
-const DEPTH = { menu: 1, more: 1, list: 2, style: 2, tint: 2, offer: 2, place: 3 };
+const DEPTH = { menu: 1, more: 1, list: 2, style: 2, tint: 2, offer: 2, place: 3, add: 2, neuf: 3, emoji: 4 };
 function route(a, b) {
   const x = DEPTH[a] || 0, y = DEPTH[b] || 0;
   return { back: y < x, big: !x !== !y || (!x && a !== b) };
@@ -405,7 +405,13 @@ function langues() {
   hush(); // le panneau arrive sous le doigt : un double toucher ne choisit rien
   box.querySelector('[aria-pressed=true]').focus({ preventScroll: true });
 }
-const menuBtn = () => btn(T('menu'), () => open('menu'), 'menu');
+const menuBtn = () => btn(motMenu(), () => open('menu'), 'menu');
+// Lieux ajoutés à la main et pas encore vus dans la liste : un petit chiffre guide jusqu'à eux.
+let frais = []; // ceux que la liste montre en premier pendant cette visite
+const nouveaux = () => state.test ? [] : (state.neufs || []).filter(byId);
+const pastille = n => el('i', { class: 'pastille', role: 'img', 'aria-label': n ? T('unseen', { n }) : T('fresh') }, el('span', {}, n || ''));
+const marque = texte => { const n = nouveaux().length; return n ? el('span', { class: 'marque' }, texte, pastille(n)) : texte; };
+const motMenu = () => marque(T('menu'));
 const sheets = {
   // Dans Safari : d'abord l'icône, car elle a son propre stockage et s'ouvre en plein écran.
   install: () => [
@@ -417,14 +423,13 @@ const sheets = {
 
   // Première ouverture : à quoi sert l'appli, puis les deux façons de commencer.
   setup: () => {
-    const choix = (label, about, fn, cls) => el('button', { type: 'button', class: cls + ' choix', onclick: fn }, el('span', {}, label, el('small', {}, about)));
+    const choix = (label, about, fn, cls, icone) => el('button', { type: 'button', class: cls + ' choix', onclick: fn }, el('span', {}, label, el('small', {}, about)), icone);
+        const chercher = () => { depuis = null; trouve = null; tape = ''; open('add'); };
     return [
-      el('div', { class: 'rouge', 'aria-hidden': 'true' }, Boussole.make()),
-      langBtn(),
-      menuBtn(),
+      el('div', { class: 'rouge', 'aria-hidden': 'true' }, Boussole.make()), langBtn(), menuBtn(),
       mid(el('h1', { class: 'big word' }, 'Kocchi!'), el('p', {}, T('tagline'))),
-      choix(T('load'), T('loadAbout'), () => $('file').click(), 'go'),
-      choix(T('tryIt'), T('tryAbout'), startTest, 'second')];
+      choix(T('whereTo'), T('typeName'), chercher, 'go', loupe()),
+      choix(T('haveCsv'), T('csvReady'), () => $('file').click(), 'second')];
   },
 
   ready: () => {
@@ -459,11 +464,61 @@ const sheets = {
 const fold = t => t.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
 const item = (text, value, fn, own) => el(fn ? 'button' : 'div', { class: 'item', ...(fn ? { type: 'button', onclick: fn } : {}), ...(own ? { 'data-own': '' } : {}) }, el('span', {}, text), value && el('span', { class: 'value' }, value));
 const check = () => { const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg'), q = document.createElementNS('http://www.w3.org/2000/svg', 'path'); s.setAttribute('viewBox', '0 0 24 24'); s.setAttribute('class', 'on'); q.setAttribute('d', 'M4 12.5 9.5 18 20 6.5'); s.append(q); return s; };
+// Ajout d'un lieu : ce qui est tapé, trouvé, puis en cours d'ajout.
+const idDe = p => p.lat.toFixed(5) + ',' + p.lng.toFixed(5);
+// Demande au téléphone de ne pas effacer les lieux pour faire de la place.
+const garde = () => { if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {}); };
+let depuis = null, tape = '', trouve = null, neuf = null, minuterie = 0;
+const EMOJIS = '🗼 ⛩️ ⛪ 🏛️ 🏰 🖼️ 🎨 🌅 🌳 🏖️ ⛰️ ✨ ☕ 🥐 🍽️ 🍜 🍣 🍕 🍔 🍦 🍸 🍺 🍷 🪩 🛍️ 👕 📚 🎵 🎮 🧺 🎭 🏟️ 🚉 🛏️ ❤️ 📍'.split(' ');
+function loupe() {
+  const NS = 'http://www.w3.org/2000/svg', s = document.createElementNS(NS, 'svg'), q = document.createElementNS(NS, 'path');
+  s.setAttribute('viewBox', '0 0 24 24'); s.setAttribute('class', 'loupe'); q.setAttribute('d', 'M10.5 3.5a7 7 0 1 0 0 14 7 7 0 0 0 0-14ZM15.8 15.8 21 21'); s.append(q);
+  return s;
+}
 const pages = {
+  add: () => {
+    const rows = el('div');
+    const choisir = p => { neuf = { ...p, ...state.places.find(x => x.id === idDe(p)) }; open('neuf'); }; // déjà dans la liste : on garde ce qui est écrit
+    const montre = (l, vide) => rows.replaceChildren(...l.map(p => el('button', { type: 'button', class: 'item trouve', onclick: () => choisir(p) }, el('i', {}, p.emoji), el('b', {}, p.name, el('small', {}, [p.desc, p.ville].filter(Boolean).join(' · '))), me && el('span', { class: 'value' }, far(Geo.distance(me, p))))), ...(l.length ? [] : [el('p', { class: 'vide' }, vide)]));
+    const cherche = () => {
+      clearTimeout(minuterie);
+      const q = tape.trim(), l = Lieux.lien(q);
+      if (l || q.length < 3) trouve = null;
+      // Une position se montre d'abord : ouvrir la suite en pleine frappe la couperait en route.
+      if (l && !l.court) return montre([{ name: l.name || T('myPlace'), lat: l.lat, lng: l.lng, emoji: '📍', desc: '', ville: `${l.lat}, ${l.lng}` }]);
+      if (l && l.name) { champ.value = tape = l.name; return cherche(); } // le nom partagé avec le lien suffit à chercher
+      if (l) return montre([], T('shortLink'));
+      if (q.length < 3) return montre([], T('typeHint'));
+      if (!trouve || !trouve.length) montre([], '…'); // sinon les résultats d'avant restent le temps de la recherche
+      minuterie = setTimeout(async () => { try { const l = await Lieux.chercher(q, me); if (q !== tape.trim()) return; trouve = l; montre(trouve, T('notFound')); [...rows.children].forEach((n, i) => play(n, { opacity: [0, 1], transform: ['translateY(10px)', 'none'] }, 260, { delay: i * 35 })); } catch { if (q === tape.trim()) montre([], T('searchDown')); } }, 450);
+    };
+    const champ = el('input', { type: 'search', class: 'cherche', placeholder: T('placeName'), 'aria-label': T('nameOrLink'), value: tape, oninput: e => { tape = e.target.value; cherche(); }, onkeydown: e => { if (e.key === 'Enter') champ.blur(); } });
+    if (trouve && tape) montre(trouve, T('notFound')); else cherche();
+    return [chevron(() => open(depuis)), el('h1', {}, T('whereTo')),
+      champ,
+      rows, el('p', { class: 'fine' }, T('credit'))];
+  },
+  neuf: () => [
+    chevron(() => open('add')), el('h1', {}, T('yourPlace')),
+    el('button', { type: 'button', class: 'emo', 'aria-label': T('changeEmoji'), onclick: () => open('emoji') }, el('i', {}, neuf.emoji), el('span', {}, T('change'))),
+    el('label', { class: 'champ' }, T('nameField'), el('input', { type: 'search', value: neuf.name, oninput: e => { neuf.name = e.target.value; } })),
+    el('label', { class: 'champ' }, T('about2'), el('input', { type: 'search', value: neuf.desc, placeholder: T('optional'), oninput: e => { neuf.desc = e.target.value; } })),
+    el('label', { class: 'champ' }, T('noteField'), el('input', { type: 'search', value: neuf.note || '', placeholder: T('optional'), oninput: e => { neuf.note = e.target.value; } })),
+    btn(T('addIt'), () => { const p = { id: idDe(neuf), lat: neuf.lat, lng: neuf.lng, emoji: neuf.emoji, name: neuf.name.trim() || T('myPlace'), desc: neuf.desc.trim(), note: (neuf.note || '').trim() };
+      state.places = [...state.places.filter(x => x.id !== p.id), p]; if (!state.status[p.id]) state.neufs = [...nouveaux().filter(id => id !== p.id), p.id];
+      save(); garde(); reset(); trouve = null; tape = ''; open(null);
+      const n = [...document.querySelectorAll('.pastille')].find(n => !n.closest('.ghost')); if (n) play(n, { scale: [0, 1.35, 1], offset: [0, .6, 1] }, 380, { delay: 700 }); }, 'ajouter')],
+  emoji: () => [chevron(() => open('neuf')), el('h1', {}, 'Emoji'),
+    el('div', { class: 'grille' }, ...EMOJIS.map(e => el('button', { type: 'button', 'aria-pressed': String(e === neuf.emoji), onclick: () => { neuf.emoji = e; open('neuf'); } }, e)))],
   menu: () => [
     chevron(() => open(null)),
     el('h1', {}, T('menu')),
-    pool().length ? item(T(state.test ? 'tests' : 'places'), `${count('done')} / ${pool().length}`, () => open('list')) : null,
+    pool().length ? item(marque(T(state.test ? 'tests' : 'places')), `${count('done')} / ${pool().length}`, () => {
+      frais = nouveaux();
+      if (frais.length) { tab = 'todo'; query = ''; state.neufs = []; save(); } // vus : le chiffre s'en va
+      open('list');
+    }) : null,
+    state.test || wantTest ? null : item(T('addPlace'), '', () => { depuis = 'menu'; trouve = null; tape = ''; open('add'); }),
     item(T('loadFile'), '', () => $('file').click()),
     state.places.length ? item(T('backup'), '', backup) : null,
     state.test || wantTest ? item(T('endTest'), '', endTest) : item(T('threeTests'), '', startTest),
@@ -502,7 +557,8 @@ const pages = {
       const q = fold(query.trim());
       const list = pool().filter(p => (status()[p.id] || 'todo') === tab && fold(`${p.name} ${p.desc} ${p.emoji} ${p.note}`).includes(q));
       if (me) list.sort((a, b) => Geo.distance(me, a) - Geo.distance(me, b));
-      rows.replaceChildren(...list.map(p => item(`${p.emoji} ${p.name}`, me && far(Geo.distance(me, p)), () => { page = null; sel = p.id; scrolled = corps().scrollTop; draw(); })));
+      list.sort((a, b) => frais.includes(b.id) - frais.includes(a.id)); // les nouveaux d'abord
+      rows.replaceChildren(...list.map(p => item(frais.includes(p.id) ? el('span', { class: 'marque' }, `${p.emoji} ${p.name}`, pastille()) : `${p.emoji} ${p.name}`, me && far(Geo.distance(me, p)), () => { page = null; sel = p.id; scrolled = corps().scrollTop; draw(); })));
       if (!list.length) rows.append(item(T(q ? 'noMatch' : 'nothing')));
     };
     fill();
@@ -521,7 +577,7 @@ const pages = {
       p.note && el('p', {}, p.note),
       item(T('skip'), '', () => { page = null; leave('skip'); }),
       el('a', { class: 'item', href: mapsUrl(p), target: '_blank', rel: 'noopener noreferrer' }, T('maps')),
-      item(T('menu'), '', () => open('menu'))].filter(Boolean);
+      item(motMenu(), '', () => open('menu'))].filter(Boolean);
   }
 };
 
@@ -840,7 +896,7 @@ $('file').addEventListener('change', async () => {
   if (state.test || wantTest) { state.current = (state.test ? state.test.held : held) || null; state.test = null; wantTest = 0; held = null; }
   undo = null;
   save();
-  if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
+  garde();
   const said = [merged.size > before ? T('added', { n: merged.size - before, total: merged.size }) : T('updated', { n: res.places.length }),
     gone && T('removed', { n: gone }), res.ignored && T('ignored', { n: res.ignored })].filter(Boolean).join(' ');
   reset();
@@ -931,7 +987,7 @@ function buildRows() {
   const rows = picks.map(p => el('button', { type: 'button', class: 'item pick lieu', onclick: () => { if (busy) return; begin(p); draw(); } },
     el('span', { class: 'chip ' + Skin.name }, el('span'), el('small')), el('b', {}, el('span', {}, p.name), p.desc && el('small', {}, p.desc)), el('i', { class: 'emo', 'aria-hidden': 'true' }, p.emoji)));
   fillPage([el('h1', {}, `${count('done')} / ${pool().length}`),
-    el('span', { class: 'actions' }, undo && btn(T('undo'), undoLast), state.test && btn(T('endTest'), endTest), btn(T('menu'), () => { if (!busy) open('menu'); })), ...rows]);
+    el('span', { class: 'actions' }, undo && btn(T('undo'), undoLast), state.test && btn(T('endTest'), endTest), btn(motMenu(), () => { if (!busy) open('menu'); })), ...rows]);
   $('page').classList.add('tous');
   show('page');
   corps().addEventListener('scroll', e => { if (e.target.isConnected && !e.target.closest('.ghost') && box === 'rows') glisse = e.target.scrollTop; }, { passive: true });
@@ -971,7 +1027,7 @@ function buildBands() {
     el('span', { class: 'score' }, `${count('done')} / ${pool().length}`),
     undo && btn(T('undo'), undoLast),
     state.test ? btn(T('endTest'), endTest) : more && btn(more, () => { if (busy) return; offset += size; picks = null; box = ''; tick(); paint(0); }),
-    btn(T('menu'), () => { if (!busy) open('menu'); })].filter(Boolean));
+    btn(motMenu(), () => { if (!busy) open('menu'); })].filter(Boolean));
 }
 
 function tickQuest() {
@@ -1008,7 +1064,7 @@ function tick() {
   if (told && Date.now() > told.until) told = null;
   const mot = saveFailed ? T('noSave') : told ? told.text : running && !page && (m === 'choose' || m === 'place') ? gpsText().replace(T('gpsSearch'), '') : '';
   // La nouvelle version attend son tour : jamais pendant une quête, ni à la place d'un autre message.
-  const maj = !mot && neuve && navigator.onLine && !wantTest && !state.test && !(running && state.current), t = nb(maj ? T(renews ? 'updating' : 'newVersion') : mot);
+  const maj = !mot && neuve && !['add', 'neuf', 'emoji'].includes(page) && navigator.onLine && !wantTest && !state.test && !(running && state.current), t = nb(maj ? T(renews ? 'updating' : 'newVersion') : mot);
   // Un toucher déjà parti vers le menu ne doit pas tomber sur la bande qui arrive.
   if (maj && !vue) { vue = true; hush(); say(T('newVersion')); }
   $('note').classList.toggle('maj', maj);

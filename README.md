@@ -5,6 +5,7 @@
 <p align="center">
   <a href="https://serricool.github.io/Kocchi/"><b>Open the app</b></a> ·
   <a href="#install">Install</a> ·
+  <a href="#add-a-place">Add a place</a> ·
   <a href="#your-list-of-places">Your list of places</a> ·
   <a href="#twelve-styles">Styles</a> ·
   <a href="#seven-languages-eleven-colours">Languages</a>
@@ -25,6 +26,16 @@ It speaks English, French, Dutch, Spanish, German, Italian and Portuguese (from 
 1. **Pick a place.** Kocchi! shows the three closest to you, or [as many as you want](#one-three-five-or-all). Tap the one you like.
 2. **Follow the arrow.** The screen is blue when you are far away, orange as you get closer and red when you are almost there.
 3. **Tap "Done".** Every three places, you fill a page of your stamp book.
+
+## Add a place
+
+<p align="center">
+  <img src=".github/assets/add-a-place.webp" width="100%" alt="Adding a place: the start page asks Where to?, a search shows matching places, the chosen place can be edited, then a small 1 next to Menu leads to it.">
+</p>
+
+New in 3.4: no file needed. Tap "Where to?", type a name and pick the right result. You can change its name, emoji, description and note before adding it. A small number next to Menu, then next to "Places", shows you where your new place went.
+
+The search uses [OpenStreetMap](https://www.openstreetmap.org/copyright) data through [Photon](https://photon.komoot.io). Landmarks, parks and stations are easy to find, small shops not always. If a place is missing, paste its coordinates from Google Maps. Links that contain the position work too, but the short links from the Share button (maps.app.goo.gl) do not: type the name instead.
 
 ## One, three, five or all
 
@@ -57,15 +68,15 @@ Kocchi! starts in the language of your phone. To change it, tap the flag at the 
 
 1. On your iPhone, open [serricool.github.io/Kocchi](https://serricool.github.io/Kocchi/) in Safari.
 2. Tap Share, then "Add to Home Screen".
-3. Open Kocchi! from its new icon and tap "Import my places".
+3. Open Kocchi! from its new icon, then search for a place or import your own list.
 
-No list yet? Tap "Try it around me" and the app drops three random points near you.
+Just want to try the arrow? Go to Menu, then "3 test quests around me": the app drops three random points near you.
 
-**Updates:** new in 3.3, a banner tells you when a new version is ready. Tap "Update" and you get the latest one, with your places, progress and settings untouched. It waits until your current walk is over. On an older version, there is no banner yet: open Kocchi! online, wait a minute, close it completely, then open it again.
+**Updates:** a banner tells you when a new version is ready. Tap "Update" and you get the latest one, with your places, progress and settings untouched. It waits until your current walk is over. Versions before 3.3 have no banner: open Kocchi! online, wait a minute, close it completely, then open it again.
 
 ## Your list of places
 
-It is a plain CSV file, one line per place:
+Already have a list? Import it all at once. It is a plain CSV file, one line per place:
 
 ```csv
 name,latitude,longitude,note
@@ -77,7 +88,7 @@ The app shows the emoji, the name and the short line after the "·" dot. If you 
 
 ## Privacy
 
-Your places, your progress and your position stay on your iPhone. There is no account, no server and no analytics. Once installed, the app also opens offline.
+Your places, your progress and your exact position stay on your iPhone. There is no account and no analytics. Only when you search for a place, the text you type and your position rounded to about 10 km go to Photon, the search service run by komoot. Once installed, the app also opens offline; only the search needs a connection.
 
 > [!IMPORTANT]
 > Deleting the icon also deletes your places and your progress. Use "Save a backup" in the menu first.
@@ -99,6 +110,7 @@ python3 -m http.server
 | --- | --- |
 | `app/app.js` | Screens, position, compass, menu |
 | `app/geo.js` | Distances, directions, CSV reading |
+| `app/lieux.js` | Place search, links and coordinates |
 | `app/langues.js`, `app/langue-*.js` | Languages, one file each |
 | `app/skin.js`, `app/styles.js` | Choosing and plugging in styles |
 | `app/decor-*.js`, `app/style-*.js`, `app/style-*.css` | The artwork of each style |
