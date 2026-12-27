@@ -27,6 +27,6 @@ export function film(name) { const p = spawn('xcrun', ['simctl', 'io', UDID, 're
 export async function touch(css, { app, text, dy } = {}) {
   const b = await js(`const l=[...document.querySelectorAll(${JSON.stringify(css)})].filter(n=>!n.closest('.ghost')&&n.offsetParent!==null&&(${JSON.stringify(text || '')}===''||n.textContent.includes(${JSON.stringify(text || '')})));const n=l[0];if(!n)return null;n.scrollIntoView({block:'nearest'});const r=n.getBoundingClientRect();return [r.left+r.width/2,r.top+r.height/2]`, app);
   if (!b) throw new Error('not on the page: ' + css + ' ' + (text || ''));
-  await tap(b[0], b[1] + (dy || 0));
+  await tap(b[0], b[1] + (dy || 0) + (app ? 0 : 47)); // in Safari the page starts under the clock
 }
 export async function allow(wait = 2500) { let some = false; for (const end = Date.now() + wait; Date.now() < end; await sleep(250)) if (await press(['Autoriser', 'Autoriser lorsque l’app est active', 'Autoriser une fois', 'Allow', 'Allow While Using App', 'Allow Once'], 0)) { some = true; await sleep(500); } return some; }
