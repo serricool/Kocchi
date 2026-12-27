@@ -20,4 +20,4 @@ http.createServer(async (q, r) => {
   let data = fs.readFileSync(full);
   if (f === '/index.html') data = String(data).replace("script-src 'self'", "script-src 'self' 'unsafe-eval'").replace('<script src="app/version.js">', '<script src="app/__helper.js"></script>\n<script src="app/version.js">');
   send(r, data, TYPES[full.split('.').pop()] || 'application/octet-stream');
-}).listen(8123);
+}).listen(8123).keepAliveTimeout = 600000;
