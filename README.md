@@ -11,6 +11,8 @@
 
 **こっち** is pronounced "kotchi" and means "this way". Kocchi! is an iPhone web app that walks you to the places on your own list, with a single arrow and a countdown in metres. There is no map: you look up and walk.
 
+Made by a French maker, with the help of [Claude](https://claude.com), Anthropic's AI assistant.
+
 > [!NOTE]
 > The app is currently in French only. More languages will be added in future versions.
 
@@ -49,8 +51,8 @@ It is a plain CSV file, one line per place:
 
 ```csv
 name,latitude,longitude,note
-"☕ Café Suzume · coffee",20.00177,-29.99932,
-"🎧 Disques Midori · record shop",19.99719,-29.99873,"Closed on Mondays"
+"🥐 Boulangerie Lucette · bakery",46.77000,2.43000,"Get there early for croissants"
+"🍷 Bistrot Marcel · bistro",46.77310,2.42620,"Closed on Mondays"
 ```
 
 The app shows the emoji, the name and the short line after the "·" dot. If you import another file later, it adds to your list and your progress stays.
@@ -89,6 +91,10 @@ python3 -m http.server
 For each update, bump `VERSION` in `app/app.js` and `CACHE` in `sw.js`.
 
 </details>
+
+## How it's made
+
+The idea, the design choices and the testing are human. The code, the artwork and this page were made with Claude. Kocchi! is a personal project, not affiliated with Anthropic.
 
 ## Credits
 
