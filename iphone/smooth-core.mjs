@@ -1,5 +1,5 @@
 // How evenly each celebration is drawn. Only the comparison between styles means something: this Mac is far slower than an iPhone.
-import * as k from '../kit.mjs'; import * as z from '../kocchi.mjs'; import { step } from '../style.mjs';
+import * as k from './kit.mjs'; import * as z from './kocchi.mjs'; import { step } from './style.mjs';
 const app = true, P = z.PLACES;
 for (const s of ['chiffre', 'manga', 'lahaut', 'maillot', 'maillot', 'estampe', 'sud', 'compteur', 'piscine']) await step(s, async () => {
   await z.prepare({ app, look: { style: s, son: s !== 'maillot' }, state: { status: { [P[1].id]: 'done', [P[2].id]: 'done' }, trio: [P[1].id, P[2].id] } }); z.at(0, 0);
