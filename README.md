@@ -1,71 +1,73 @@
 <p align="center">
-  <a href="https://serricool.github.io/Kocchi/"><img src=".github/assets/banniere.webp" width="100%" alt="Kocchi! Trois écrans de l'appli : 640 mètres sur fond bleu, 180 mètres sur fond orange, 24 mètres sur fond rouge."></a>
+  <a href="https://serricool.github.io/Kocchi/"><img src=".github/assets/banner.webp" width="100%" alt="Kocchi! Three app screens: 640 metres on blue, 180 metres on orange, 24 metres on red."></a>
 </p>
 
 <p align="center">
-  <a href="https://serricool.github.io/Kocchi/"><b>Ouvrir l'appli</b></a> ·
-  <a href="#installer">Installer</a> ·
-  <a href="#ta-liste-de-lieux">Ta liste de lieux</a> ·
-  <a href="#douze-styles">Styles</a> ·
-  <a href="README.en.md">English</a>
+  <a href="https://serricool.github.io/Kocchi/"><b>Open the app</b></a> ·
+  <a href="#install">Install</a> ·
+  <a href="#your-list-of-places">Your list of places</a> ·
+  <a href="#twelve-styles">Styles</a>
 </p>
 
-**こっち** se lit « kotchi » et veut dire « par ici ». Kocchi! est une appli web pour iPhone qui te guide à pied vers les lieux de ta propre liste, avec une seule flèche et un décompte en mètres. Il n'y a pas de carte : tu lèves la tête et tu marches.
+**こっち** is pronounced "kotchi" and means "this way". Kocchi! is an iPhone web app that walks you to the places on your own list, with a single arrow and a countdown in metres. There is no map: you look up and walk.
 
-## Comment ça marche
+> [!NOTE]
+> The app is currently in French only. More languages will be added in future versions.
+
+## How it works
 
 <p align="center">
-  <img src=".github/assets/demo.webp" width="300" alt="Démonstration : on touche un lieu à 340 mètres, la flèche tourne, les mètres descendent et l'écran passe de l'orange au rouge jusqu'à l'arrivée.">
+  <img src=".github/assets/demo.webp" width="300" alt="Demo: tapping a place 340 metres away, the arrow turns, the metres count down and the screen goes from orange to red until arrival.">
 </p>
 
-1. **Choisis.** Kocchi! affiche les trois lieux les plus proches de toi. Touche celui qui te tente.
-2. **Suis la flèche.** L'écran est bleu quand tu es loin, orange quand tu approches et rouge quand tu y es presque.
-3. **Touche « Terminé ».** Tous les trois lieux, tu remplis une page de ton carnet de tampons.
+1. **Pick a place.** Kocchi! shows the three closest to you. Tap the one you like.
+2. **Follow the arrow.** The screen is blue when you are far away, orange as you get closer and red when you are almost there.
+3. **Tap "Terminé" (done).** Every three places, you fill a page of your stamp book.
 
-## Douze styles
+## Twelve styles
 
-Chaque style a son décor, ses transitions et ses sons. On en change dans Menu, puis Style.
+Each style has its own artwork, transitions and sounds. Change it in Menu, then Style. For now, the app lists them under their French names.
 
 <p align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset=".github/assets/styles-sombre.webp">
-    <img src=".github/assets/styles-clair.webp" width="100%" alt="Les douze styles : Le chiffre, Pixel, Manga, Là-haut, Maillot, Estampe, Caméscope, Cassette, Néon, Plein sud, Compteur et Piscine.">
+    <source media="(prefers-color-scheme: dark)" srcset=".github/assets/styles-dark.webp">
+    <img src=".github/assets/styles-light.webp" width="100%" alt="The twelve styles: The Number, Pixel, Manga, Up High, Jersey, Woodblock, Camcorder, Cassette, Neon, Due South, Odometer and Pool.">
   </picture>
 </p>
 
-## Installer
+## Install
 
-1. Sur ton iPhone, ouvre [serricool.github.io/Kocchi](https://serricool.github.io/Kocchi/) dans Safari.
-2. Touche Partager, puis « Sur l'écran d'accueil ».
-3. Ouvre Kocchi! depuis sa nouvelle icône et importe ta liste.
+1. On your iPhone, open [serricool.github.io/Kocchi](https://serricool.github.io/Kocchi/) in Safari.
+2. Tap Share, then "Add to Home Screen".
+3. Open Kocchi! from its new icon and import your list ("Importer mes lieux").
 
-Pas encore de liste ? Touche « Essayer autour de moi » : l'appli place trois points au hasard près de toi.
+No list yet? Tap "Essayer autour de moi" and the app drops three random points near you.
 
-## Ta liste de lieux
+## Your list of places
 
-C'est un simple fichier CSV, une ligne par lieu :
+It is a plain CSV file, one line per place:
 
 ```csv
 name,latitude,longitude,note
-"☕ Café Suzume · café",20.00177,-29.99932,
-"🎧 Disques Midori · boutique vinyles",19.99719,-29.99873,"Fermé le lundi"
+"☕ Café Suzume · coffee",20.00177,-29.99932,
+"🎧 Disques Midori · record shop",19.99719,-29.99873,"Closed on Mondays"
 ```
 
-L'emoji, le nom et la petite ligne après le point médian s'affichent dans l'appli. Si tu importes un nouveau fichier plus tard, il complète ta liste et ta progression reste.
+The app shows the emoji, the name and the short line after the "·" dot. If you import another file later, it adds to your list and your progress stays.
 
-## Vie privée
+## Privacy
 
-Tes lieux, ta progression et ta position restent dans ton iPhone. Il n'y a ni compte, ni serveur, ni mesure d'audience. Une fois installée, l'appli s'ouvre aussi sans réseau.
+Your places, your progress and your position stay on your iPhone. There is no account, no server and no analytics. Once installed, the app also opens offline.
 
 > [!IMPORTANT]
-> Supprimer l'icône efface aussi tes lieux et ta progression. Pense à « Enregistrer une sauvegarde » dans le menu.
+> Deleting the icon also deletes your places and your progress. Use "Enregistrer une sauvegarde" (save a backup) in the menu first.
 
 <details>
-<summary><b>Pour les curieux : le code</b></summary>
+<summary><b>For the curious: the code</b></summary>
 
 <br>
 
-Du HTML, du CSS et du JavaScript, sans dépendance ni étape de construction. Pour l'essayer sur un ordinateur :
+HTML, CSS and JavaScript, with no dependencies and no build step. To try it on a computer:
 
 ```sh
 git clone https://github.com/serricool/Kocchi.git
@@ -73,21 +75,21 @@ cd Kocchi
 python3 -m http.server
 ```
 
-| Fichier | Rôle |
+| File | Role |
 | --- | --- |
-| `app.js` | Écrans, position, boussole, menu |
-| `geo.js` | Distances, directions, lecture du CSV |
-| `skin.js`, `styles.js` | Choix et branchement des styles |
-| `decor-*.js`, `style-*.js`, `style-*.css` | Le dessin de chaque style |
+| `app.js` | Screens, position, compass, menu |
+| `geo.js` | Distances, directions, CSV reading |
+| `skin.js`, `styles.js` | Choosing and plugging in styles |
+| `decor-*.js`, `style-*.js`, `style-*.css` | The artwork of each style |
 | `passage.js` | Transitions |
-| `son.js` | Sons |
-| `fete.js` | Carnet de tampons |
-| `sw.js` | Ouverture sans réseau |
+| `son.js` | Sounds |
+| `fete.js` | Stamp book |
+| `sw.js` | Offline support |
 
-À chaque mise à jour, augmenter `VERSION` dans `app.js` et `CACHE` dans `sw.js`.
+For each update, bump `VERSION` in `app.js` and `CACHE` in `sw.js`.
 
 </details>
 
-## Crédits
+## Credits
 
-Les polices sont libres, leurs licences sont dans [LICENCES-polices.txt](LICENCES-polices.txt). Les lieux visibles sur les images sont inventés.
+The fonts are open source, their licences are in [LICENCES-polices.txt](LICENCES-polices.txt). The places in the pictures are made up.
