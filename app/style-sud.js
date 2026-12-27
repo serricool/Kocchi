@@ -1,4 +1,4 @@
-/* © 2026 Léo Fournier - serricool. All rights reserved. */
+/* © 2026 Léo Fournier. All rights reserved. */
 /* Plein sud : la plage. Tout ce qui est propre au style (décor, bandes, page de fin, passages, sons).
    Le décor ne défile jamais : c'est la lumière qui avance. Plus on approche, plus le soleil descend vers la mer.
    La mer, le poste de secours, le voilier, le palmier et les planches sont modelés et encrés par notre propre moteur, à trois heures du jour. */

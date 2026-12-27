@@ -1,4 +1,4 @@
-/* © 2026 Léo Fournier - serricool. All rights reserved. */
+/* © 2026 Léo Fournier. All rights reserved. */
 /* Outils communs aux décors dessinés (chaque style a le sien dans decor-<nom>.js) et bord de ses bandes. Tous les dessins sont originaux. */
 const Decors = (() => {
   const parse = (attrs, inner) => { const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); for (const k in attrs) s.setAttribute(k, attrs[k]); s.innerHTML = inner; return s; };

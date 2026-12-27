@@ -1,4 +1,4 @@
-/* © 2026 Léo Fournier - serricool. All rights reserved. */
+/* © 2026 Léo Fournier. All rights reserved. */
 /* Registre des styles rangés dans leur propre fichier (style-<nom>.js et style-<nom>.css). Chacun y dépose tout ce qui lui est propre. */
 const Styles = (() => {
   const all = {};

@@ -1,4 +1,4 @@
-/* © 2026 Léo Fournier - serricool. All rights reserved. */
+/* © 2026 Léo Fournier. All rights reserved. */
 Langues.add('fr', {
   locale: 'fr-FR', flag: '🇫🇷', name: 'Français', comma: ',',
   // Installation and first screens
@@ -13,7 +13,7 @@ Langues.add('fr', {
   endTest: 'Finir l’essai', threeTests: '3 quêtes d’essai autour de moi', offer: 'Lieux proposés', offers: { 1: ['Un seul', 'Le plus proche'], 3: ['Trois', 'Les plus proches'], 5: ['Cinq', 'Glisse pour voir la suite'], all: ['Tous', 'La liste complète'] },
   style: 'Style', colour: 'Couleur des menus', sounds: 'Sons', yes: 'Oui', no: 'Non',
   erase: 'Effacer mes lieux et mon score', eraseAsk: 'Tout effacer ?', eraseYes: 'Oui, effacer', eraseNo: 'Non',
-  keepIcon: 'Supprimer l’icône efface tout : pense à la sauvegarde.', about: 'Version {v}. Rien ne quitte ton iPhone, sauf si tu cherches un lieu ou ouvres Google Maps.', author: 'Créé par Léo Fournier - serricool', rights: '© 2026, tous droits réservés',
+  keepIcon: 'Supprimer l’icône efface tout : pense à la sauvegarde.', about: 'Version {v}. Rien ne quitte ton iPhone, sauf si tu cherches un lieu ou ouvres Google Maps.', author: 'Créé par Léo Fournier', rights: '© 2026, tous droits réservés',
   // Adding a place
   whereTo: 'Où veux-tu aller ?', typeName: 'Tape le nom d’un lieu', haveCsv: 'J’ai déjà un fichier .csv', csvReady: 'Ma liste de lieux est prête', addPlace: 'Ajouter un lieu', placeName: 'Nom du lieu', nameOrLink: 'Nom ou lien du lieu',
   typeHint: 'Un nom, ou un lien Google Maps ou Plans.', shortLink: 'Ce lien ne donne pas la position du lieu. Tape son nom à la place.', notFound: 'Rien trouvé. Ajoute la ville, ou colle les coordonnées du lieu depuis Google Maps.', searchDown: 'La recherche ne répond pas. Réessaie dans un instant.', credit: 'Recherche : © les contributeurs d’OpenStreetMap',

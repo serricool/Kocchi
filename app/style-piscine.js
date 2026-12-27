@@ -1,4 +1,4 @@
-/* © 2026 Léo Fournier - serricool. All rights reserved. */
+/* © 2026 Léo Fournier. All rights reserved. */
 /* Piscine : le nombre est une mosaïque posée au fond de l'eau, la flèche est une bouée gonflée qui flotte dessus.
    L'eau est calculée en direct par la carte graphique (un seul programme) : elle déforme le carrelage, y promène la lumière, et porte la bouée.
    Si la carte graphique manque, un dessin plus simple prend le relais. Tous les dessins sont à nous. */

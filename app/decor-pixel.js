@@ -1,4 +1,4 @@
-/* © 2026 Léo Fournier - serricool. All rights reserved. */
+/* © 2026 Léo Fournier. All rights reserved. */
 /* Style Pixel : la rue du voyageur, peinte carreau par carreau puis gardée en mémoire.
    Quatre plans (ciel, lointain, toits, rue), une seule taille de carreau, 293 par largeur d'écran. */
 const DecorPixel = (() => {

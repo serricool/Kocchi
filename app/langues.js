@@ -1,4 +1,4 @@
-/* © 2026 Léo Fournier - serricool. All rights reserved. */
+/* © 2026 Léo Fournier. All rights reserved. */
 // Languages: one file each (langue-xx.js), all loaded, one chosen at start-up. A change of language reloads the page.
 'use strict';
 const Langues = (() => {

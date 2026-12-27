@@ -126,7 +126,7 @@ Each translation is in its `app/langue-xx.js`. For each update, bump `VERSION` i
 
 ## How it's made
 
-Kocchi! was created by **Léo Fournier - serricool**, who came up with the idea, directs the design and tests every version. The code, the artwork and this page were made with the help of Claude. Kocchi! is a personal project, not affiliated with Anthropic.
+Kocchi! was created by **Léo Fournier (serricool)**, who came up with the idea, directs the design and tests every version. The code, the artwork and this page were made with the help of Claude. Kocchi! is a personal project, not affiliated with Anthropic.
 
 ## Credits and copyright
 
@@ -134,4 +134,4 @@ The fonts are open source, their licences are in [FONT-LICENSES.txt](app/FONT-LI
 
 You can look at the code and try the app, but not reuse, modify, redistribute or sell it without written permission: see [LICENSE](LICENSE).
 
-<p align="center"><b>Created by Léo Fournier - serricool</b><br>© 2026 Léo Fournier - serricool. All rights reserved.</p>
+<p align="center"><b>Created by Léo Fournier (serricool)</b><br>© 2026 Léo Fournier. All rights reserved.</p>

@@ -1,4 +1,4 @@
-/* © 2026 Léo Fournier - serricool. All rights reserved. */
+/* © 2026 Léo Fournier. All rights reserved. */
 /* Manga : la rue à l'encre, les onomatopées dessinées, les cases. Dessins originaux ; manga-rue.webp et manga-panneau.webp portent l'encre et le blanc, la couleur chaud / froid passe au travers. */
 const Manga = (() => {
 const K = '#14101a', NS = 'http://www.w3.org/2000/svg', TAU = Math.PI * 2;

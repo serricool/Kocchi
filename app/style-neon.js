@@ -1,4 +1,4 @@
-/* © 2026 Léo Fournier - serricool. All rights reserved. */
+/* © 2026 Léo Fournier. All rights reserved. */
 /* Néon : « L'enseigne sous la pluie ». Une ruelle calculée une seule fois par notre propre lanceur de rayons, sans nombre et sans couleur de chaleur :
    une image des enseignes d'origine, une image des deux lumières (l'enseigne géante, le ciel). Le code leur donne trois ambiances : cyan au loin, ambre, rouge tout près.
    Les chiffres, la flèche et les pictogrammes sont des tubes dessinés par le code. Tous les dessins et les mots japonais sont à nous (commerces inventés). */

@@ -1,4 +1,4 @@
-/* © 2026 Léo Fournier - serricool. All rights reserved. */
+/* © 2026 Léo Fournier. All rights reserved. */
 /* Passages d'un écran à l'autre : un geste par style. L'écran d'arrivée se découvre, celui de départ s'en va, tous les deux restent entiers. */
 const Passage = (() => {
   const NS = 'http://www.w3.org/2000/svg', INK = '#14101a', NAVY = '#07263f';

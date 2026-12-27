@@ -1,5 +1,5 @@
-/* © 2026 Léo Fournier - serricool. All rights reserved. */
-const VERSION = '3.4.2.1';
+/* © 2026 Léo Fournier. All rights reserved. */
+const VERSION = '3.4.2.2';
 const KEY = 'kocchi';
 const $ = id => document.getElementById(id);
 const note = $('note');

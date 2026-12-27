@@ -1,4 +1,4 @@
-/* © 2026 Léo Fournier - serricool. All rights reserved. */
+/* © 2026 Léo Fournier. All rights reserved. */
 Langues.add('pt', {
   locale: 'pt-PT', flag: '🇵🇹', name: 'Português', comma: ',',
   install: 'Põe o Kocchi! no teu ecrã principal',
@@ -11,7 +11,7 @@ Langues.add('pt', {
   endTest: 'Terminar o teste', threeTests: '3 missões de teste aqui à volta', offer: 'Sítios à escolha', offers: { 1: ['Um', 'O mais perto'], 3: ['Três', 'Os mais perto'], 5: ['Cinco', 'Desliza para ver mais'], all: ['Todos', 'A lista completa'] },
   style: 'Estilo', colour: 'Cor dos menus', sounds: 'Sons', yes: 'Sim', no: 'Não',
   erase: 'Apagar os meus sítios e a pontuação', eraseAsk: 'Apagar tudo?', eraseYes: 'Sim, apagar', eraseNo: 'Não',
-  keepIcon: 'Se apagares o ícone, perdes tudo: guarda primeiro uma cópia.', about: 'Versão {v}. Nada sai do teu iPhone, a não ser que procures um sítio ou abras o Google Maps.', author: 'Criado por Léo Fournier - serricool', rights: '© 2026, todos os direitos reservados',
+  keepIcon: 'Se apagares o ícone, perdes tudo: guarda primeiro uma cópia.', about: 'Versão {v}. Nada sai do teu iPhone, a não ser que procures um sítio ou abras o Google Maps.', author: 'Criado por Léo Fournier', rights: '© 2026, todos os direitos reservados',
   whereTo: 'Aonde queres ir?', typeName: 'Escreve o nome de um sítio', haveCsv: 'Já tenho um ficheiro .csv', csvReady: 'A minha lista de sítios está pronta', addPlace: 'Adicionar um sítio', placeName: 'Nome do sítio', nameOrLink: 'Nome ou ligação do sítio',
   typeHint: 'Um nome, ou uma ligação do Google Maps ou do Mapas.', shortLink: 'Esta ligação não diz onde fica o sítio. Escreve antes o nome.', notFound: 'Nada encontrado. Junta a cidade ou cola as coordenadas do sítio a partir do Google Maps.', searchDown: 'A pesquisa não responde. Tenta outra vez daqui a pouco.', credit: 'Pesquisa: © contribuidores do OpenStreetMap',
   yourPlace: 'O teu sítio', changeEmoji: 'Mudar o emoji', change: 'Mudar', nameField: 'Nome', about2: 'Descrição', noteField: 'Nota', optional: 'Opcional', addIt: 'Adicionar', myPlace: 'O meu sítio', unseen: '{n} por ver', fresh: 'Novo',

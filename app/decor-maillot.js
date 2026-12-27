@@ -1,4 +1,4 @@
-/* © 2026 Léo Fournier - serricool. All rights reserved. */
+/* © 2026 Léo Fournier. All rights reserved. */
 /* Maillot : le dos d'un maillot floqué. Coutures et col dessinés, nombre et nom floqués sur un canevas, écussons brodés point par point. Tous les dessins sont originaux. */
 const Maillot = (() => {
   const NAVY = '#07263f', GOLD = '#ffd21f', NS = 'http://www.w3.org/2000/svg', TAU = Math.PI * 2;

@@ -1,4 +1,4 @@
-/* © 2026 Léo Fournier - serricool. All rights reserved. */
+/* © 2026 Léo Fournier. All rights reserved. */
 // Un emoji n'est jamais au milieu de sa ligne de texte, et l'écart change d'un téléphone à l'autre.
 // On mesure donc le dessin lui-même, puis on pose son milieu exactement où il faut.
 'use strict';

@@ -1,4 +1,4 @@
-/* © 2026 Léo Fournier - serricool. All rights reserved. */
+/* © 2026 Léo Fournier. All rights reserved. */
 // Recherche de lieux (OpenStreetMap, serveur Photon), liens collés, emoji selon le type.
 'use strict';
 const Lieux = (() => {
