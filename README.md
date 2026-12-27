@@ -33,7 +33,7 @@ It speaks English, French, Dutch, Spanish, German, Italian and Portuguese (from 
   <img src=".github/assets/add-a-place.webp" width="100%" alt="Adding a place: the start page asks Where to?, a search shows matching places, the chosen place can be edited, then a small 1 next to Menu leads to it.">
 </p>
 
-New in 3.4: no file needed. Tap "Where to?", type a name and pick the right result. You can change its name, emoji, description and note before adding it. A small number next to Menu, then next to "Places", shows you where your new place went.
+New in 3.4: no file needed. Tap "Where to?", type a name and pick the right result. You can change its name, emoji, description and note before adding it. A small number next to Menu, then next to "My places", shows you where your new place went.
 
 The search uses [OpenStreetMap](https://www.openstreetmap.org/copyright) data through [Photon](https://photon.komoot.io). Landmarks, parks and stations are easy to find, small shops not always. If a place is missing, paste its coordinates from Google Maps. Links that contain the position work too, but the short links from the Share button (maps.app.goo.gl) do not: type the name instead.
 
@@ -43,11 +43,11 @@ The search uses [OpenStreetMap](https://www.openstreetmap.org/copyright) data th
   <img src=".github/assets/how-many.webp" width="100%" alt="The choice screen with one place, three places, five places to scroll through, and the full list sorted by distance.">
 </p>
 
-Choose how many places you see at once in Menu, then "Places shown". One keeps it simple, three is the default, five scrolls, and "All" lists every place from nearest to farthest.
+Choose how many places you see at once in Menu, then Settings, then "Places shown". One keeps it simple, three is the default, five scrolls, and "All" lists every place from nearest to farthest.
 
 ## Twelve styles
 
-Each style has its own artwork, transitions and sounds. Change it in Menu, then Style.
+Each style has its own artwork, transitions and sounds. Change it in Menu, then Look, then Style.
 
 <p align="center">
   <picture>
@@ -62,7 +62,7 @@ Each style has its own artwork, transitions and sounds. Change it in Menu, then 
   <img src=".github/assets/languages.webp" width="100%" alt="The start page in seven languages, each in a different menu colour, with a big arrow inside a ring of marks.">
 </p>
 
-Kocchi! starts in the language of your phone. To change it, tap the flag at the top left of the start page, or go to Menu, then Language. The menus come in eleven bright colours: Menu, then "Menu colour", shows the three shades of each one.
+Kocchi! starts in the language of your phone. To change it, tap the flag at the top left of the start page, or go to Menu, then Settings, then Language. The menus come in eleven bright colours: Menu, then Look, then Colour, shows the three shades of each one.
 
 ## Install
 
@@ -70,7 +70,7 @@ Kocchi! starts in the language of your phone. To change it, tap the flag at the 
 2. Tap Share, then "Add to Home Screen".
 3. Open Kocchi! from its new icon, then search for a place or import your own list.
 
-Just want to try the arrow? Go to Menu, then "3 test quests around me": the app drops three random points near you.
+Just want to try the arrow? Go to Menu, then Settings, then "Try it around me": the app drops three random points near you.
 
 **Updates:** a banner tells you when a new version is ready. Tap "Update" and you get the latest one, with your places, progress and settings untouched. It waits until your current walk is over. Versions before 3.3 have no banner: open Kocchi! online, wait a minute, close it completely, then open it again.
 
@@ -91,7 +91,7 @@ The app shows the emoji, the name and the short line after the "·" dot. If you 
 Your places, your progress and your exact position stay on your iPhone. There is no account and no analytics. Only when you search for a place, the text you type and your position rounded to about 10 km go to Photon, the search service run by komoot. Once installed, the app also opens offline; only the search needs a connection.
 
 > [!IMPORTANT]
-> Deleting the icon also deletes your places and your progress. Use "Save a backup" in the menu first.
+> Deleting the icon also deletes your places and your progress. Go to Menu, then Settings, then "Back up my places" first.
 
 <details>
 <summary><b>For the curious: the code</b></summary>

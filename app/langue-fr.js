@@ -9,11 +9,12 @@ Langues.add('fr', {
   toFind: ['lieu à découvrir', 'lieux à découvrir'], start: 'Démarrer', resume: 'Reprendre',
   language: 'Langue', close: 'Fermer', back: 'Retour', more: 'Plus', toChoice: 'Revenir au choix', done: 'Terminé', placeFile: 'Fichier de lieux', upright: 'Remets ton iPhone droit',
   // Menu
-  menu: 'Menu', tests: 'Quêtes d’essai', places: 'Lieux', loadFile: 'Importer un fichier', backup: 'Enregistrer une sauvegarde', backupFile: 'kocchi-sauvegarde',
-  endTest: 'Finir l’essai', threeTests: '3 quêtes d’essai autour de moi', offer: 'Lieux proposés', offers: { 1: ['Un seul', 'Le plus proche'], 3: ['Trois', 'Les plus proches'], 5: ['Cinq', 'Glisse pour voir la suite'], all: ['Tous', 'La liste complète'] },
-  style: 'Style', colour: 'Couleur des menus', sounds: 'Sons', yes: 'Oui', no: 'Non',
-  erase: 'Effacer mes lieux et mon score', eraseAsk: 'Tout effacer ?', eraseYes: 'Oui, effacer', eraseNo: 'Non',
-  keepIcon: 'Supprimer l’icône efface tout : pense à la sauvegarde.', about: 'Version {v}. Rien ne quitte ton iPhone, sauf si tu cherches un lieu ou ouvres Google Maps.', author: 'Créé par Léo Fournier', rights: '© 2026, tous droits réservés',
+  look: 'Apparence', settings: 'Réglages',
+  menu: 'Menu', tests: 'Quêtes d’essai', places: 'Mes lieux', loadFile: 'Importer un fichier', backup: 'Sauvegarder mes lieux', backupFile: 'kocchi-sauvegarde',
+  endTest: 'Finir l’essai', threeTests: 'Essayer autour de moi', offer: 'Lieux proposés', offers: { 1: ['Un seul', 'Le plus proche'], 3: ['Trois', 'Les plus proches'], 5: ['Cinq', 'Glisse pour voir la suite'], all: ['Tous', 'La liste complète'] },
+  style: 'Style', colour: 'Couleur', sounds: 'Sons', yes: 'Oui', no: 'Non',
+  erase: 'Tout effacer', eraseAsk: 'Tout effacer ?', eraseYes: 'Oui, effacer', eraseNo: 'Non',
+  keepIcon: 'Supprimer l’icône de Kocchi! efface aussi tes lieux et ton score.', version: 'Version {v}', about: 'Rien ne quitte ton iPhone, sauf si tu cherches un lieu ou ouvres Google Maps.', author: 'Créé par Léo Fournier', rights: '© 2026, tous droits réservés',
   // Adding a place
   whereTo: 'Où veux-tu aller ?', typeName: 'Tape le nom d’un lieu', haveCsv: 'J’ai déjà un fichier .csv', csvReady: 'Ma liste de lieux est prête', addPlace: 'Ajouter un lieu', placeName: 'Nom du lieu', nameOrLink: 'Nom ou lien du lieu',
   typeHint: 'Un nom, ou un lien Google Maps ou Plans.', shortLink: 'Ce lien ne donne pas la position du lieu. Tape son nom à la place.', notFound: 'Rien trouvé. Ajoute la ville, ou colle les coordonnées du lieu depuis Google Maps.', searchDown: 'La recherche ne répond pas. Réessaie dans un instant.', credit: 'Recherche : © les contributeurs d’OpenStreetMap',
@@ -24,7 +25,7 @@ Langues.add('fr', {
   tabTodo: 'À faire', tabDone: 'Faites', tabSkip: 'Passées', search: 'Rechercher', searchPlace: 'Rechercher un lieu', noMatch: 'Aucun lieu trouvé', nothing: 'Rien ici',
   goThere: 'Y aller', reopen: 'Remettre à faire', already: 'Déjà faite', skip: 'Passer ce lieu', maps: 'Ouvrir dans Google Maps',
   others: ['Un autre', '{n} autres'], nearest: 'Au plus près', cancel: 'Annuler', undo: 'Annuler', undoLast: 'Annuler la dernière',
-  found: ['lieu découvert', 'lieux découverts'], skippedAre: 'Les quêtes passées sont dans Lieux.', allDone: ['Ta liste est terminée.', 'Tu les as tous faits.'],
+  found: ['lieu découvert', 'lieux découverts'], skippedAre: 'Les quêtes passées sont dans « Mes lieux ».', allDone: ['Ta liste est terminée.', 'Tu les as tous faits.'],
   kmAway: 'kilomètres jusqu’à ton lieu le plus proche', meanwhile: 'En attendant, essaie la flèche là où tu es.', testsShort: '3 quêtes d’essai',
   saidThree: 'Trois lieux découverts', saidDone: 'Quête terminée', saidSkip: 'Quête passée', saidHere: 'Tu y es',
   // Files

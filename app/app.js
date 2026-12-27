@@ -1,5 +1,5 @@
 /* © 2026 Léo Fournier. All rights reserved. */
-const VERSION = '3.4.3';
+const VERSION = '3.4.4';
 const KEY = 'kocchi';
 const $ = id => document.getElementById(id);
 const note = $('note');
@@ -274,13 +274,14 @@ function melt(g, how = {}) {
   from.hidden = false;
   from.scrollTop = g.top;
   if (g.in && corps(from)) corps(from).scrollTop = g.in;
-  if (calm.matches) { hush(); return play(from, { opacity: [1, 0], zIndex: [7, 7] }, 1).finished.then(done, done); }
+  // Rien ne doit rester de ce fondu : le même écran resservira, et il serait invisible.
+  if (calm.matches) { hush(); return play(from, { opacity: [1, 0], zIndex: [7, 7] }, 1, { fill: 'none' }).finished.then(done, done); }
   // Un double toucher ne doit pas agir sur l'écran suivant.
   hush(700);
   Passage.run(Skin.name, { to, from, ...how }).then(done);
 }
 // À quelle profondeur est chaque écran : descendre et revenir n'ont pas le même sens.
-const DEPTH = { menu: 1, more: 1, list: 2, style: 2, tint: 2, offer: 2, place: 3, add: 2, neuf: 3, emoji: 4 };
+const DEPTH = { menu: 1, more: 1, list: 2, look: 2, settings: 2, style: 3, tint: 3, offer: 3, place: 3, add: 2, neuf: 3, emoji: 4 };
 function route(a, b) {
   const x = DEPTH[a] || 0, y = DEPTH[b] || 0;
   return { back: y < x, big: !x !== !y || (!x && a !== b) };
@@ -511,43 +512,53 @@ const pages = {
       const n = [...document.querySelectorAll('.pastille')].find(n => !n.closest('.ghost')); if (n) play(n, { scale: [0, 1.35, 1], offset: [0, .6, 1] }, 380, { delay: 700 }); }, 'ajouter')],
   emoji: () => [chevron(() => open('neuf')), el('h1', {}, 'Emoji'),
     el('div', { class: 'grille' }, ...EMOJIS.map(e => el('button', { type: 'button', 'aria-pressed': String(e === neuf.emoji), onclick: () => { neuf.emoji = e; open('neuf'); } }, Emojis.pose(e))))],
+  // Quatre lignes : ce qui sert souvent. Le reste est rangé dans Apparence et Réglages.
   menu: () => [
     chevron(() => open(null)),
     el('h1', {}, T('menu')),
+    state.test || wantTest ? item(T('endTest'), '', endTest) : null,
     pool().length ? item(marque(T(state.test ? 'tests' : 'places')), `${count('done')} / ${pool().length}`, () => {
       frais = nouveaux();
       if (frais.length) { tab = 'todo'; query = ''; state.neufs = []; save(); } // vus : le chiffre s'en va
       open('list');
     }) : null,
     state.test || wantTest ? null : item(T('addPlace'), '', () => { depuis = 'menu'; trouve = null; tape = ''; open('add'); }),
-    item(T('loadFile'), '', () => $('file').click()),
-    state.places.length ? item(T('backup'), '', backup) : null,
-    state.test || wantTest ? item(T('endTest'), '', endTest) : item(T('threeTests'), '', startTest),
-    item(T('offer'), T('offers')[look.nombre][0], () => open('offer')),
+    item(T('look'), T('styles')[look.style][0], () => open('look')),
+    item(T('settings'), '', () => open('settings')),
+    el('p', { class: 'fine' }, T('author'), el('br'), T('rights'), el('br'), T('version', { v: VERSION }))
+  ].filter(Boolean),
+  look: () => [
+    chevron(() => open('menu')),
+    el('h1', {}, T('look')),
     item(T('style'), T('styles')[look.style][0], () => open('style')),
     item(T('colour'), T('colours')[look.menu][0], () => open('tint')),
+    item(T('sounds'), T(look.son ? 'yes' : 'no'), () => { dress({ son: !look.son }); sound('pick'); draw(true); }, 'own')],
+  settings: () => [
+    chevron(() => open('menu')),
+    el('h1', {}, T('settings')),
+    item(T('offer'), T('offers')[look.nombre][0], () => open('offer')),
     item(T('language'), el('span', { class: 'langue' }, drapeau(Langues.code), T('name')), langues),
-    item(T('sounds'), T(look.son ? 'yes' : 'no'), () => { dress({ son: !look.son }); sound('pick'); draw(true); }, 'own'),
+    state.test || wantTest ? null : item(T('threeTests'), '', startTest),
+    item(T('loadFile'), '', () => $('file').click()),
+    state.places.length ? item(T('backup'), '', backup) : null,
     state.places.length ? item(T('erase'), '', askErase) : null,
-    el('p', { class: 'fine' }, T('keepIcon')),
-    el('p', { class: 'fine' }, T('about', { v: VERSION })),
-    el('p', { class: 'fine' }, T('author'), el('br'), T('rights'))
+    el('p', { class: 'fine' }, T('keepIcon'), el('br'), T('about'))
   ].filter(Boolean),
   style: () => {
     Lahaut.pret();
     return [
-      chevron(() => open('menu')),
+      chevron(() => open('look')),
       el('h1', {}, T('style')),
       ...Object.entries(T('styles')).map(([k, [name, about]]) => el('button', { type: 'button', class: 'item pick', 'aria-pressed': String(look.style === k), 'data-own': '', onclick: () => { if (k === look.style || document.body.classList.contains('settling')) return; const g = ghost(); dress({ style: k }); sound('pick'); draw(true); melt(g, { habit: true }); } },
         el('span', { class: 'chip ' + k, 'aria-hidden': 'true' }, '120'), el('b', {}, name, el('small', {}, about)), look.style === k && check()))];
   },
   offer: () => [
-    chevron(() => open('menu')),
+    chevron(() => open('settings')),
     el('h1', {}, T('offer')),
     ...NOMBRES.map(k => [k, T('offers')[k]]).map(([k, [name, about]]) => el('button', { type: 'button', class: 'item pick', 'aria-pressed': String(look.nombre === k), onclick: () => { dress({ nombre: k }); picks = null; offset = glisse = 0; draw(true); } },
       el('span', { class: 'chip ' + Skin.name, 'aria-hidden': 'true' }, k === 'all' ? String(todo().length || '…') : k), el('b', {}, name, el('small', {}, about)), look.nombre === k && check()))],
   tint: () => [
-    chevron(() => open('menu')),
+    chevron(() => open('look')),
     el('h1', {}, T('colour')),
     ...MENUS.map(k => [k, T('colours')[k]]).map(([k, [name, about]]) => el('button', { type: 'button', class: 'item pick', 'aria-pressed': String(look.menu === k), onclick: () => { dress({ menu: k }); draw(true); } },
       el('span', { class: 'drop', 'data-menu': k, 'aria-hidden': 'true' }, el('i')), el('b', {}, name, el('small', {}, about)), look.menu === k && check()))],
@@ -836,7 +847,7 @@ function endTest() {
 function askErase(e) {
   const row = e.currentTarget;
   row.replaceWith(el('div', { class: 'ask' }, el('span', {}, T('eraseAsk')), el('span', {},
-    btn(T('eraseNo'), () => open('menu')), btn(T('eraseYes'), eraseAll, 'danger'))));
+    btn(T('eraseNo'), () => open('settings')), btn(T('eraseYes'), eraseAll, 'danger'))));
   hush();
 }
 function eraseAll() {
