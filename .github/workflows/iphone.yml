@@ -1,7 +1,7 @@
 # Opens Kocchi! in Apple's iPhone simulator and keeps the pictures. Started by hand only; it never changes the app.
 # The test scripts live on the "iphone-tests" branch.
 name: iPhone simulator
-run-name: iPhone simulator (${{ inputs.suite }}, app ${{ inputs.app }})
+run-name: iPhone simulator (${{ inputs.suite }}, app ${{ inputs.app }}, ${{ inputs.runner }})
 on:
   workflow_dispatch:
     inputs:
@@ -11,13 +11,18 @@ on:
       suite:
         description: Name of the test to run
         default: tour
+      runner:
+        description: xcode-27 has iOS 27 but is often full; macos-15 has iOS 26 and starts at once
+        type: choice
+        options: [macos-15, xcode-27, macos-26]
+        default: macos-15
 permissions:
   contents: read
 concurrency:
-  group: iphone-${{ inputs.suite }}
+  group: iphone-${{ inputs.suite }}-${{ inputs.runner }}
 jobs:
   iphone:
-    runs-on: xcode-27
+    runs-on: ${{ inputs.runner }}
     timeout-minutes: 90
     steps:
       - name: Get the app
