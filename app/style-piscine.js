@@ -60,7 +60,7 @@ const Piscine = (() => {
   function bouee(e, r, n) {
     const z = Math.min(3, devicePixelRatio || 1), w = r * 2.7, c = mk(w * z, w * z, 'ronde'), g = c.getContext('2d'), a = anneau(r, n); g.scale(z, z);
     ombre(g, w / 2 + r * .1, w / 2 + r * .2, r); g.drawImage(a, w / 2 - a.t / 2 - r * .08, w / 2 - a.t / 2 - r * .12, a.t, a.t);
-    g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = '#000'; g.font = `${r * .84}px ${SYS}`; g.fillText(e, w / 2 - r * .08, w / 2 - r * .06); c.style.width = c.style.height = w + 'px'; return c;
+    g.fillStyle = '#000'; Emojis.trace(g, e, w / 2 - r * .08, w / 2 - r * .12, r * .84); c.style.width = c.style.height = w + 'px'; return c;
   }
   // Une ligne d'eau : des flotteurs enfilés sur un câble, qui montent et descendent avec l'eau.
   const flotteurs = {}, PAS = 21;

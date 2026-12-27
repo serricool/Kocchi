@@ -45,7 +45,7 @@ const Maillot = (() => {
   function pixels(e) {
     if (seen[e]) return seen[e];
     const n = 120, c = sheet(n, n), g = c.getContext('2d', { willReadFrequently: true });
-    g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = '#000'; g.font = '100px -apple-system, system-ui, sans-serif'; g.fillText(e, n / 2, n * .54);
+    g.fillStyle = '#000'; Emojis.trace(g, e, n / 2, n / 2, 100);
     return seen[e] = g.getImageData(0, 0, n, n).data;
   }
   function sewEmoji(g, e, size) {
@@ -72,7 +72,7 @@ const Maillot = (() => {
     g.fillStyle = '#93a2ae'; g.fill(shape);
     g.save(); g.clip(shape); rows(g, 56, -.16, .92, 7.5, f); g.restore();
     if (hem) sewn(g, 1);
-    g.save(); g.translate(0, 1.5); sewEmoji(g, e, 41); g.restore();
+    g.save(); g.translate(0, -3); sewEmoji(g, e, 41); g.restore();
     cord(g, SEAL, 3.7, 1.02, rgb('#12395a'));
     // Le bourdon porte une ombre sur le champ, et l'ensemble prend la lumière en haut à gauche.
     g.globalCompositeOperation = 'source-atop'; const l = g.createLinearGradient(-30, -40, 26, 44); l.addColorStop(0, 'rgba(255,255,255,.2)'); l.addColorStop(.45, 'rgba(255,255,255,0)'); l.addColorStop(1, 'rgba(0,14,34,.26)'); g.fillStyle = l; g.fillRect(-40, -50, 80, 100);

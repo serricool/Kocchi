@@ -62,7 +62,7 @@
     const c = ton('soleil', m), q = g.createRadialGradient(x, y, r, x, y, r * 3.4); disque(c).forEach(s => q.addColorStop(...s));
     g.fillStyle = q; g.fillRect(x - r * 4, y - r * 4, r * 8, r * 8); g.fillStyle = rgba(c.map(v => v * .75 + 64)); g.beginPath(); g.arc(x, y, r, 0, 7); g.fill();
   }
-  function emoji(g, e, x, y, s) { g.fillStyle = '#000'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = `${s.toFixed(1)}px -apple-system, system-ui, sans-serif`; g.fillText(e, x, y); }
+  function emoji(g, e, x, y, s) { g.fillStyle = '#000'; Emojis.trace(g, e, x, y, s); }
 
   /* ---------- L'écran de la flèche ---------- */
   const NS = 'http://www.w3.org/2000/svg';
@@ -124,7 +124,7 @@
     const [x, y, r] = astre(o.d); set($1('.astre'), 'transform', `translate(${(box.x0 + x * box.k).toFixed(1)}px, ${(box.y0 + y * box.k).toFixed(1)}px) scale(${(r * box.k / 87.6).toFixed(3)})`);
     // Le voilier rentre au port : il grandit un peu à mesure que l'on approche, l'emoji du lieu sur sa voile.
     const near = 1 - clamp(Math.log(Math.max(o.d, 8) / 8) / Math.log(900 / 8)); set($1('.barque'), 'transform', `translate(${(122 + near * 6).toFixed(1)}px, ${(516 + near * 7).toFixed(1)}px) scale(${(1.08 + near * .42).toFixed(3)})`);
-    const b = $1('.embleme'); if (b.textContent !== o.e) b.textContent = o.e;
+    const b = $1('.embleme'); Emojis.met(b, o.e);
   }
   // L'écran change de taille (barre de Safari, retour du mode paysage) : tout se recale, même à l'arrêt.
   addEventListener('resize', () => { if (ici && ici[0].isConnected) quest(...ici); bandes(); });
@@ -193,7 +193,7 @@
       const P = PLANCHE[i], [sx, sy, sw, sh] = P.s, u = k * z, c = mk(sw / 2 * u, sh / 2 * u), g = c.getContext('2d'); g.scale(u, u); if (pic.planches) g.drawImage(pic.planches, sx, sy, sw, sh, 0, 0, sw / 2, sh / 2);
       const tilt = [-.055, 0, .06][i]; g.translate(P.k, 175); g.rotate(tilt);
       // L'emoji sur une pastille claire, comme un autocollant de surfeur.
-      g.fillStyle = 'rgba(60,8,40,.22)'; g.beginPath(); g.arc(1.5, -69, 27, 0, 7); g.fill(); g.fillStyle = '#fff8ee'; g.beginPath(); g.arc(0, -71, 27, 0, 7); g.fill(); emoji(g, t.emoji, 0, -69.500, 34);
+      g.fillStyle = 'rgba(60,8,40,.22)'; g.beginPath(); g.arc(1.5, -69, 27, 0, 7); g.fill(); g.fillStyle = '#fff8ee'; g.beginPath(); g.arc(0, -71, 27, 0, 7); g.fill(); emoji(g, t.emoji, 0, -71, 34);
       const { size, l } = lignes(g, t.name, 80, 94, SYS); g.textAlign = 'center'; g.textBaseline = 'alphabetic'; g.fillStyle = P.c; g.lineJoin = 'round'; g.strokeStyle = P.o; g.lineWidth = 3;
       l.forEach((x, j) => { const y = 14 + (j - (l.length - 1) / 2) * size * 1.12 + size * .35; g.strokeText(x, 0, y, 82); g.fillText(x, 0, y, 82); });
       return c;

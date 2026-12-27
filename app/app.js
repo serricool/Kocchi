@@ -1,4 +1,4 @@
-const VERSION = '3.4.1';
+const VERSION = '3.4.2';
 const KEY = 'kocchi';
 const $ = id => document.getElementById(id);
 const note = $('note');
@@ -313,7 +313,7 @@ function guide() { const t = advice(); put($('hint'), t); $('hint').classList.to
 function nameIt(p) {
   const zone = $('qname'), full = parseFloat(getComputedStyle(document.documentElement).fontSize);
   zone.replaceChildren(...label(p));
-  put($('qemo'), p.emoji);
+  Emojis.met($('qemo'), p.emoji);
   zone.classList.toggle('solo', !p.desc);
   let size = full;
   [...zone.children].forEach((n, i) => {
@@ -479,7 +479,7 @@ const pages = {
   add: () => {
     const rows = el('div');
     const choisir = p => { neuf = { ...p, ...state.places.find(x => x.id === idDe(p)) }; open('neuf'); }; // déjà dans la liste : on garde ce qui est écrit
-    const montre = (l, vide) => rows.replaceChildren(...l.map(p => el('button', { type: 'button', class: 'item trouve', onclick: () => choisir(p) }, el('i', {}, p.emoji), el('b', {}, p.name, el('small', {}, [p.desc, p.ville].filter(Boolean).join(' · '))), me && el('span', { class: 'value' }, far(Geo.distance(me, p))))), ...(l.length ? [] : [el('p', { class: 'vide' }, vide)]));
+    const montre = (l, vide) => rows.replaceChildren(...l.map(p => el('button', { type: 'button', class: 'item trouve', onclick: () => choisir(p) }, el('i', {}, Emojis.pose(p.emoji)), el('b', {}, p.name, el('small', {}, [p.desc, p.ville].filter(Boolean).join(' · '))), me && el('span', { class: 'value' }, far(Geo.distance(me, p))))), ...(l.length ? [] : [el('p', { class: 'vide' }, vide)]));
     const cherche = () => {
       clearTimeout(minuterie);
       const q = tape.trim(), l = Lieux.lien(q);
@@ -500,7 +500,7 @@ const pages = {
   },
   neuf: () => [
     chevron(() => open('add')), el('h1', {}, T('yourPlace')),
-    el('button', { type: 'button', class: 'emo', 'aria-label': T('changeEmoji'), onclick: () => open('emoji') }, el('i', {}, neuf.emoji), el('span', {}, T('change'))),
+    el('button', { type: 'button', class: 'emo', 'aria-label': T('changeEmoji'), onclick: () => open('emoji') }, el('i', {}, Emojis.pose(neuf.emoji)), el('span', {}, T('change'))),
     el('label', { class: 'champ' }, T('nameField'), el('input', { type: 'search', value: neuf.name, oninput: e => { neuf.name = e.target.value; } })),
     el('label', { class: 'champ' }, T('about2'), el('input', { type: 'search', value: neuf.desc, placeholder: T('optional'), oninput: e => { neuf.desc = e.target.value; } })),
     el('label', { class: 'champ' }, T('noteField'), el('input', { type: 'search', value: neuf.note || '', placeholder: T('optional'), oninput: e => { neuf.note = e.target.value; } })),
@@ -509,7 +509,7 @@ const pages = {
       save(); garde(); reset(); trouve = null; tape = ''; open(null);
       const n = [...document.querySelectorAll('.pastille')].find(n => !n.closest('.ghost')); if (n) play(n, { scale: [0, 1.35, 1], offset: [0, .6, 1] }, 380, { delay: 700 }); }, 'ajouter')],
   emoji: () => [chevron(() => open('neuf')), el('h1', {}, 'Emoji'),
-    el('div', { class: 'grille' }, ...EMOJIS.map(e => el('button', { type: 'button', 'aria-pressed': String(e === neuf.emoji), onclick: () => { neuf.emoji = e; open('neuf'); } }, e)))],
+    el('div', { class: 'grille' }, ...EMOJIS.map(e => el('button', { type: 'button', 'aria-pressed': String(e === neuf.emoji), onclick: () => { neuf.emoji = e; open('neuf'); } }, Emojis.pose(e))))],
   menu: () => [
     chevron(() => open(null)),
     el('h1', {}, T('menu')),
@@ -985,7 +985,7 @@ function tickChoose() {
 function buildRows() {
   counts.clear();
   const rows = picks.map(p => el('button', { type: 'button', class: 'item pick lieu', onclick: () => { if (busy) return; begin(p); draw(); } },
-    el('span', { class: 'chip ' + Skin.name }, el('span'), el('small')), el('b', {}, el('span', {}, p.name), p.desc && el('small', {}, p.desc)), el('i', { class: 'emo', 'aria-hidden': 'true' }, p.emoji)));
+    el('span', { class: 'chip ' + Skin.name }, el('span'), el('small')), el('b', {}, el('span', {}, p.name), p.desc && el('small', {}, p.desc)), el('i', { class: 'emo', 'aria-hidden': 'true' }, Emojis.pose(p.emoji))));
   fillPage([el('h1', {}, `${count('done')} / ${pool().length}`),
     el('span', { class: 'actions' }, undo && btn(T('undo'), undoLast), state.test && btn(T('endTest'), endTest), btn(motMenu(), () => { if (!busy) open('menu'); })), ...rows]);
   $('page').classList.add('tous');
@@ -1017,7 +1017,7 @@ function buildBands() {
   $('bands').replaceChildren(...picks.map((p, i) => {
     track(p);
     const b = el('button', { type: 'button', class: 'band', 'data-id': p.id, onclick: () => pick(p, b) },
-      el('span', { class: 'in' }, el('span', { class: 'row' }, el('span', { class: 'big' }), el('span', { class: 'km' }), el('span', { class: 'side' }, el('i', { class: 'emo' }, p.emoji), el('span', { class: 'dir' }))), el('span', { class: 'label' }, ...label(p))));
+      el('span', { class: 'in' }, el('span', { class: 'row' }, el('span', { class: 'big' }), el('span', { class: 'km' }), el('span', { class: 'side' }, el('i', { class: 'emo' }, Emojis.pose(p.emoji)), el('span', { class: 'dir' }))), el('span', { class: 'label' }, ...label(p))));
     b.style.top = (i ? first + rest * (i - 1) : 0) + '%';
     b.style.height = (i ? rest + (long && i === n - 1 ? 3 : 0) : first) + '%';
     return b;
@@ -1186,14 +1186,14 @@ function watchVersion() {
   Releve.dire = () => { neuve = true; vue = false; tick(); };
   if (Releve.prete) Releve.dire();
   sw.register('sw.js').catch(() => {});
-  // Une appli laissée ouverte ne regarde jamais d'elle-même : au retour à l'écran, et toutes les demi-heures.
-  const look = () => {
-    if (document.hidden || !navigator.onLine || Date.now() - looked < 1800000) return;
+  // Une appli laissée ouverte ne regarde jamais d'elle-même : au retour à l'écran (une fois par minute au plus), et toutes les demi-heures.
+  const look = vient => {
+    if (document.hidden || !navigator.onLine || Date.now() - looked < (vient ? 60000 : 1800000)) return;
     looked = Date.now();
     sw.getRegistration().then(r => r && r.update()).catch(() => { looked = 0; }); // réseau pas encore revenu : on réessaie dans une minute
   };
-  document.addEventListener('visibilitychange', look);
-  setInterval(look, 60000);
+  document.addEventListener('visibilitychange', () => look(true));
+  setInterval(() => look(), 60000);
   addEventListener('online', () => { looked = 0; look(); tick(); });
   addEventListener('offline', () => tick());
 }

@@ -82,7 +82,7 @@ const Lahaut = (() => {
       for (let i = 0; i < on; i++) FEN[i].forEach(([x, y, w, h]) => g.drawImage(pic.fen, x, y, w, h, x, y + Y0, w, h));
       g.globalAlpha = 1; g.drawImage(pic.fen, 452, 150 - Y0, 136, 114, 452, 150, 136, 114); // le panneau
     }
-    g.fillStyle = '#000'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = '82px -apple-system, system-ui, sans-serif'; g.fillText(e, 520.5, 212);
+    g.fillStyle = '#000'; Emojis.trace(g, e, 520.5, 207, 82);
     if (d < 230) { const q = g.createRadialGradient(665, 35, 0, 665, 35, 24); q.addColorStop(0, '#fff0e8'); q.addColorStop(.12, '#ff4a4a'); q.addColorStop(.3, 'rgba(255,40,60,.42)'); q.addColorStop(1, 'rgba(255,40,60,0)'); g.fillStyle = q; g.fillRect(640, 10, 50, 50); } // la balise
   }
 

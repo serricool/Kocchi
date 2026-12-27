@@ -30,8 +30,7 @@ const Skin = (() => {
     const big = document.createElement('canvas'), c = document.createElement('canvas'), z = 8;
     big.width = big.height = n * z; c.width = c.height = n;
     const b = big.getContext('2d', { willReadFrequently: true }), g = c.getContext('2d');
-    b.textAlign = 'center'; b.textBaseline = 'middle'; b.fillStyle = '#000'; b.font = `${n * z * .84}px -apple-system, system-ui, sans-serif`;
-    b.fillText(e, n * z / 2, n * z * .54);
+    b.fillStyle = '#000'; Emojis.trace(b, e, n * z / 2, n * z / 2, n * z * .84);
     const d = b.getImageData(0, 0, n * z, n * z).data;
     for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) {
       let r = 0, v = 0, u = 0, a = 0;

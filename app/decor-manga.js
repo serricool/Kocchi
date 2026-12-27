@@ -53,7 +53,7 @@ function quest(deco, d, e, here) {
   // On avance dans la rue : le décor grandit depuis le point de fuite, le panneau un peu plus vite.
   $1('.case img').style.transform = `scale(${(1 + pas * .16).toFixed(3)})`;
   $1('.panneau').style.transform = `scale(${(.8 + pas * .32).toFixed(3)})`;
-  step($1('.memo'), 'textContent', e);
+  Emojis.met($1('.memo'), e);
   const k = here ? 'ici' : d < 60 ? 'chaud' : d < 300 ? 'tiede' : 'loin', s = $1('#say');
   if (s.dataset.k !== k) { s.dataset.k = k; s.replaceChildren(mot(k)); }
 }

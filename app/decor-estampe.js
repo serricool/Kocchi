@@ -67,7 +67,7 @@ const Estampe = (() => {
     move('.vague', -34 + near * 34, 66 - near * 66);
     move('.barque', 332 - near * 40, 697 - near * 6 + Math.sin(d * .35) * 2.5, ` rotate(${(Math.sin(d * .35) * 3.4).toFixed(2)}deg)`);
     [['.k1', near * 34], ['.k2', -near * 30], ['.k3', near * 40]].forEach(([c, x]) => $1(c).setAttribute('transform', `translate(${f1(x)} 0)`));
-    const t = $1('.boatemo'); if (t.textContent !== e) t.textContent = e;
+    const t = $1('.boatemo'); Emojis.met(t, e);
   }
 
   /* ---------- Le bord entre deux bandes : une lame, son écume en griffes ---------- */

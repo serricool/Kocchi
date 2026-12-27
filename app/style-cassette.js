@@ -204,7 +204,7 @@
   // Le nom peut changer sans que la distance bouge : on suit celui de la page.
   function nomme(d) {
     const n = $('qname'), b = n.querySelector('b'), s = n.querySelector('span'), nom = b ? b.textContent : '', desc = s ? s.textContent : '', e = $('qemo').textContent, t = [nom, desc, e].join('|'); if (d.titre === t || !G) return;
-    const [x, y, z] = d.querySelector('.cas-nom').children; d.titre = t; y.textContent = desc; z.textContent = e; etiquette([x, y, true], nom, desc, G.k);
+    const [x, y, z] = d.querySelector('.cas-nom').children; d.titre = t; y.textContent = desc; Emojis.met(z, e); etiquette([x, y, true], nom, desc, G.k);
   }
   // La flèche au feutre se glisse dans la flèche de la page, qui la fait tourner ; elle ne se montre que dans ce style.
   function fleche() { const s = document.querySelector('#arrow svg'); if (s.querySelector('.cas-fl')) return; const g = document.createElementNS(NS, 'g'); g.setAttribute('class', 'cas-fl'); ['', 'b', 's'].forEach(c => { const t = document.createElementNS(NS, 'text'); t.setAttribute('class', c); t.setAttribute('x', '10.02'); t.setAttribute('y', '93.46'); t.textContent = 'A'; g.append(t); }); s.append(g); }
@@ -234,7 +234,7 @@
     // Le vrai texte se pose sur l'étiquette dessinée.
     lab.style.left = (195 - ETI.w / 2 + 8) * k - parseFloat(getComputedStyle(b.querySelector('.in')).left) + 'px'; lab.style.width = (ETI.w - PAUME - 12 + 0) * k + 'px'; lab.style.height = (ETI.h - 8) * k + 'px'; lab.style.top = yc + (ETI.y - BOX.y + 7) * k + 'px';
     b.style.setProperty('--row', h - yc + 12 * k + 'px'); etiquette([lab.children[0], lab.children[1] || { style: {} }], lab.children[0].textContent, lab.children[1] ? lab.children[1].textContent : '', k);
-    let e = b.querySelector('.cas-g'); if (!e) { e = document.createElement('i'); e.className = 'cas-g'; b.append(e); } e.textContent = b.querySelector('.emo').textContent; e.style.top = yc + (ETI.y - BOX.y + 7) * k + 'px'; e.style.rotate = PENTE2[i] * 5 + 'deg'; e.style.right = (195 - ETI.w / 2 + 7) * k + 'px';
+    let e = b.querySelector('.cas-g'); if (!e) { e = document.createElement('i'); e.className = 'cas-g'; b.append(e); } Emojis.met(e, b.querySelector('.emo').textContent); e.style.top = yc + (ETI.y - BOX.y + 7) * k + 'px'; e.style.rotate = PENTE2[i] * 5 + 'deg'; e.style.right = (195 - ETI.w / 2 + 7) * k + 'px';
   }
   // Au départ, la cassette du dessus : ce qui dépasse sous sa bande, l'écart avec la fiche qui monte, et la pente de celle-ci.
   const leave = (b, i) => { const c = b.querySelector('.cas-b'); return c && G ? [c.offsetHeight - 16 - b.offsetHeight, G.haut, Math.tan(PENTE[i % 3] * Math.PI / 180) * innerWidth / 2] : [0, 0, 0]; };
@@ -275,7 +275,7 @@
     });
     return scene = { cle, table, lot, k };
   }
-  function gommette(g, e, x, y, R, a = 0) { g.save(); g.translate(x, y); g.rotate(a); g.save(); g.shadowColor = 'rgba(40,20,0,.4)'; g.shadowBlur = 4; g.shadowOffsetY = 2; g.fillStyle = '#fffdf6'; cercle(g, 0, 0, R); g.fill(); g.restore(); g.strokeStyle = '#c8301f'; g.lineWidth = 1.800; cercle(g, 0, 0, R - 3); g.stroke(); g.fillStyle = '#000'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = `${R * 1.1}px -apple-system, system-ui, sans-serif`; g.fillText(e, 0, R * .07); g.restore(); }
+  function gommette(g, e, x, y, R, a = 0) { g.save(); g.translate(x, y); g.rotate(a); g.save(); g.shadowColor = 'rgba(40,20,0,.4)'; g.shadowBlur = 4; g.shadowOffsetY = 2; g.fillStyle = '#fffdf6'; cercle(g, 0, 0, R); g.fill(); g.restore(); g.strokeStyle = '#c8301f'; g.lineWidth = 1.800; cercle(g, 0, 0, R - 3); g.stroke(); g.fillStyle = '#000'; Emojis.trace(g, e, 0, 0, R * 1.1); g.restore(); }
   const ruban = (g, x, y, w, h) => { g.beginPath(); g.moveTo(x, y); const n = 7; g.lineTo(x + w, y); for (let i = 1; i <= n; i++) g.lineTo(x + w - (i % 2 ? 4 : 0), y + h * i / n); for (let i = n; i > 0; i--) g.lineTo(x + (i % 2 ? 4 : 0), y + h * (i - 1) / n + h / n * .5); g.closePath(); };
   const angle = (s, t, i, haut) => .3 + i + (s > 0 ? 2.4 * (1 - (1 - clamp(s / .9)) ** 3) : -haut * 3) + Math.max(0, t - 2.05) * 1.5 * clamp((t - 2.05) / .5);
   const cale = (g, p, k) => { g.save(); g.translate(p.x, p.y); g.rotate(p.r * Math.PI / 180); g.scale(k, k); g.translate(-BOX.x - BOX.w / 2, -BOX.y - BOX.h / 2); };

@@ -111,6 +111,7 @@ python3 -m http.server
 | `app/app.js` | Screens, position, compass, menu |
 | `app/geo.js` | Distances, directions, CSV reading |
 | `app/lieux.js` | Place search, links and coordinates |
+| `app/emojis.js` | Centres every emoji, whatever the phone draws |
 | `app/langues.js`, `app/langue-*.js` | Languages, one file each |
 | `app/skin.js`, `app/styles.js` | Choosing and plugging in styles |
 | `app/decor-*.js`, `app/style-*.js`, `app/style-*.css` | The artwork of each style |

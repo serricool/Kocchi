@@ -11,10 +11,7 @@ const Fete = (() => {
     if (size <= 0) return;
     g.globalAlpha = a;
     g.fillStyle = '#000';
-    g.textAlign = 'center';
-    g.textBaseline = 'middle';
-    g.font = `${size}px ${SYS}`;
-    g.fillText(e, x, y);
+    Emojis.trace(g, e, x, y, size);
     g.globalAlpha = 1;
   }
 

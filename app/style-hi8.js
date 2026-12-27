@@ -95,7 +95,7 @@ const Hi8 = (() => {
   function emoji(e) {
     if (emo.has(e)) return emo.get(e);
     const z = 6, big = mk(EM * z, EM * z), b = big.getContext('2d', { willReadFrequently: true }), c = mk(EM + 4, EM + 4), g = c.getContext('2d'), on = [];
-    b.textAlign = 'center'; b.textBaseline = 'middle'; b.fillStyle = BLANC; b.font = `${EM * z * .86}px -apple-system, system-ui, sans-serif`; b.fillText(e, EM * z / 2, EM * z * .54);
+    b.fillStyle = BLANC; Emojis.trace(b, e, EM * z / 2, EM * z / 2, EM * z * .86);
     const d = b.getImageData(0, 0, EM * z, EM * z).data;
     for (let y = 0; y < EM; y++) for (let x = 0; x < EM; x++) { let r = 0, v = 0, u = 0, a = 0; for (let j = 0; j < z; j++) for (let i = 0; i < z; i++) { const q = ((y * z + j) * EM * z + x * z + i) * 4, k = d[q + 3]; r += d[q] * k; v += d[q + 1] * k; u += d[q + 2] * k; a += k; } if (a / z / z > 110) on.push([x, y, `rgb(${[r, v, u].map(t => Math.round(t / a)).join()})`]); }
     g.fillStyle = ENCRE; on.forEach(([x, y]) => { g.fillRect(x + 1, y + 1, 3, 3); g.fillRect(x, y + 2, 5, 1); g.fillRect(x + 2, y, 1, 5); }); on.forEach(([x, y, c]) => { g.fillStyle = c; g.fillRect(x + 2, y + 2, 1, 1); });
