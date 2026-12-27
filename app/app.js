@@ -1,5 +1,5 @@
 /* © 2026 Léo Fournier. All rights reserved. */
-const VERSION = '3.4.5';
+const VERSION = '3.4.6';
 const KEY = 'kocchi';
 const $ = id => document.getElementById(id);
 const note = $('note');
@@ -203,6 +203,7 @@ let arrived = false;
 let inSafari = false;     // il a choisi de rester dans Safari (gardé le temps de la visite)
 try { inSafari = !!sessionStorage.getItem('kocchi-safari'); } catch { /* tant pis */ }
 let tab = 'todo', query = '';
+let choisis = null;       // lieux cochés dans la liste, null hors sélection
 let busy = false;         // une bande s'ouvre ou se referme
 let told = null;          // { text, until } : message passager
 let scrolled = 0;         // place dans la liste, pour y revenir
@@ -293,6 +294,7 @@ function draw(plain) {
   const m = mode(), key = page || m, g = plain === true || (was === key && key !== 'choose' && key !== 'place') ? null : ghost(), how = route(was, key);
   const was0 = was;
   was = key;
+  if (key !== 'list' || choisis) document.querySelector('.fait')?.remove(); // il couvrirait les boutons du bas
   if (page) {
     fillPage(pages[page](), was0 === page);
     show('page');
@@ -355,9 +357,11 @@ function refit() { requestAnimationFrame(() => { if (document.body.classList.con
 addEventListener('resize', refit);
 // Le retour et le titre restent en haut ; seule la suite défile. `stay` : même page redessinée, on garde sa place.
 const corps = (n = $('page')) => n.querySelector('.corps');
+// Classe « droite » : dans la barre du haut. Classe « pied » : collé en bas de l'écran.
 function fillPage([back, title, ...rest], stay) {
   const at = stay && corps() ? corps().scrollTop : 0;
-  $('page').replaceChildren(el('div', { class: 'tete' }, back, title), el('div', { class: 'corps' }, ...rest.filter(Boolean)));
+  const a = c => rest.filter(n => n && n.classList.contains(c)), droite = a('droite'), pied = a('pied');
+  $('page').replaceChildren(el('div', { class: 'tete' }, back, title, ...droite), el('div', { class: 'corps' }, ...rest.filter(n => n && !droite.includes(n) && !pied.includes(n))), ...pied);
   $('page').classList.remove('tous');
   $('page').hidden = false;
   fitTitle();
@@ -379,6 +383,7 @@ function fitTitle() {
 }
 function open(p) {
   page = p;
+  choisis = null;
   sel = null;
   draw();
 }
@@ -450,6 +455,7 @@ const sheets = {
     const p = byId(sel), done = !!status()[p.id];
     return [
       chevron(() => { open('list'); corps().scrollTop = scrolled; }),
+      state.test || wantTest ? null : btn(T('del'), () => demande([p.id], () => { open('list'); corps().scrollTop = scrolled; }), 'menu'),
       mid(el('p', { class: 'big', id: 'pnum' }), el('p', { id: 'pdir' }), el('p', { class: 'label' }, ...label(p)), p.note && el('p', {}, p.note)),
       btn(T('goThere'), () => take(p), 'go'),
       btn(T(done ? 'reopen' : 'already'), () => {
@@ -573,15 +579,26 @@ const pages = {
       const list = pool().filter(p => (status()[p.id] || 'todo') === tab && fold(`${p.name} ${p.desc} ${p.emoji} ${p.note}`).includes(q));
       if (me) list.sort((a, b) => Geo.distance(me, a) - Geo.distance(me, b));
       list.sort((a, b) => frais.includes(b.id) - frais.includes(a.id)); // les nouveaux d'abord
-      rows.replaceChildren(...list.map(p => item(frais.includes(p.id) ? el('span', { class: 'marque' }, `${p.emoji} ${p.name}`, pastille()) : `${p.emoji} ${p.name}`, me && far(Geo.distance(me, p)), () => { page = null; sel = p.id; scrolled = corps().scrollTop; draw(); })));
+      if (choisis) rows.replaceChildren(...list.map(p => {
+        const b = el('button', { type: 'button', class: 'item coche', 'aria-pressed': String(choisis.has(p.id)), onclick: () => { if (document.activeElement !== b) document.activeElement?.blur(); if (!choisis.delete(p.id)) choisis.add(p.id); b.setAttribute('aria-pressed', String(choisis.has(p.id))); compte(); } },
+          el('i', { class: 'cochecase' }, check()), el('span', {}, `${p.emoji} ${p.name}`), me && el('span', { class: 'value' }, far(Geo.distance(me, p))));
+        return b;
+      }));
+      else rows.replaceChildren(...list.map(p => item(frais.includes(p.id) ? el('span', { class: 'marque' }, `${p.emoji} ${p.name}`, pastille()) : `${p.emoji} ${p.name}`, me && far(Geo.distance(me, p)), () => { page = null; sel = p.id; scrolled = corps().scrollTop; draw(); })));
       if (!list.length) rows.append(item(T(q ? 'noMatch' : 'nothing')));
     };
+    // Le bouton du bas compte tous les lieux cochés, ceux des autres onglets compris.
+    const pied = choisis && el('button', { type: 'button', class: 'go pied', onclick: () => demande([...choisis], () => { const y = corps().scrollTop; open('list'); corps().scrollTop = y; }) });
+    const compte = () => { pied.disabled = !choisis.size; put(pied, choisis.size ? T('delMany', { n: choisis.size }) : T('delHint')); };
+    if (choisis) compte();
     fill();
     return [
       chevron(() => open('menu')),
       el('h1', {}, T(state.test ? 'test' : 'places')),
       el('input', { type: 'search', placeholder: T('search'), 'aria-label': T('searchPlace'), value: query, oninput: e => { query = e.target.value; fill(); } }),
-      tabs, rows];
+      tabs, rows,
+      state.test || wantTest || !pool().length ? null : el('button', { type: 'button', class: 'droite', onclick: () => { choisis = choisis ? null : new Set(); draw(true); $('page').querySelector('.droite').focus({ preventScroll: true }); } }, T(choisis ? 'cancel' : 'select')),
+      pied];
   },
   more: () => {
     const p = byId(state.current);
@@ -595,6 +612,51 @@ const pages = {
       item(motMenu(), '', () => open('menu'))].filter(Boolean);
   }
 };
+
+/* ---------- Suppression de lieux ---------- */
+// La question monte du bas de l'écran, aux couleurs du menu et dans l'écriture du style.
+function demande(ids, apres) {
+  if (document.querySelector('.confirme')) return;
+  const from = document.activeElement, p = ids.length === 1 && byId(ids[0]), n = ids.length, fait = count('done'), total = pool().length;
+  const shut = () => { box.remove(); if (from && from.isConnected) from.focus({ preventScroll: true }); };
+  const garder = btn(T('delKeep', { n }), shut, 'second');
+  const box = el('div', { class: 'confirme', role: 'dialog', 'aria-modal': 'true', 'aria-labelledby': 'delq', 'aria-describedby': 'dels', onkeydown: e => { if (e.key === 'Escape') shut(); } }, el('button', { type: 'button', class: 'dehors', 'aria-label': T('close'), onclick: shut }),
+    el('div', { class: 'question' }, el('div', { class: 'mid' }, el('h1', { id: 'delq' }, p ? T('delOne', { n, name: p.name }) : T('delSome', { n })),
+      el('p', { id: 'dels' }, n === total ? T('delEmpty') : T('delScore', { a: `${fait} / ${total}`, b: `${fait - ids.filter(id => status()[id] === 'done').length} / ${total - n}` }))),
+    garder, btn(T('del'), () => { box.remove(); retire(ids, apres); }, 'go')));
+  document.body.append(box);
+  hush(); // le panneau arrive sous le doigt : un double toucher ne supprime rien
+  garder.focus({ preventScroll: true });
+}
+let bandeau = 0;
+function retire(ids, apres) {
+  // De quoi tout remettre à sa place, sans toucher à ce qui aurait changé entre-temps.
+  const avant = { places: state.places, status: { ...state.status }, trio: state.trio || [], neufs: state.neufs || [], current: state.current }, garde = l => l.filter(id => !ids.includes(id));
+  state.places = state.places.filter(p => !ids.includes(p.id));
+  ids.forEach(id => delete state.status[id]);
+  if (state.trio) state.trio = garde(state.trio);
+  if (state.neufs) state.neufs = garde(state.neufs);
+  if (ids.includes(state.current)) state.current = null;
+  if (undo && ids.includes(undo.id)) undo = null;
+  save();
+  reset();
+  apres();
+  const n = ids.length, texte = T('deleted', { n }), fin = () => { clearTimeout(bandeau); document.querySelector('.fait')?.remove(); };
+  fin();
+  document.body.append(el('div', { class: 'fait' }, el('span', {}, texte), btn(T('undo'), () => {
+    fin();
+    const la = new Set(state.places.map(p => p.id)), rendus = ids.filter(id => !la.has(id)), rang = new Map(avant.places.map((p, i) => [p.id, i]));
+    state.places = [...state.places, ...avant.places.filter(p => rendus.includes(p.id))].sort((a, b) => (rang.get(a.id) ?? Infinity) - (rang.get(b.id) ?? Infinity));
+    rendus.forEach(id => { if (avant.status[id]) state.status[id] = avant.status[id]; });
+    ['trio', 'neufs'].forEach(k => { const l = avant[k].filter(id => rendus.includes(id)); if (l.length) state[k] = [...(state[k] || []), ...l]; });
+    if (!state.current && rendus.includes(avant.current)) state.current = avant.current;
+    save();
+    reset();
+    draw(true);
+  })));
+  bandeau = setTimeout(fin, 10000);
+  say(texte);
+}
 
 /* ---------- Actions ---------- */
 function reset() { arrived = false; offset = 0; glisse = 0; picks = null; counts.clear(); }
@@ -1186,7 +1248,7 @@ function sync() {
   if (saveFailed) return; // la mémoire de la page est plus à jour que celle du téléphone
   const before = JSON.stringify(state);
   load();
-  if (JSON.stringify(state) !== before) { page = null; sel = null; undo = null; reset(); draw(); }
+  if (JSON.stringify(state) !== before) { page = null; sel = null; undo = null; choisis = null; document.querySelectorAll('.confirme, .fait').forEach(n => n.remove()); reset(); draw(); }
 }
 window.addEventListener('storage', e => { if (e.key === KEY) sync(); });
 document.addEventListener('visibilitychange', () => { if (!document.hidden) sync(); });

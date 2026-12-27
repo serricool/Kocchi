@@ -19,6 +19,7 @@ Langues.add('pt', {
   kinds: ['Café', 'Padaria', 'Gelataria', 'Comida rápida', 'Restaurante', 'Bar', 'Discoteca', 'Local de culto', 'Museu', 'Arte', 'Torre', 'Castelo', 'Miradouro', 'Estação ou paragem', 'Parque', 'Praia', 'Cume', 'Livraria', 'Música', 'Roupa', 'Mercado', 'Hotel', 'Espetáculo', 'Animais', 'Desporto', 'Monumento', 'A não perder', 'Loja'],
   test: 'Teste', testName: 'Teste {n}', testNote: 'Um ponto ao acaso. Se cair dentro de um edifício ou de um jardim, fica à entrada.',
   tabTodo: 'Por fazer', tabDone: 'Feitos', tabSkip: 'Saltados', search: 'Procurar', searchPlace: 'Procurar um sítio', noMatch: 'Nenhum sítio encontrado', nothing: 'Nada por aqui',
+  del: 'Eliminar', select: 'Selecionar', delHint: 'Toca nos sítios a eliminar', delMany: ['Eliminar {n} sítio', 'Eliminar {n} sítios'], delOne: 'Eliminar «{name}»?', delSome: 'Eliminar estes {n} sítios?', delScore: 'A tua pontuação passa de {a} para {b}.', delEmpty: 'A tua lista ficará vazia.', delKeep: ['Manter', 'Manter'], deleted: ['{n} sítio eliminado', '{n} sítios eliminados'],
   goThere: 'Vamos lá', reopen: 'Voltar a pôr na lista', already: 'Já está feito', skip: 'Saltar este sítio', maps: 'Abrir no Google Maps',
   others: ['Outro', 'Outros {n}'], nearest: 'Mais perto', cancel: 'Cancelar', undo: 'Desfazer', undoLast: 'Desfazer o último',
   found: ['sítio descoberto', 'sítios descobertos'], skippedAre: 'As missões saltadas estão em «Os meus sítios».', allDone: ['A tua lista está completa.', 'Já os fizeste todos.'],

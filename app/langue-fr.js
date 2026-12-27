@@ -23,6 +23,7 @@ Langues.add('fr', {
   // Places
   test: 'Essai', testName: 'Essai {n}', testNote: 'Point au hasard. S’il tombe dans un bâtiment ou un jardin, arrête-toi devant.',
   tabTodo: 'À faire', tabDone: 'Faites', tabSkip: 'Passées', search: 'Rechercher', searchPlace: 'Rechercher un lieu', noMatch: 'Aucun lieu trouvé', nothing: 'Rien ici',
+  del: 'Supprimer', select: 'Sélectionner', delHint: 'Touche les lieux à supprimer', delMany: ['Supprimer {n} lieu', 'Supprimer {n} lieux'], delOne: 'Supprimer « {name} » ?', delSome: 'Supprimer ces {n} lieux ?', delScore: 'Ton score passe de {a} à {b}.', delEmpty: 'Ta liste sera vide.', delKeep: ['Le garder', 'Les garder'], deleted: ['{n} lieu supprimé', '{n} lieux supprimés'],
   goThere: 'Y aller', reopen: 'Remettre à faire', already: 'Déjà faite', skip: 'Passer ce lieu', maps: 'Ouvrir dans Google Maps',
   others: ['Un autre', '{n} autres'], nearest: 'Au plus près', cancel: 'Annuler', undo: 'Annuler', undoLast: 'Annuler la dernière',
   found: ['lieu découvert', 'lieux découverts'], skippedAre: 'Les quêtes passées sont dans « Mes lieux ».', allDone: ['Ta liste est terminée.', 'Tu les as tous faits.'],

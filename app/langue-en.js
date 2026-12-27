@@ -19,6 +19,7 @@ Langues.add('en', {
   kinds: ['Café', 'Bakery', 'Ice cream', 'Quick bite', 'Restaurant', 'Bar', 'Club', 'Place of worship', 'Museum', 'Art', 'Tower', 'Castle', 'Viewpoint', 'Station or stop', 'Park', 'Beach', 'Summit', 'Bookshop', 'Music', 'Clothes', 'Market', 'Hotel', 'Show', 'Animals', 'Sport', 'Monument', 'Worth seeing', 'Shop'],
   test: 'Test', testName: 'Test {n}', testNote: 'A random spot. If it lands in a building or a garden, just stop outside.',
   tabTodo: 'To do', tabDone: 'Done', tabSkip: 'Skipped', search: 'Search', searchPlace: 'Search for a place', noMatch: 'No place found', nothing: 'Nothing here',
+  del: 'Delete', select: 'Select', delHint: 'Tap the places to delete', delMany: ['Delete {n} place', 'Delete {n} places'], delOne: 'Delete “{name}”?', delSome: 'Delete these {n} places?', delScore: 'Your score goes from {a} to {b}.', delEmpty: 'Your list will be empty.', delKeep: ['Keep it', 'Keep them'], deleted: ['{n} place deleted', '{n} places deleted'],
   goThere: 'Take me there', reopen: 'Put back on the list', already: 'Already done', skip: 'Skip this place', maps: 'Open in Google Maps',
   others: ['1 more', '{n} more'], nearest: 'Nearest', cancel: 'Cancel', undo: 'Undo', undoLast: 'Undo the last one',
   found: ['place discovered', 'places discovered'], skippedAre: 'Skipped quests are under “My places”.', allDone: ['Your list is complete.', 'You’ve done them all.'],

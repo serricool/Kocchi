@@ -312,3 +312,6 @@ html:is([lang^=es], [lang^=it], [lang^=pt]) [data-skin=compteur] .band .dir { wi
 .lieu .chip.lahaut { background: url(haut-bulle.webp) 50% 40px / 128px 46px no-repeat, linear-gradient(color-mix(in oklch, var(--h), #7a3fe0 30%), var(--h) 60%) !important; }
 .lieu .chip.estampe { background: linear-gradient(transparent 60%, rgba(255, 246, 224, .5)), var(--vagues), var(--h) !important; }
 .tous .tete { padding-left: var(--side) !important; } [data-skin=neon] .tous h1::after { display: none; }
+/* « Sélectionner » en haut de la liste : l'écriture de chaque style. L'enseigne du Néon lui laisse la place. */
+:is([data-skin=pixel], [data-skin=manga], [data-skin=lahaut], [data-skin=maillot], [data-skin=estampe], [data-skin=hi8], [data-skin=cassette], [data-skin=neon], [data-skin=sud]) .tete .droite { font-weight: 400; }
+[data-skin=hi8] .question .mid * { text-shadow: none; } [data-skin=manga] .tete .droite { font-family: KManga, sans-serif; } [data-skin=neon] .tete:has(.droite) h1::after { display: none; }

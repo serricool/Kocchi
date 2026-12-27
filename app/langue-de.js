@@ -19,6 +19,7 @@ Langues.add('de', {
   kinds: ['Café', 'Bäckerei', 'Eisdiele', 'Imbiss', 'Restaurant', 'Bar', 'Club', 'Gotteshaus', 'Museum', 'Kunst', 'Turm', 'Schloss', 'Aussichtspunkt', 'Bahnhof oder Haltestelle', 'Park', 'Strand', 'Gipfel', 'Buchladen', 'Musik', 'Kleidung', 'Markt', 'Hotel', 'Bühne und Kino', 'Tiere', 'Sport', 'Denkmal', 'Sehenswert', 'Laden'],
   test: 'Test', testName: 'Test {n}', testNote: 'Ein zufälliger Punkt. Liegt er in einem Gebäude oder Garten, bleib einfach davor stehen.',
   tabTodo: 'Offen', tabDone: 'Erledigt', tabSkip: 'Übersprungen', search: 'Suchen', searchPlace: 'Ort suchen', noMatch: 'Kein Ort gefunden', nothing: 'Hier ist nichts',
+  del: 'Löschen', select: 'Auswählen', delHint: 'Tippe die Orte an, die weg sollen', delMany: ['{n} Ort löschen', '{n} Orte löschen'], delOne: '„{name}“ löschen?', delSome: 'Diese {n} Orte löschen?', delScore: 'Dein Punktestand geht von {a} auf {b}.', delEmpty: 'Deine Liste ist dann leer.', delKeep: ['Behalten', 'Behalten'], deleted: ['{n} Ort gelöscht', '{n} Orte gelöscht'],
   goThere: 'Bring mich hin', reopen: 'Wieder auf die Liste', already: 'Schon erledigt', skip: 'Diesen Ort überspringen', maps: 'In Google Maps öffnen',
   others: ['1 weiterer', '{n} weitere'], nearest: 'Am nächsten', cancel: 'Abbrechen', undo: 'Rückgängig', undoLast: 'Letzte Quest rückgängig',
   found: ['Ort entdeckt', 'Orte entdeckt'], skippedAre: 'Übersprungene Quests findest du unter „Meine Orte“.', allDone: ['Deine Liste ist geschafft.', 'Du hast alle geschafft.'],

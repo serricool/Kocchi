@@ -212,3 +212,17 @@ html body #note.maj { display: flex; align-items: center; justify-content: space
 .item .pastille { display: inline-grid; left: auto; vertical-align: middle; position: relative; top: -.06em; margin-left: 9px; min-width: 21px; height: 21px; border-radius: 11px; font-size: 13px; }
 .item .pastille:has(span:empty) { min-width: 11px; height: 11px; padding: 0; }
 #top .pastille { background: currentColor; } #top .pastille span { filter: grayscale(1) invert(1) contrast(9); } /* suit l'encre du décor */
+
+/* Supprimer des lieux : « Sélectionner » en haut de la liste, des cases, puis une question qui monte du bas. Couleurs du menu, écriture du style. */
+.tete .droite { flex: none; padding-left: 10px; margin-left: auto; min-height: 44px; font-size: 17px; font-weight: 600; }
+.page > .pied { width: calc(100% + 2 * var(--side)); margin: 0 calc(-1 * var(--side)); padding-bottom: calc(var(--low) + 14px); } .pied:disabled { color: color-mix(in srgb, var(--goink) 72%, var(--go)); cursor: default; }
+.item.coche { justify-content: flex-start; } .coche > span:not(.value) { flex: 1; }
+.cochecase { flex: none; width: 26px; height: 26px; border: 2px solid currentColor; display: grid; place-items: center; } .cochecase .on { display: none; width: 18px; height: 18px; margin: 0; fill: none; stroke: var(--menu); stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; }
+.coche[aria-pressed=true] .cochecase { background: var(--menuink); } .coche[aria-pressed=true] .on { display: block; }
+.confirme { position: fixed; inset: 0; z-index: 6; display: flex; flex-direction: column; justify-content: flex-end; } .confirme .dehors { background: rgba(0, 0, 0, .5); }
+.question { position: relative; flex: none; display: flex; flex-direction: column; max-height: 100%; padding: 0; background: var(--menu); color: var(--menuink); animation: monte .32s cubic-bezier(.3, .7, .1, 1); }
+.question .mid { flex: 0 1 auto; min-height: 0; overflow-y: auto; justify-content: flex-start; padding: 30px var(--side) 26px; gap: 10px; } .question .mid h1 { flex: none; overflow-wrap: anywhere; font-size: 27px; } .question > :last-child { padding-bottom: calc(var(--low) + 14px); }
+@keyframes monte { from { transform: translateY(100%); } }
+.fait { position: fixed; z-index: 5; left: 0; right: 0; bottom: 0; display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 18px var(--side) calc(var(--low) + 4px); background: var(--second); color: var(--secondink); font: 600 17px/1.2 -apple-system, system-ui, sans-serif; animation: monte .32s cubic-bezier(.3, .7, .1, 1); }
+.fait button { flex: none; padding: 12px 15px; border-radius: 22px; background: var(--go); color: var(--goink); font-weight: 600; } body:has(> .fait) .corps { padding-bottom: calc(var(--low) + 90px); }
+@media (prefers-reduced-motion: reduce) { .question, .fait { animation: none; } }

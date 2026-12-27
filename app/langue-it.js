@@ -19,6 +19,7 @@ Langues.add('it', {
   kinds: ['Bar caffetteria', 'Panetteria', 'Gelateria', 'Fast food', 'Ristorante', 'Bar', 'Discoteca', 'Luogo di culto', 'Museo', 'Arte', 'Torre', 'Castello', 'Belvedere', 'Stazione o fermata', 'Parco', 'Spiaggia', 'Vetta', 'Libreria', 'Musica', 'Vestiti', 'Mercato', 'Hotel', 'Spettacolo', 'Animali', 'Sport', 'Monumento', 'Da vedere', 'Negozio'],
   test: 'Prova', testName: 'Prova {n}', testNote: 'Un punto a caso. Se finisce in un edificio o in un giardino, fermati lì davanti.',
   tabTodo: 'Da fare', tabDone: 'Fatti', tabSkip: 'Saltati', search: 'Cerca', searchPlace: 'Cerca un posto', noMatch: 'Nessun posto trovato', nothing: 'Qui non c’è niente',
+  del: 'Elimina', select: 'Seleziona', delHint: 'Tocca i posti da eliminare', delMany: ['Elimina {n} posto', 'Elimina {n} posti'], delOne: 'Eliminare «{name}»?', delSome: 'Eliminare questi {n} posti?', delScore: 'Il tuo punteggio passa da {a} a {b}.', delEmpty: 'La tua lista resterà vuota.', delKeep: ['Tienilo', 'Tienili'], deleted: ['{n} posto eliminato', '{n} posti eliminati'],
   goThere: 'Andiamo', reopen: 'Rimetti in «Da fare»', already: 'Già fatto', skip: 'Salta questo posto', maps: 'Apri in Google Maps',
   others: ['Un altro', 'Altri {n}'], nearest: 'I più vicini', cancel: 'Annulla', undo: 'Annulla', undoLast: 'Annulla l’ultimo',
   found: ['posto scoperto', 'posti scoperti'], skippedAre: 'Trovi le missioni saltate in «I miei posti».', allDone: ['La tua lista è completa.', 'Li hai fatti tutti.'],

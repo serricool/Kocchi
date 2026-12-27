@@ -19,6 +19,7 @@ Langues.add('es', {
   kinds: ['Cafetería', 'Panadería', 'Heladería', 'Comida rápida', 'Restaurante', 'Bar', 'Discoteca', 'Lugar de culto', 'Museo', 'Arte', 'Torre', 'Castillo', 'Mirador', 'Estación o parada', 'Parque', 'Playa', 'Cima', 'Librería', 'Música', 'Ropa', 'Mercado', 'Hotel', 'Espectáculo', 'Animales', 'Deporte', 'Monumento', 'Para ver', 'Tienda'],
   test: 'Prueba', testName: 'Prueba {n}', testNote: 'Un punto al azar. Si cae en un edificio o un jardín, párate delante.',
   tabTodo: 'Pendientes', tabDone: 'Hechos', tabSkip: 'Saltados', search: 'Buscar', searchPlace: 'Buscar un lugar', noMatch: 'Sin resultados', nothing: 'Aquí no hay nada',
+  del: 'Eliminar', select: 'Seleccionar', delHint: 'Toca los lugares que quieras eliminar', delMany: ['Eliminar {n} lugar', 'Eliminar {n} lugares'], delOne: '¿Eliminar «{name}»?', delSome: '¿Eliminar estos {n} lugares?', delScore: 'Tu puntuación pasa de {a} a {b}.', delEmpty: 'Tu lista quedará vacía.', delKeep: ['Conservarlo', 'Conservarlos'], deleted: ['{n} lugar eliminado', '{n} lugares eliminados'],
   goThere: 'Vamos', reopen: 'Volver a pendientes', already: 'Marcar como hecho', skip: 'Saltar este lugar', maps: 'Abrir en Google Maps',
   others: ['Otro', 'Otros {n}'], nearest: 'Más cercanos', cancel: 'Cancelar', undo: 'Deshacer', undoLast: 'Deshacer el último',
   found: ['lugar descubierto', 'lugares descubiertos'], skippedAre: 'Las misiones saltadas están en «Mis lugares».', allDone: ['Tu lista está completa.', 'Ya los tienes todos.'],

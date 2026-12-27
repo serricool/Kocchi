@@ -19,6 +19,7 @@ Langues.add('nl', {
   kinds: ['Café', 'Bakkerij', 'IJssalon', 'Snelle hap', 'Restaurant', 'Bar', 'Club', 'Gebedshuis', 'Museum', 'Kunst', 'Toren', 'Kasteel', 'Uitzichtpunt', 'Station of halte', 'Park', 'Strand', 'Bergtop', 'Boekwinkel', 'Muziek', 'Kleding', 'Markt', 'Hotel', 'Voorstelling', 'Dieren', 'Sport', 'Monument', 'Bezienswaardig', 'Winkel'],
   test: 'Test', testName: 'Test {n}', testNote: 'Een willekeurig punt. Ligt het in een gebouw of tuin? Blijf er dan gewoon voor staan.',
   tabTodo: 'Te doen', tabDone: 'Gedaan', tabSkip: 'Overgeslagen', search: 'Zoeken', searchPlace: 'Zoek een plek', noMatch: 'Geen plek gevonden', nothing: 'Niks te zien hier',
+  del: 'Verwijderen', select: 'Selecteren', delHint: 'Tik op de plekken die weg mogen', delMany: ['{n} plek verwijderen', '{n} plekken verwijderen'], delOne: '‘{name}’ verwijderen?', delSome: 'Deze {n} plekken verwijderen?', delScore: 'Je score gaat van {a} naar {b}.', delEmpty: 'Je lijst is daarna leeg.', delKeep: ['Bewaren', 'Bewaren'], deleted: ['{n} plek verwijderd', '{n} plekken verwijderd'],
   goThere: 'Breng me erheen', reopen: 'Terug op de lijst', already: 'Al gedaan', skip: 'Deze plek overslaan', maps: 'Openen in Google Maps',
   others: ['Nog 1', 'Nog {n}'], nearest: 'Dichtstbij', cancel: 'Annuleren', undo: 'Herstel', undoLast: 'Laatste ongedaan maken',
   found: ['plek ontdekt', 'plekken ontdekt'], skippedAre: 'Overgeslagen quests vind je bij ‘Mijn plekken’.', allDone: ['Je lijst is compleet.', 'Je hebt ze allemaal gehad.'],

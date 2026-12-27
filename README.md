@@ -86,6 +86,8 @@ name,latitude,longitude,note
 
 The app shows the emoji, the name and the short line after the "·" dot. If you import another file later, it adds to your list and your progress stays.
 
+To remove a place, open it from "My places" and tap "Delete". To remove several at once, tap "Select" at the top of the list. Kocchi! shows your new score and asks before deleting, and you can undo right after. A deleted place comes back if you import a file that contains it.
+
 ## Privacy
 
 Your places, your progress and your exact position stay on your iPhone. There is no account and no analytics. Only when you search for a place, the text you type and your position rounded to about 10 km go to Photon, the search service run by komoot. Once installed, the app also opens offline; only the search needs a connection.
