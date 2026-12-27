@@ -25,3 +25,6 @@ export async function start(app) { // answers the questions of iOS (position, th
   throw new Error('the choice of places never came');
 }
 export const quiet = (app, ms = 400) => k.js(`const t=Date.now();while(Date.now()-t<9000&&(document.body.matches('.busy,.settling')||document.querySelector('.ghost')))await new Promise(o=>setTimeout(o,60));await new Promise(o=>setTimeout(o,${ms}));return 1`, app);
+// Opens the app from its icon; `fresh` closes it first, so that iOS asks its questions again.
+export const icon = async () => { k.sim('launch', 'com.apple.springboard'); await k.sleep(1500); for (let i = 0; i < 4; i++) { if (await k.press(['Kocchi!'], 1200)) return; await k.drag([330, 420], [40, 420]); await k.sleep(900); } throw new Error('no icon'); };
+export async function fresh() { for (const b of ['com.apple.webapp', 'com.apple.WebClipViewService']) { try { k.sim('terminate', b); console.log('closed', b); } catch { /* not this one */ } } try { k.sim('privacy', 'reset', 'all'); } catch (e) { console.log(String(e.stderr || e).slice(0, 120)); } await icon(); await k.sleep(4000); }

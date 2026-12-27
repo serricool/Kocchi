@@ -4,7 +4,7 @@ const app = true, look = () => k.js(`const c=document.querySelector('.cherche');
 const see = async n => { k.shot(n); console.log('  ', n, JSON.stringify(await look()).slice(0, 900), 'clavier', !!(await k.find('q', 'a', 'espace', 'space'))); };
 async function run(n, answer) {
   await step(n + ' permission', async () => { for (const b of ['com.apple.mobilesafari', 'com.apple.webapp', 'com.apple.WebKit.WebContent']) { try { k.sim('privacy', 'reset', 'location', b); } catch (e) { console.log(b, String(e.stderr || e).slice(0, 120)); } } });
-  await step(n + ' prepare', () => z.prepare({ app, state: { places: [], status: {} } }));
+  await step(n + ' prepare', async () => { await z.prepare({ app, state: { places: [], status: {} } }); await z.fresh(); });
   const stop = k.film(n);
   await step(n + ' open', async () => { k.shot(n + '-0'); await k.touch('.choix', { app }); await z.quiet(app); await see(n + '-1-page'); });
   await step(n + ' touch', async () => { await k.touch('.cherche', { app }); for (let i = 0; i < 3; i++) { await k.sleep(500); k.shot(n + '-2-question-' + i); } await k.source(n + '-question'); });
