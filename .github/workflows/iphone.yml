@@ -1,0 +1,47 @@
+# Opens Kocchi! in Apple's iPhone simulator and keeps the pictures. Started by hand only; it never changes the app.
+# The test scripts live on the "iphone-tests" branch.
+name: iPhone simulator
+run-name: iPhone simulator (${{ inputs.suite }}, app ${{ inputs.app }})
+on:
+  workflow_dispatch:
+    inputs:
+      app:
+        description: Branch, tag or commit of the app to test
+        default: main
+      suite:
+        description: Name of the test to run
+        default: tour
+permissions:
+  contents: read
+concurrency:
+  group: iphone-${{ inputs.suite }}
+jobs:
+  iphone:
+    runs-on: xcode-27
+    timeout-minutes: 90
+    steps:
+      - name: Get the app
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ inputs.app }}
+          path: app
+          persist-credentials: false
+      - name: Get the tests
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: iphone-tests
+          path: tests
+          persist-credentials: false
+      - name: Start the iPhone
+        run: bash tests/iphone/start.sh
+      - name: Run the test
+        run: node tests/iphone/run.mjs
+        env:
+          SUITE: ${{ inputs.suite }}
+      - name: Keep the pictures
+        if: always()
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: iphone
+          path: out
+          retention-days: 7
