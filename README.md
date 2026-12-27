@@ -33,7 +33,7 @@ It speaks English, French, Dutch, Spanish, German, Italian and Portuguese (from 
   <img src=".github/assets/add-a-place.webp" width="100%" alt="Adding a place: the start page asks Where to?, a search shows matching places, the chosen place can be edited, then a small 1 next to Menu leads to it.">
 </p>
 
-New in 3.4: no file needed. Tap "Where to?", type a name and pick the right result. You can change its name, emoji, description and note before adding it. A small number next to Menu, then next to "My places", shows you where your new place went.
+New in 3.4: no file needed. Tap "Where to?", type a name and pick the right result. Places near you come first, and faraway ones are still there: type "Tokyo Tower" from Paris and you will find it. You can change its name, emoji, description and note before adding it. A small number next to Menu, then next to "My places", shows you where your new place went.
 
 The search uses [OpenStreetMap](https://www.openstreetmap.org/copyright) data through [Photon](https://photon.komoot.io). Landmarks, parks and stations are easy to find, small shops not always. If a place is missing, paste its coordinates from Google Maps. Links that contain the position work too, but the short links from the Share button (maps.app.goo.gl) do not: type the name instead.
 
@@ -90,7 +90,7 @@ To remove a place, open it from "My places" and tap "Delete". To remove several 
 
 ## Privacy
 
-Your places, your progress and your exact position stay on your iPhone. There is no account and no analytics. Only when you search for a place, the text you type and your position rounded to about 10 km go to Photon, the search service run by komoot. Once installed, the app also opens offline; only the search needs a connection.
+Your places, your progress and your exact position stay on your iPhone. There is no account and no analytics. When you tap the search bar, the app asks for your position so that nearby places come first. If you say no, search still works. Only when you search for a place, the text you type and your position rounded to about 10 km go to Photon, the search service run by komoot. If it is down, "Try again" sends the same thing to [Nominatim](https://nominatim.org), the search service run by OpenStreetMap. Once installed, the app also opens offline; only the search needs a connection.
 
 > [!IMPORTANT]
 > Deleting the icon also deletes your places and your progress. Go to Menu, then Settings, then "Back up my places" first.

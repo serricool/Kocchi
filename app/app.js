@@ -1,5 +1,5 @@
 /* © 2026 Léo Fournier. All rights reserved. */
-const VERSION = '3.4.6';
+const VERSION = '3.4.7';
 const KEY = 'kocchi';
 const $ = id => document.getElementById(id);
 const note = $('note');
@@ -478,7 +478,17 @@ const check = () => { const s = document.createElementNS('http://www.w3.org/2000
 const idDe = p => p.lat.toFixed(5) + ',' + p.lng.toFixed(5);
 // Demande au téléphone de ne pas effacer les lieux pour faire de la place.
 const garde = () => { if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {}); };
-let depuis = null, tape = '', trouve = null, neuf = null, minuterie = 0;
+// Où est la personne, pour montrer d'abord ce qui est près d'elle. Demandé en touchant la barre de recherche, gardé en mémoire seulement.
+let ici = null, demandee = false;
+const autour = () => me || (ici && Date.now() - ici.at < 1800000 ? ici : null);
+function situer(suite) {
+  if (demandee || autour() || geoError === 'denied' || !navigator.geolocation) return;
+  demandee = true;
+  navigator.geolocation.getCurrentPosition(pos => { demandee = false; ici = { lat: pos.coords.latitude, lng: pos.coords.longitude, at: Date.now() }; suite(); },
+    err => { demandee = err.code === 1; suite(); }, // refus : la recherche marche comme avant, sans redemander
+    { enableHighAccuracy: false, timeout: 15000, maximumAge: 600000 });
+}
+let depuis = null, numero = 0, tape = '', trouve = null, neuf = null, minuterie = 0;
 const EMOJIS = '🗼 ⛩️ ⛪ 🏛️ 🏰 🖼️ 🎨 🌅 🌳 🏖️ ⛰️ ✨ ☕ 🥐 🍽️ 🍜 🍣 🍕 🍔 🍦 🍸 🍺 🍷 🪩 🛍️ 👕 📚 🎵 🎮 🧺 🎭 🏟️ 🚉 🛏️ ❤️ 📍'.split(' ');
 function loupe() {
   const NS = 'http://www.w3.org/2000/svg', s = document.createElementNS(NS, 'svg'), q = document.createElementNS(NS, 'path');
@@ -489,7 +499,8 @@ const pages = {
   add: () => {
     const rows = el('div');
     const choisir = p => { neuf = { ...p, ...state.places.find(x => x.id === idDe(p)) }; open('neuf'); }; // déjà dans la liste : on garde ce qui est écrit
-    const montre = (l, vide) => rows.replaceChildren(...l.map(p => el('button', { type: 'button', class: 'item trouve', onclick: () => choisir(p) }, el('i', {}, Emojis.pose(p.emoji)), el('b', {}, p.name, el('small', {}, [p.desc, p.ville].filter(Boolean).join(' · '))), me && el('span', { class: 'value' }, far(Geo.distance(me, p))))), ...(l.length ? [] : [el('p', { class: 'vide' }, vide)]));
+    const montre = (l, vide) => rows.replaceChildren(...l.map(p => el('button', { type: 'button', class: 'item trouve', onclick: () => choisir(p) }, el('i', {}, Emojis.pose(p.emoji)), el('b', {}, p.name, el('small', {}, [p.desc, p.ville].filter(Boolean).join(' · '))), autour() && el('span', { class: 'value' }, far(Geo.distance(autour(), p))))), ...(l.length ? [] : [el('p', { class: 'vide' }, vide)]));
+    const accueil = () => { montre([], T('typeHint')); if (!autour() && !demandee && geoError !== 'denied' && navigator.geolocation) rows.append(el('p', { class: 'vide' }, T('nearHint'))); };
     const cherche = () => {
       clearTimeout(minuterie);
       const q = tape.trim(), l = Lieux.lien(q);
@@ -498,11 +509,22 @@ const pages = {
       if (l && !l.court) return montre([{ name: l.name || T('myPlace'), lat: l.lat, lng: l.lng, emoji: '📍', desc: '', ville: `${l.lat}, ${l.lng}` }]);
       if (l && l.name) { champ.value = tape = l.name; return cherche(); } // le nom partagé avec le lien suffit à chercher
       if (l) return montre([], T('shortLink'));
-      if (q.length < 3) return montre([], T('typeHint'));
+      if (q.length < 3) return accueil();
       if (!trouve || !trouve.length) montre([], '…'); // sinon les résultats d'avant restent le temps de la recherche
-      minuterie = setTimeout(async () => { try { const l = await Lieux.chercher(q, me); if (q !== tape.trim()) return; trouve = l; montre(trouve, T('notFound')); [...rows.children].forEach((n, i) => play(n, { opacity: [0, 1], transform: ['translateY(10px)', 'none'] }, 260, { delay: i * 35 })); } catch { if (q === tape.trim()) montre([], T('searchDown')); } }, 450);
+      const n = ++numero; // une réponse partie avant la dernière demande est ignorée
+      const demander = async (ou, panne) => {
+        try {
+          const l = await ou(q, autour());
+          if (n !== numero || q !== tape.trim()) return;
+          trouve = l;
+          montre(trouve, T('notFound'));
+          [...rows.children].forEach((r, i) => play(r, { opacity: [0, 1], transform: ['translateY(10px)', 'none'] }, 260, { delay: i * 35 }));
+        } catch { if (n === numero && q === tape.trim()) panne(); }
+      };
+      const panne = () => { montre([], T('searchDown')); rows.append(item(T('retry'), '', () => { montre([], '…'); demander(Lieux.secours, panne); })); };
+      minuterie = setTimeout(demander, 450, Lieux.chercher, panne);
     };
-    const champ = el('input', { type: 'search', class: 'cherche', placeholder: T('placeName'), 'aria-label': T('nameOrLink'), value: tape, oninput: e => { tape = e.target.value; cherche(); }, onkeydown: e => { if (e.key === 'Enter') champ.blur(); } });
+    const champ = el('input', { type: 'search', class: 'cherche', placeholder: T('placeName'), 'aria-label': T('nameOrLink'), value: tape, onfocus: () => situer(() => { if (champ.isConnected) cherche(); }), oninput: e => { tape = e.target.value; cherche(); }, onkeydown: e => { if (e.key === 'Enter') champ.blur(); } });
     if (trouve && tape) montre(trouve, T('notFound')); else cherche();
     return [chevron(() => open(depuis)), el('h1', {}, T('whereTo')),
       champ,

@@ -18,12 +18,34 @@ const Lieux = (() => {
       return { name: p.name, lat, lng, emoji: t[1] === '⛪' ? culte(p.name, lat, lng) : t[1], desc: T('kinds')[TYPES.indexOf(t)] || '', ville: p.city || p.county || p.country || '' };
     }).sort((a, b) => (a.emoji === '🚉') - (b.emoji === '🚉')); // les arrêts du même nom passent après le lieu
   }
+  // D'abord le nom exact, puis ce qui est à moins de 30 km, du plus près au plus loin, puis le reste. Un arrêt du même nom reste après le lieu.
+  const plat = t => t.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().trim();
+  function ranger(liste, q, me) {
+    if (!me || !liste.length) return liste;
+    const pres = p => Geo.distance(me, p) < 30000, ici = pres(liste[0]);
+    const rang = p => plat(p.name) === plat(q) && p.emoji !== '🚉' ? 0 : pres(p) ? 1 : 2, proche = (a, b) => (pres(b) - pres(a)) || (pres(a) ? Geo.distance(me, a) - Geo.distance(me, b) : 0);
+    return liste.map((p, i) => [rang(p), i, p]).sort(([r, i, a], [s, j, b]) => r - s || (r === 1 ? (a.emoji === '🚉') - (b.emoji === '🚉') : 0) || (r === 1 || (r === 0 && ici) ? proche(a, b) : 0) || i - j).map(x => x[2]);
+  }
   async function chercher(q, me) {
     // La position envoyée est arrondie à environ 10 km : juste de quoi trouver la bonne ville.
     const u = 'https://photon.komoot.io/api/?limit=6&layer=house&layer=other&' + (['fr', 'en', 'de'].includes(Langues.code) ? 'lang=' + Langues.code : 'lang=default') + (me ? `&lat=${me.lat.toFixed(1)}&lon=${me.lng.toFixed(1)}` : '') + '&q=' + encodeURIComponent(q);
-    const r = await fetch(u, { signal: AbortSignal.timeout(8000) });
+    // Le serveur est public et gratuit : il lui arrive de rater une demande, on réessaie une fois, sauf s'il a déjà fait attendre.
+    const debut = Date.now();
+    for (let i = 0; ; i++) {
+      try {
+        const r = await fetch(u, { signal: AbortSignal.timeout(6000) });
+        if (!r.ok) throw new Error(r.status);
+        return ranger(lire(await r.json()), q, me);
+      } catch (e) { if (i || Date.now() - debut > 2500) throw e; await new Promise(f => setTimeout(f, 500)); }
+    }
+  }
+  // Secours, seulement quand on touche « Réessayer » : le service officiel d'OpenStreetMap, qui refuse la recherche pendant la frappe.
+  async function secours(q, me) {
+    const a = me && +me.lat.toFixed(1), b = me && +me.lng.toFixed(1), zone = me ? `&viewbox=${[b - .5, a + .5, b + .5, a - .5].map(n => n.toFixed(1))}` : '';
+    const r = await fetch(`https://nominatim.openstreetmap.org/search?format=jsonv2&addressdetails=1&limit=6&accept-language=${Langues.code}${zone}&q=${encodeURIComponent(q)}`, { signal: AbortSignal.timeout(8000) });
     if (!r.ok) throw new Error(r.status);
-    return lire(await r.json());
+    const l = await r.json();
+    return ranger(lire({ features: l.map(p => ({ properties: { name: p.name, osm_key: p.category, osm_value: p.type, city: p.address.city || p.address.town || p.address.village, county: p.address.county, country: p.address.country }, geometry: { coordinates: [+p.lon, +p.lat] } })) }), q, me);
   }
   // Rend { lat, lng, name }, { court, name } (lien sans position, avec parfois un nom) ou null (ni lien ni position).
   function lien(texte) {
@@ -48,5 +70,5 @@ const Lieux = (() => {
     if (m) return ok(m[1], m[2], nom);
     return { court: true, name: nom || u.searchParams.get('q') || u.searchParams.get('query') || '' };
   }
-  return { chercher, lire, lien, type };
+  return { chercher, secours, lire, lien, type };
 })();
