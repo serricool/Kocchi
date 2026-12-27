@@ -1,0 +1,79 @@
+/* Cassette : fiches de papier, cassette vidéo, gros feutre. Les chiffres sont trois polices superposées : l'encre, ses bords humides, ses stries. */
+@font-face { font-family: KFeutre; src: url(cassette-feutre.woff2); }
+@font-face { font-family: KFeutreBord; src: url(cassette-feutre-bord.woff2); }
+@font-face { font-family: KFeutreStrie; src: url(cassette-feutre-strie.woff2); }
+@font-face { font-family: KCassette; src: url(cassette-texte.woff2); }
+body[data-skin=cassette] { --enc: #1b2769; --bord: #0a1040; --strie: #7480c4; --fo: .5; --fs: .5; --stylo: #1a2a78; font-family: KCassette, -apple-system, system-ui, sans-serif; }
+[data-skin=cassette] [data-ton=brun] { --enc: #2c0f0b; --bord: #120202; --strie: #93583a; }
+[data-skin=cassette] [data-ton=blanc], [data-skin=cassette] #sheet[style*="rgb(255, 255, 255)"] { --enc: #fffaf0; --bord: #f3b9a4; --strie: #e98f78; --fo: .3; --fs: .36; }
+[data-skin=cassette] :is(b, h1, #unit, #more, #top, #top button, .item, .go, .second, #done, .menu, .km, .segments button, .ask button, .item .value, .mid h1, .page h1, .mid .big.word) { font-weight: 400; letter-spacing: 0; }
+
+/* Les nombres */
+.chip.cassette, [data-skin=cassette] :is(#num, .big:not(.word)) { font-family: KFeutre, KCassette; font-weight: 400; letter-spacing: 0; text-indent: 0; font-variant-numeric: normal; color: var(--enc); }
+[data-skin=cassette] :is(#num, .band .big, #sheet .big [data-n], #sheet .big[data-n])::before, [data-skin=cassette] :is(#num, .band .big, #sheet .big [data-n], #sheet .big[data-n])::after { content: attr(data-n); position: absolute; left: 0; right: 0; top: 0; pointer-events: none; }
+[data-skin=cassette] :is(#num, .band .big, #sheet .big [data-n], #sheet .big[data-n])::before { font-family: KFeutreBord; color: var(--bord); opacity: var(--fo); }
+[data-skin=cassette] :is(#num, .band .big, #sheet .big [data-n], #sheet .big[data-n])::after { font-family: KFeutreStrie; color: var(--strie); opacity: var(--fs); }
+[data-skin=cassette] #sheet .big, [data-skin=cassette] #sheet .big span { position: relative; }
+[data-skin=cassette] :is(#num, .band .big) { rotate: -1.6deg; }
+
+/* L'écran de la flèche */
+[data-skin=cassette] #deco { overflow: hidden; } [data-skin=cassette] #deco > * { position: absolute; }
+.cas-bois { left: 0; top: 0; width: 100%; height: 100%; } .cas-f { rotate: -1.6deg; } .cas-k { rotate: 1.8deg; } .cas-k > * { position: absolute; } .cas-k canvas { display: block; width: 100%; height: 100%; }
+.cas-puits { background: #17181c; } .cas-rl canvas { position: absolute; will-change: transform; transition: transform .5s; } .cas-m { will-change: transform; transition: transform .28s cubic-bezier(.3, .1, .3, 1.25); } .cas-coque { left: 0; top: 0; width: 100%; height: 100%; } :is(.cas-bois, .cas-f, .cas-coque) canvas { position: absolute; left: 0; top: 0; width: 100%; height: 100%; will-change: opacity; }
+.cas-lang { border-radius: 2px; background: linear-gradient(90deg, transparent 36%, rgba(90,0,0,.4) 36% 39.5%, transparent 0 48%, rgba(90,0,0,.4) 48% 51.500%, transparent 0 60%, rgba(90,0,0,.4) 60% 63.500%, transparent 0) 0 60% / 100% 62% no-repeat, linear-gradient(#ff7a62 8%, #ff5a40 9%, #ee3a24 24%, #c81f10); box-shadow: 1.500px 1.500px 0 rgba(0,0,0,.6); transition: transform .14s; }
+#quest:has(#done.hit) .cas-lang { transform: translateX(var(--glisse)); }
+.cas-nom { color: var(--stylo); padding: calc(var(--u) * 6) calc(var(--u) * 10); } .cas-nom b { display: block; white-space: nowrap; } .cas-nom span { position: absolute; right: calc(var(--u) * 60); bottom: calc(var(--u) * 3); white-space: nowrap; line-height: 1.2; }
+.cas-nom i, .cas-g { position: absolute; display: grid; place-items: center; width: calc(var(--u, 1px) * 47); height: calc(var(--u, 1px) * 47); border-radius: 50%; font: calc(var(--u, 1px) * 25)/1 -apple-system, system-ui, sans-serif; background: #fffdf6; box-shadow: inset 0 0 0 2px #fffdf6, inset 0 0 0 3.800px #c8301f, 0 2px 3px rgba(20,10,20,.42); } .cas-nom i { right: calc(var(--u) * 7); top: calc(var(--u) * 7); rotate: 6deg; }
+.cas-fl { display: none; font-size: 112px; } [data-skin=cassette] .cas-fl { display: inline; } [data-skin=cassette] #arrow svg { overflow: visible; } [data-skin=cassette] #arrow svg > path { display: none; }
+.cas-fl text { font-family: KFeutre; fill: var(--enc); } .cas-fl .b { font-family: KFeutreBord; fill: var(--bord); opacity: var(--fo); } .cas-fl .s { font-family: KFeutreStrie; fill: var(--strie); opacity: var(--fs); }
+body[data-skin=cassette] #arrow { left: calc(var(--u) * 44); top: var(--fly); width: var(--fl); margin: 0; }
+body[data-skin=cassette] #num { top: var(--milieu); font-size: var(--chiffre); } body[data-skin=cassette] #quest[data-l="3"] #num { font-size: calc(var(--chiffre) * 1.2); } body[data-skin=cassette] #quest[data-l="4"] #num { font-size: calc(var(--chiffre) * 1.3); } body[data-skin=cassette] #quest:is([data-l="5"], [data-l="6"]) #num { font-size: calc(var(--chiffre) * 1.05); }
+body[data-skin=cassette] #unit { left: auto; right: calc(var(--u) * 34); top: var(--unit); text-align: right; font-size: calc(var(--u) * 34); line-height: 1; margin-top: -.62em; rotate: -1.6deg; color: var(--enc); }
+[data-skin=cassette] #more { top: calc(var(--tete) + 2px); right: 16px; color: var(--enc); font-size: 30px; line-height: 44px; letter-spacing: 3px; -webkit-text-stroke: 3px currentcolor; } [data-skin=cassette] #more::after { background: rgba(255,255,255,.7); }
+[data-skin=cassette] #qemo { display: none; } [data-skin=cassette] #qname { bottom: auto; top: calc(var(--eti) + 6px); height: 50px; overflow: hidden; color: transparent; }
+
+/* Les deux boutons : des gommettes d'index à cadre rouge. */
+[data-skin=cassette] :is(#back, #done) { color: var(--stylo); isolation: isolate; } [data-skin=cassette] #quest #back { left: 6px; right: auto; bottom: 0; width: 92px; height: 92px; margin: 0; padding: 0; } [data-skin=cassette] #done { right: 0; bottom: 0; height: 92px; padding: 0 38px 14px 40px; font-size: 25px; rotate: 0deg; }
+[data-skin=cassette] :is(#back, #done)::before { content: ''; position: absolute; z-index: -1; left: 9px; right: 9px; top: 11px; box-sizing: border-box; height: 58px; border: 5px solid #fdf8ec; background: linear-gradient(100deg, #fffdf4, #f3ecdc) padding-box; border-radius: 6px; box-shadow: inset 0 0 0 2.500px #c8301f, 0 5px 5px rgba(30,12,10,.36); rotate: -2deg; } [data-skin=cassette] #done::before { right: 20px; left: 20px; rotate: 1.4deg; }
+[data-skin=cassette] #back svg { width: 36px; height: 28px; margin: 0 auto 13px; stroke-width: 3; } [data-skin=cassette] :is(#back, #done)::after { left: 14px; right: 14px; top: 18px; bottom: auto; width: auto; height: 44px; margin: 0; border-radius: 3px; background: #ffd9cf; } [data-skin=cassette] #done::after { left: 25px; right: 25px; }
+
+/* Le conseil : un bout de ruban collé dans le haut de la fiche, à côté de la flèche, ou à sa place quand elle se tait. */
+body[data-skin=cassette] #hint:not(:empty), body[data-skin=cassette] #hint.long:not(:empty) { left: calc(var(--u) * 166); right: calc(var(--u) * 12); top: calc(var(--tete) + 41px); width: auto; max-width: none; margin: 0; translate: none; z-index: 2; padding: 8px 14px 9px 16px; text-align: left; text-wrap: pretty; font-size: 17px; line-height: 1.16; color: #22150f; border-radius: 0; box-shadow: none; rotate: 1.2deg; filter: drop-shadow(0 2px 1.500px rgba(40,14,6,.36)); background: none; isolation: isolate; }
+body[data-skin=cassette] #hint.long:not(:empty) { font-size: 13.5px; line-height: 1.13; padding: 6px 10px 7px 14px; }
+body[data-skin=cassette] #arrow[style*="opacity: 0"] ~ #hint:not(:empty) { left: calc(var(--u) * 22); right: auto; width: fit-content; max-width: calc(var(--u) * 346); padding: 13px 26px 15px; font-size: 21px; } body[data-skin=cassette] #arrow[style*="opacity: 0"] ~ #hint.long:not(:empty) { font-size: 15px; padding-block: 8px 10px; }
+body[data-skin=cassette] #hint:not(:empty)::before { content: ''; position: absolute; z-index: -1; inset: 0; background: linear-gradient(90deg, rgba(140,100,40,.16), transparent 9% 90%, rgba(140,100,40,.18)), linear-gradient(rgba(255,255,255,.35), transparent 30%), #fbeec2; clip-path: polygon(0 0, 100% 0, calc(100% - 4px) 12%, 100% 25%, calc(100% - 4px) 37%, 100% 50%, calc(100% - 4px) 62%, 100% 75%, calc(100% - 4px) 88%, 100% 100%, 0 100%, 4px 88%, 0 75%, 4px 62%, 0 50%, 4px 37%, 0 25%, 4px 12%); }
+
+/* Le choix */
+[data-skin=cassette] :is(#choose, .ghost:has(> .band)) { background: #d9b98e; } [data-skin=cassette] #bands { background: url(cassette-bois.webp) 0 0 / 100% 100%, #ffcf96; background-blend-mode: multiply; }
+[data-skin=cassette] .band { background: none !important; overflow: visible; } [data-skin=cassette] .band + .band { border-top: 0; } [data-skin=cassette] .cut { display: none; } [data-skin=cassette] .band::after { display: none; } [data-skin=cassette] .hit .cas-b { filter: brightness(1.18); }
+.cas-b { position: absolute; left: 0; top: -16px; width: 100%; pointer-events: none; }
+[data-skin=cassette] .band .in { z-index: 1; bottom: 0; top: 0; left: 28px; right: 28px; } [data-skin=cassette] .band .row { position: absolute; left: 0; right: 0; bottom: var(--row, 110px); margin: 0; align-items: center; }
+[data-skin=cassette] .band .big { position: relative; font-size: min(33vw, 15.4vh); margin-left: -8px; } [data-skin=cassette] .km { font-size: 30px; margin-left: 4px; align-self: flex-end; line-height: .9; color: var(--enc); }
+[data-skin=cassette] .side .emo { display: none; } [data-skin=cassette] .dir { font-size: 20px; line-height: 1.1; color: var(--enc); rotate: -1.6deg; text-wrap: balance; max-width: 122px; }
+[data-skin=cassette] .band .label { position: absolute; color: var(--stylo); transform-origin: 50% 0; } [data-skin=cassette] .band .label b { white-space: normal; } [data-skin=cassette] .band .label span { position: absolute; right: 0; bottom: 0; line-height: 1.2; white-space: nowrap; }
+.cas-g { --u: calc(100vw / 390); z-index: 1; } body[data-skin=cassette] #top { font-size: 19px; }
+[data-skin=cassette].busy #choose { z-index: 1; background: none; } [data-skin=cassette].busy #bands { background: none; } [data-skin=cassette] .cas-vol :is(.cas-b, .cas-g, .label) { visibility: hidden; }
+.cas-leve :is(.cas-f, #num, #arrow, #unit, #hint, #more) { visibility: hidden; } .cas-photo { display: block; width: 100%; height: 100%; } [data-skin=cassette] .passage { transform-style: flat; }
+
+/* Menus : le dos ligné d'une fiche, dans la couleur choisie. */
+[data-skin=cassette] :is(.page, .sheet) { --trait: color-mix(in srgb, var(--go) 42%, var(--menu)); }
+[data-skin=cassette] .page { display: flex; flex-direction: column; background: linear-gradient(100deg, rgba(255,255,255,.34), transparent 60%), var(--menu); box-shadow: 0 0 22px rgba(30,20,10,.4); }
+[data-skin=cassette] .page > * { flex: none; } [data-skin=cassette] .page::before { background: none; }
+[data-skin=cassette] .page::after { content: ''; flex: 1 0 40px; margin: 0 -28px calc(-1 * (var(--low) + 20px)); background: repeating-linear-gradient(var(--trait) 0 1.300px, transparent 1.300px 58px); }
+[data-skin=cassette] .page h1 { font-size: 46px; margin: 2px -28px 0; padding: 0 28px 14px; border-bottom: 5px double var(--go); } [data-skin=cassette] .page h1 + .item, [data-skin=cassette] .page h1 + input { border-top: 0; }
+[data-skin=cassette] :is(.item, .page .fine, .ask) { border-top: 1.300px solid var(--trait); width: calc(100% + 56px); margin: 0 -28px; padding-left: 28px; padding-right: 28px; } [data-skin=cassette] .page .fine { padding-top: 14px; padding-bottom: 14px; } [data-skin=cassette] .page > p:not(.fine) { margin: 12px 0; }
+[data-skin=cassette] .item::after { inset: 0; } [data-skin=cassette] .corner svg { stroke-width: 3; } [data-skin=cassette] input[type=search] { border-bottom: 1.300px solid var(--trait); margin-top: 4px; }
+
+/* Fiche d'un lieu, départ, attente */
+[data-skin=cassette] .sheet::before { content: ''; background: url(cassette-ombre.webp) 0 0 / 100% 100%; opacity: .2; }
+[data-skin=cassette] #sheet .big:not(.word) { font-size: min(44vw, 21vh); margin: 0 0 14px -10px; color: var(--enc); } [data-skin=cassette] #sheet:not([style*="background"]) .big:not(.word) { color: var(--menuink); }
+[data-skin=cassette] .sheet .big > span { display: inline-block; line-height: .8; } [data-skin=cassette] .mid .big small { font: 400 32px KCassette, sans-serif; margin-left: 2px; } [data-skin=cassette] .mid .label { font-size: 1.25em; } [data-skin=cassette] .mid .label span { font-size: .76em; }
+[data-skin=cassette] :is(.go, .second) { width: auto; margin: 0 22px 14px; padding: 17px 20px; text-align: center; font-size: 25px; border: 5px solid #fdf8ec; border-radius: 6px; color: var(--stylo); background: linear-gradient(100deg, #fffdf4, #f3ecdc) padding-box; box-shadow: inset 0 0 0 2.500px #c8301f, 0 5px 6px rgba(30,12,10,.32); transform-origin: 50% 50%; } [data-skin=cassette] .go { rotate: -.6deg; } [data-skin=cassette] .second { rotate: .5deg; font-size: 21px; padding-block: 13px; box-shadow: inset 0 0 0 2.500px #2a63b4, 0 5px 6px rgba(30,12,10,.32); }
+[data-skin=cassette] .sheet > :last-child:is(.go, .second) { padding-bottom: 14px; margin-bottom: var(--low); } [data-skin=cassette] :is(.go, .second)::after { inset: 2px; background: #ffd9cf; }
+
+/* Vignette : la fiche orange, sa bande rouge, le bord de la cassette. */
+.chip.cassette { --enc: #2c0f0b; font-size: 40px; } .pick .chip.cassette { color: #2c0f0b; padding-bottom: 5px; padding-top: 3px; background: linear-gradient(105deg, transparent 58%, rgba(150,30,10,.42) 66% 74%, transparent 84%), linear-gradient(#d23408 0 6px, #ff8b1e 6px 44px, #2b2422 44px); } .chip.cassette::after { content: ''; position: absolute; left: 9px; right: 9px; bottom: 0; height: 9px; background: linear-gradient(#e03c14 5px, #fdf4e2 5px); border-radius: 1px 1px 0 0; }
+@media (min-aspect-ratio: 1/2) {
+  body[data-skin=cassette] .band .big { font-size: min(27vw, 11.6vh); } body[data-skin=cassette] .band:first-child .big { font-size: min(24vw, 9.8vh); } body[data-skin=cassette] #arrow[style*="opacity: 0"] ~ #hint:not(:empty) { padding-block: 7px 9px; font-size: 18px; top: calc(var(--tete) + 32px); } body[data-skin=cassette] #arrow[style*="opacity: 0"] ~ #hint.long:not(:empty) { font-size: 14px; } [data-skin=cassette] #unit { font-size: calc(var(--u) * 27) !important; } body[data-skin=cassette] #hint:not(:empty), body[data-skin=cassette] #hint.long:not(:empty) { left: calc(var(--u) * 140); top: calc(var(--tete) + 34px); font-size: 14px; padding-block: 5px 6px; } body[data-skin=cassette] #hint.long:not(:empty) { font-size: 12px; } body[data-skin=cassette] #arrow[style*="opacity: 0"] ~ #hint.long:not(:empty) { font-size: 12.5px; line-height: 1.12; top: calc(var(--tete) + 29px); padding: 4px 20px 6px; }
+}
+@media (prefers-reduced-motion: reduce) { .cas-m, .cas-rl canvas, .cas-lang { transition: none; } }

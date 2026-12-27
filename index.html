@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; manifest-src 'self'; worker-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; manifest-src 'self'; worker-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="robots" content="noindex, nofollow">
 <meta name="referrer" content="no-referrer">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -17,19 +17,26 @@
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-192.png">
 <link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="skin.css">
+<link rel="stylesheet" href="style-hi8.css">
+<link rel="stylesheet" href="style-cassette.css">
+<link rel="stylesheet" href="style-neon.css">
+<link rel="stylesheet" href="style-sud.css">
+<link rel="stylesheet" href="style-compteur.css">
+<link rel="stylesheet" href="style-piscine.css">
 </head>
 <body>
 <section id="choose" class="layer" hidden><div id="bands"></div><nav id="top"></nav></section>
 <section id="quest" class="layer" hidden>
-  <div id="qbg"></div>
-  <button id="more" class="corner" type="button" aria-label="Plus">···</button>
-  <div id="arrow" aria-hidden="true"><svg viewBox="0 0 100 100"><path d="M50 4 88 94 50 74 12 94Z"/></svg></div>
-  <p id="num"></p>
-  <p id="unit"></p>
-  <p id="hint"></p>
+  <div id="qbg" class="qbg"></div>
+  <button id="more" class="corner more" type="button" aria-label="Plus">···</button>
+  <div id="arrow" class="arrow" aria-hidden="true"><svg viewBox="0 0 100 100"><path d="M50 4 88 94 50 74 12 94Z"/></svg></div>
+  <p id="num" class="num"></p>
+  <p id="unit" class="unit"></p>
+  <p id="hint" class="hint"></p>
   <p id="qemo" class="emo" aria-hidden="true"></p>
   <p id="way" class="sr"></p>
-  <p id="qname" class="label"></p>
+  <p id="qname" class="label qname"></p>
   <button id="back" type="button" aria-label="Revenir au choix"><svg viewBox="0 0 28 20" aria-hidden="true"><path d="M7 17.5H18.5A5.75 5.75 0 0 0 18.5 6H4M8.5 1.5 4 6 8.5 10.5"/></svg></button>
   <button id="done" type="button">Terminé</button>
 </section>
@@ -40,7 +47,25 @@
 <div id="live" class="sr" role="status"></div>
 <noscript>Cette page a besoin de JavaScript.</noscript>
 <script src="geo.js"></script>
+<script src="styles.js"></script>
+<script src="style-hi8.js"></script>
+<script src="style-cassette.js"></script>
+<script src="style-neon.js"></script>
+<script src="style-sud.js"></script>
+<script src="style-compteur.js"></script>
+<script src="style-piscine.js"></script>
+<script src="passage.js"></script>
+<script src="decor-pixel.js"></script>
 <script src="fete.js"></script>
+<script src="walker.js"></script>
+<script src="decor-chiffre.js"></script>
+<script src="decor-manga.js"></script>
+<script src="decor-lahaut.js"></script>
+<script src="decor-maillot.js"></script>
+<script src="decor-estampe.js"></script>
+<script src="decors.js"></script>
+<script src="skin.js"></script>
+<script src="son.js"></script>
 <script type="module" src="app.js"></script>
 </body>
 </html>

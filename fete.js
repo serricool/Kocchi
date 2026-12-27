@@ -1,7 +1,7 @@
 /* Trois lieux terminés : le carnet de tampons plein écran, puis les trois suivants. */
 const Fete = (() => {
-  const NAVY = '#07263f', RED = '#d61208', ICE = '#cbe9f5';
-  const FONT = '-apple-system, system-ui, sans-serif', TAU = Math.PI * 2;
+  let NAVY = '#07263f', ICE = '#cbe9f5', style = 'chiffre';
+  const SYS = '-apple-system, system-ui, sans-serif', TAU = Math.PI * 2;
   const clamp = x => Math.max(0, Math.min(1, x)), out = x => 1 - (1 - clamp(x)) ** 3, inn = x => clamp(x) ** 3;
   const mix = (a, b, x) => a + (b - a) * x;
   // Hasard fixe : la fête est la même à chaque fois.
@@ -13,103 +13,115 @@ const Fete = (() => {
     g.fillStyle = '#000';
     g.textAlign = 'center';
     g.textBaseline = 'middle';
-    g.font = `${size}px ${FONT}`;
+    g.font = `${size}px ${SYS}`;
     g.fillText(e, x, y);
     g.globalAlpha = 1;
   }
 
-  // Carnet de tampons : 済, « fait », sur chacun des trois lieux.
-  const spots = (() => { const r = dice(41); return Array.from({ length: 26 }, () => [r() * TAU, Math.sqrt(r()) * 52, .6 + r() * 1.7]); })();
-  const drops = Array.from({ length: 9 }, (_, i) => [i / 9 * TAU + .3, 66 + (i * 37 % 24), 2 + i % 3]);
+  // Les styles sans page de fin à eux posent un tampon par lieu, dessiné autour de (0, 0) dans un cercle de 58.
+  const STAMPS = {
+    estampe: (g, i) => Estampe.sceau(g, i) // le Fuji, la vague, le portique
+  };
+  // Ce qui gicle autour du tampon au moment où il tombe.
+  const SPLASH = {
+    estampe: ['#f3a9bd', '#e9879f', '#c8321c']
+  };
+  const TILT = { estampe: [-.07, .05, -.04] };
+  function splash(g, i, s) {
+    const a = SPLASH[style], many = flies[i], f = 1 - clamp((s - .15) / .55);
+    if (f <= 0) return;
+    many.forEach(([q, r, d], j) => {
+      const R = 50 + (r - 40) * out(s / .34) * 1.35, x = Math.cos(q) * R, y = Math.sin(q) * R + s * s * 60;
+      g.globalAlpha = f; g.fillStyle = a[j % a.length];
+      if (style === 'estampe') { g.save(); g.translate(x, y); g.rotate(q + s * 3); g.beginPath(); g.ellipse(0, 0, 3 + d * 1.5, 2 + d * .7, 0, 0, TAU); g.fill(); g.restore(); }
+      else { g.beginPath(); g.arc(x, y, d * 1.4, 0, TAU); g.fill(); }
+    });
+    g.globalAlpha = 1;
+  }
+  const flies = [3, 8, 12].map(q => { const r = dice(q); return Array.from({ length: 18 }, (_, i) => [i / 18 * TAU + r() * .3, 58 + r() * 46, 1.5 + r() * 3]); });
+  const TYPE = { estampe: ['KEstampe', 400, 1] };
   function wrap(g, text, max) {
     const lines = [''];
     text.split(' ').forEach(m => { const l = lines.at(-1); if (l && g.measureText(l + ' ' + m).width > max) lines.push(m); else lines[lines.length - 1] = l ? l + ' ' + m : m; });
     return lines;
   }
   function stamps(g, w, h, t, o) {
-    const hit = [.75, 1.25, 1.75];
-    g.globalAlpha = out(t / .3);
+    const hit = [.75, 1.25, 1.75], [face, bold, zoom] = TYPE[style] || [null, 0, 1], FONT = face ? `${face}, ${SYS}` : SYS, W = n => face ? bold : n;
+    g.globalAlpha = 1;
     g.fillStyle = ICE;
     g.fillRect(0, 0, w, h);
-    const top = 100, H = (h - top - 34) / 3;
+    const top = 100, H = (h - top - (h < 740 ? 72 : 34)) / 3; // le décor du bas garde sa place sur un petit écran
+    if (style === 'estampe') Estampe.page(g, w, h, ICE, [0, 1, 2].map(i => top + H * i));
     const n = hit.filter(x => t >= x).length;
     g.fillStyle = NAVY;
     g.textBaseline = 'middle';
     g.textAlign = 'left';
-    g.font = `700 19px ${FONT}`;
+    g.font = `${W(700)} ${19 * zoom}px ${FONT}`;
     g.globalAlpha = out((t - .28) / .3);
     g.fillText(`${o.score - 3 + n} / ${o.total}`, 28, 75);
     o.trio.forEach((p, i) => {
       const y = top + H * i, s = t - hit[i], shake = s > 0 ? Math.sin(s * 60) * 5 * (1 - clamp(s / .22)) : 0;
       g.globalAlpha = out((t - .28 - i * .06) / .3);
       g.fillStyle = NAVY;
-      g.fillRect(0, y, w, .6);
+      if (style !== 'estampe') g.fillRect(0, y, w, .6);
       g.save();
       g.translate(0, y + H / 2 + shake);
       emoji(g, p.emoji, 48, -26, 38, g.globalAlpha);
       g.fillStyle = NAVY;
       g.textAlign = 'left';
       let size = 26, lines;
-      do { g.font = `800 ${size}px ${FONT}`; lines = wrap(g, p.name, w - 186); } while ((lines.length > 2 || lines.some(l => g.measureText(l).width > w - 186)) && --size > 13);
+      do { g.font = `${W(800)} ${size * zoom}px ${FONT}`; lines = wrap(g, p.name, w - 186); } while ((lines.length > 2 || lines.some(l => g.measureText(l).width > w - 186)) && --size > 13);
       lines.forEach((l, j) => g.fillText(l, 28, 16 + j * size * 1.15));
-      if (p.desc) { g.font = `400 17px ${FONT}`; g.fillText(p.desc, 28, 42 + (lines.length - 1) * size * 1.15); }
+      if (p.desc) { g.font = `400 ${17 * zoom}px ${FONT}`; g.fillText(p.desc, 28, 42 + (lines.length - 1) * size * 1.15); }
       g.restore();
       if (s < -.16) return;
       const k = inn((s + .16) / .16), z = mix(2.6, 1, k) * (s > 0 ? 1 - .06 * Math.sin(clamp(s / .18) * Math.PI) : 1);
       g.save();
       g.globalAlpha = k;
       g.translate(w - 86, y + H / 2);
-      if (s > 0) {
-        g.fillStyle = RED;
-        g.globalAlpha = 1 - clamp((s - .1) / .5);
-        drops.forEach(([q, r, d]) => { const R = 50 + (r - 40) * out(s / .3); g.beginPath(); g.arc(Math.cos(q) * R, Math.sin(q) * R, d, 0, TAU); g.fill(); });
-        g.globalAlpha = 1;
-      }
-      g.rotate([-.21, .14, -.1][i]);
+      if (s > 0) splash(g, i, s);
+      g.rotate(TILT[style][i]);
       g.scale(z, z);
-      g.strokeStyle = g.fillStyle = RED;
-      g.lineWidth = 6;
-      g.beginPath(); g.arc(0, 0, 52, 0, TAU); g.stroke();
-      g.lineWidth = 1.6;
-      g.beginPath(); g.arc(0, 0, 45, 0, TAU); g.stroke();
-      g.textAlign = 'center';
-      g.font = `800 58px 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', ${FONT}`;
-      g.fillText('済', 0, 3);
-      g.fillStyle = ICE;
-      spots.forEach(([q, r, d]) => { g.beginPath(); g.arc(Math.cos(q + i) * r, Math.sin(q + i) * r, d, 0, TAU); g.fill(); });
+      g.globalAlpha = k;
+      STAMPS[style](g, i, s, p);
       g.restore();
     });
     g.globalAlpha = 1;
   }
 
-  const LONG = 3.1;
+  const LONG = { maillot: 5.6, ...Styles.each('long') };
+  // Un style à part peut dessiner toute sa page de fin : fin(g, w, h, t, o, outils).
+  const FIN = { chiffre: (...a) => Chiffre.fin(...a), pixel: DecorPixel.end, manga: (...a) => Manga.fin(...a), lahaut: (...a) => Lahaut.fin(...a), maillot: (...a) => Maillot.fin(...a), ...Styles.each('fin') }, TOOLS = { clamp, out, inn, mix, emoji, wrap, dice, SYS };
   // `under` change l'écran, caché derrière les tampons ; un toucher passe la suite.
   function run(o, under) {
+    const s = getComputedStyle(document.body);
+    ICE = s.getPropertyValue('--menu').trim(); NAVY = s.getPropertyValue('--menuink').trim(); style = STAMPS[document.body.dataset.skin] || FIN[document.body.dataset.skin] ? document.body.dataset.skin : 'chiffre';
+    if (style === 'maillot') Maillot.load();
     const c = document.createElement('canvas'), g = c.getContext('2d');
     c.className = 'fete';
     c.setAttribute('aria-hidden', 'true');
     document.body.append(c);
+    Passage.run(style, { to: c, over: 9 });
     const w = c.clientWidth, h = c.clientHeight, z = Math.min(3, devicePixelRatio);
     c.width = w * z;
     c.height = h * z;
     g.scale(z, z);
     return new Promise(done => {
-      let start = null, end = LONG, ready = false;
-      c.addEventListener('pointerdown', () => { if (ready) end = Math.min(end, (performance.now() - start) / 1000); });
+      let start = null, fin = LONG[style] || 3.4, end = fin, ready = false;
+      // Un toucher trop tôt n'est pas perdu : on sort dès que l'écran suivant est prêt.
+      const skip = () => { if (end === fin) { end = Math.min(end, Math.max(.72, start === null ? 0 : (performance.now() - start) / 1000)); if (o.skip) o.skip(); } };
+      // Tant que la page se découvre, le doigt peut tomber à côté : on écoute tout l'écran, et rien dessous ne réagit.
+      const hold = e => { e.stopPropagation(); if (e.type === 'pointerdown') skip(); else e.preventDefault(); };
+      ['pointerdown', 'click'].forEach(n => addEventListener(n, hold, true));
       const step = now => {
         if (start === null) start = now;
         const t = (now - start) / 1000;
-        if (!ready && t > .45) { ready = true; under(); }
+        if (!ready && t > .7) { ready = true; under(); }
         g.clearRect(0, 0, w, h);
-        stamps(g, w, h, t, o);
-        // Sortie : tout s'efface dans un blanc chaud, puis les trois lieux suivants apparaissent.
-        const off = clamp((t - end) / .75);
-        g.fillStyle = '#fff4e6';
-        if (off) { g.globalAlpha = out(off / .45); g.fillRect(0, 0, w, h); g.globalAlpha = 1; }
-        c.style.opacity = 1 - clamp((off - .45) / .55);
-        if (off < 1) return requestAnimationFrame(step);
-        c.remove();
-        done();
+        (FIN[style] || stamps)(g, w, h, t, o, TOOLS);
+        if (t < end) return requestAnimationFrame(step);
+        // Sortie : les trois lieux suivants arrivent par-dessus, avec le geste du style.
+        Passage.run(style, { to: o.screen(), from: c, over: 9 }).then(() => { ['pointerdown', 'click'].forEach(n => removeEventListener(n, hold, true)); c.remove(); if (style === 'manga') Manga.free(); done(); });
       };
       requestAnimationFrame(step);
     });

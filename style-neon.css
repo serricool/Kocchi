@@ -1,0 +1,113 @@
+/* Néon : l'enseigne sous la pluie. Tout se mesure en points de l'image (--u) pour que le nombre tombe toujours dans sa charpente. */
+@font-face { font-family: KNeon; src: url(neon-nombre.woff2); }
+@font-face { font-family: KNeonTexte; src: url(neon-texte.woff2); }
+@font-face { font-family: KNeonNom; src: url(neon-texte.woff2); size-adjust: 144%; }
+@font-face { font-family: KNeonLed; src: url(neon-led.woff2); }
+@font-face { font-family: KNeonUnite; src: url(neon-unite.woff2); }
+[data-skin=neon] { --u: max(100vw / 390, 100vh / 844); --oy: calc((100vh - 844 * var(--u)) * .42); --digit: calc(290 * var(--u)); --side: 18px; font-family: KNeonTexte, -apple-system, system-ui, sans-serif; }
+[data-skin=neon] :is(b, h1, .item, .go, .second, #done, .menu, #top, #top button, .dir, .km, .segments button, .ask button, #note) { font-weight: 400; }
+[data-skin=neon] canvas { image-rendering: auto !important; }
+.chip.neon, [data-skin=neon] :is(#num, .num, .big:not(.word)) { font-family: KNeon, sans-serif; font-weight: 400; letter-spacing: 0; text-indent: 0; line-height: 1; font-variant-numeric: normal; }
+.band > :is(.fond, .gouttes, .mini) { display: none; }
+
+/* ---------- La flèche ---------- */
+[data-skin=neon] #deco { overflow: hidden; }
+[data-skin=neon] #deco > * { position: absolute; left: calc(50% - 195 * var(--u)); width: calc(390 * var(--u)); }
+[data-skin=neon] #deco .rue { top: var(--oy); height: calc(844 * var(--u)); background: #1a7f9c; transform-origin: 50% 72.5%; will-change: transform; } [data-skin=neon] #deco .cadre { top: calc(var(--oy) + 125 * var(--u)); height: calc(365 * var(--u)); }
+[data-skin=neon] #deco .nb { top: calc(var(--oy) + 217 * var(--u)); height: calc(270 * var(--u)); }
+[data-skin=neon] #deco .lieu { left: calc(50% - 75 * var(--u)); width: calc(150 * var(--u)); height: calc(150 * var(--u)); top: calc(var(--oy) + 70 * var(--u)); }
+[data-skin=neon] #deco .pluie { top: var(--oy); height: calc(1055 * var(--u)); will-change: transform; transform: translate3d(13px, -211px, 0); animation: neon-chute .5s linear infinite paused; } @keyframes neon-chute { from { transform: translate3d(13px, -211px, 0); } to { transform: translate3d(-14.4px, 0, 0); } }
+body[data-skin=neon] #num { top: calc(var(--oy) + 352 * var(--u)); margin-top: -.5em; -webkit-text-fill-color: transparent; }
+body[data-skin=neon] #arrow { top: calc(var(--oy) + 66 * var(--u)); width: calc(160 * var(--u)); height: calc(160 * var(--u)); margin-left: calc(-80 * var(--u)); }
+[data-skin=neon] #arrow svg { display: none; } [data-skin=neon] #pixarrow { width: 100%; height: 100%; margin: 0; }
+[data-skin=neon] .flying #deco { visibility: hidden; }
+/* « mètres » : lettres découpées, posées sur une tôle sous la charpente. */
+body[data-skin=neon] #unit { left: auto; right: calc(50% - 184 * var(--u)); top: calc(var(--oy) + 473 * var(--u)); width: max-content; padding: 2px 9px 5px; font: 400 calc(25 * var(--u))/1.1 KNeonUnite, sans-serif; letter-spacing: -.01em; color: #fff; background: linear-gradient(#0f3e4c, #08242e); box-shadow: inset 0 1px 0 rgba(255,255,255,.28), 0 3px 0 #05161d, 0 5px 9px rgba(0,0,0,.3); text-shadow: 0 1px 0 #7fa6b0, 0 2px 0 #4c7480, 0 3px 0 #28505c, 0 0 10px rgba(255,255,255,.5); }
+[data-skin=neon] #unit:empty { display: none; }
+[data-skin=neon] [data-hot=true] #unit { background: linear-gradient(#5e1009, #350604); text-shadow: 0 1px 0 #d9a07c, 0 2px 0 #a8512e, 0 3px 0 #74200f, 0 0 10px rgba(255,200,120,.5); }
+/* Le conseil : un bandeau à diodes. */
+body[data-skin=neon] #hint { top: calc(var(--oy) + 512 * var(--u)); left: 14px; right: 14px; font: 400 21px/1.2 KNeonLed, KNeonTexte, sans-serif; word-spacing: -.12em; color: #ffd34d; text-align: center; text-wrap: balance; }
+body[data-skin=neon] #hint:not(:empty), body[data-skin=neon] #quest #hint.long:not(:empty) { padding: 10px 12px 11px; border: 3px solid #1d2b31; border-top-color: #54686f; border-radius: 3px; background: #190a03; box-shadow: inset 0 0 14px rgba(0,0,0,.7), 0 5px 12px rgba(0,0,0,.35); text-shadow: 0 0 7px rgba(255,140,20,.75); }
+body[data-skin=neon] #quest #hint.long:not(:empty) { left: 14px; right: 14px; font-size: 19px; line-height: 1.2; color: #ffd34d; text-align: left; text-wrap: wrap; }
+
+/* ---------- Le nom : un caisson lumineux, le même au choix et sous la flèche ---------- */
+[data-skin=neon] :is(#qname, .band .label) { width: max-content; max-width: calc(100vw - 36px - 78px); padding: 8px 14px 9px 12px; color: #0a2029; border: 2px solid #17323b; border-top-color: #6d858d;
+  background: linear-gradient(rgba(255,255,255,0), rgba(255,255,255,.55) 24%, rgba(255,255,255,0) 48%, rgba(255,255,255,.5) 74%, rgba(255,255,255,0)), linear-gradient(90deg, rgba(20,60,70,.2), transparent 5% 95%, rgba(20,60,70,.2)), color-mix(in srgb, var(--ton, var(--h)) 26%, #fffce0); box-shadow: 0 5px 0 #0a1d24, 0 0 26px color-mix(in srgb, var(--ton, var(--h)) 60%, transparent); }
+[data-skin=neon] :is([data-hot=true] #qname, .band[data-hot=true] .label) { color: #3a0702; border-color: #5c140b; border-top-color: #c9583a; background: linear-gradient(rgba(255,255,255,0), rgba(255,255,255,.5) 24%, rgba(255,255,255,0) 48%, rgba(255,255,255,.45) 74%, rgba(255,255,255,0)), linear-gradient(90deg, rgba(120,40,0,.25), transparent 5% 95%, rgba(120,40,0,.25)), #ffd84e; box-shadow: 0 5px 0 #38080a, 0 0 26px rgba(255,190,60,.5); }
+[data-skin=neon] :is(.label b, .label span, #qname b, #qname span) { line-height: 1.04; }
+[data-skin=neon] :is(.label b, #qname b) { font-family: KNeonNom, -apple-system, sans-serif; line-height: 1.42; } [data-skin=neon] :is(.label span, #qname span) { margin-top: 3px; opacity: .88; }
+body[data-skin=neon] #qname, body[data-skin=neon] #qname.solo { left: 18px; bottom: calc(var(--low) + 64px); }
+/* L'emoji : l'enseigne ronde d'à côté. */
+[data-skin=neon] :is(#qemo, .side .emo) { width: 64px; height: 64px; display: grid; place-items: center; font-size: 36px; line-height: 1; border-radius: 50%; border: 3px solid #17323b; background: radial-gradient(circle at 50% 40%, #fff 30%, color-mix(in srgb, var(--ton, var(--h)) 40%, #fff)); box-shadow: 0 4px 0 #0a1d24, 0 0 22px color-mix(in srgb, var(--ton, var(--h)) 65%, transparent); }
+[data-skin=neon] [data-hot=true] :is(#qemo, .side .emo) { border-color: #5c140b; background: radial-gradient(circle at 50% 40%, #fff 30%, #ffe07a); box-shadow: 0 4px 0 #38080a, 0 0 22px rgba(255,170,60,.6); }
+body[data-skin=neon] #qemo { left: auto; right: 18px; top: auto; bottom: calc(var(--low) + 66px); }
+/* Les deux panneaux du bas, plus larges que leur zone d'origine. */
+body[data-skin=neon] :is(#back, #done) { bottom: calc(var(--low) - 8px); height: 54px; margin: 0; padding: 0; border: 2px solid #17323b; border-top-color: #6d858d; box-shadow: 0 5px 0 #0a1d24, 0 8px 16px rgba(0,0,0,.35); }
+body[data-skin=neon] #done { box-shadow: 0 5px 0 #0a1d24, 0 0 26px rgba(30,220,140,.55); }
+body[data-skin=neon] #back { left: 18px; width: 88px; color: #10262c; background: radial-gradient(ellipse at 45% 35%, #fff, #dcf0f0); }
+body[data-skin=neon] #done { right: 18px; width: 150px; text-align: center; font-size: 30px; line-height: 1; color: #fff; background: linear-gradient(rgba(255,255,255,.16), transparent 45%), radial-gradient(ellipse at 45% 35%, #14c47c, #078a54); text-shadow: 0 1px 2px rgba(0,50,25,.6); }
+[data-skin=neon] :is(#back, #done)::before { content: ''; position: absolute; inset: -18px -18px -42px; }
+[data-skin=neon] :is(#back, #done)::after { inset: 0; width: auto; height: auto; margin: 0; border-radius: 0; z-index: 1; }
+[data-skin=neon] #back svg { width: 40px; height: 28px; stroke-width: 3; stroke-linecap: butt; stroke-linejoin: miter; }
+/* « ··· » : trois ampoules sur leur potence. */
+[data-skin=neon] #more { font-size: 0; }
+[data-skin=neon] #more::before { content: ''; position: absolute; left: 0; right: -16px; top: 14px; height: 20px; background: radial-gradient(circle 5px at 9px 9px, #fff 60%, rgba(255,244,200,.35) 75%, transparent), radial-gradient(circle 5px at 22px 9px, #fff 60%, rgba(255,244,200,.35) 75%, transparent), radial-gradient(circle 5px at 35px 9px, #fff 60%, rgba(255,244,200,.35) 75%, transparent), linear-gradient(#8fa3aa, #2a3e46) 0 15px / 100% 5px no-repeat, linear-gradient(#0a2f3a, #0a2f3a) 0 0 / 100% 16px no-repeat; filter: drop-shadow(0 0 5px rgba(255,240,190,.9)); }
+
+/* ---------- Le choix ---------- */
+[data-skin=neon] .band { clip-path: inset(0); } [data-skin=neon] .band + .band { border-top: 0; }
+[data-skin=neon] .band .fond { display: block; position: fixed; left: calc(50vw - 195 * var(--u)); top: var(--oy); width: calc(390 * var(--u)); height: calc(844 * var(--u)); transform-origin: 50% 72.5%; }
+[data-skin=neon] .band .gouttes { display: block; position: absolute; left: 0; top: 0; width: 100%; height: 300px; opacity: .8; }
+[data-skin=neon] .band .mini { display: block; position: absolute; left: 0; width: 100%; bottom: 64px; height: calc(100% - 84px); transition: opacity .2s; } [data-skin=neon] .band:first-child .mini { height: calc(100% - 172px); }
+[data-skin=neon].busy .band :is(.mini, .gouttes) { opacity: 0; transition: none; }
+[data-skin=neon] .band .in { z-index: 1; bottom: 16px; } [data-skin=neon] .band:last-child .in { bottom: max(24px, calc(var(--low) - 14px)); }
+[data-skin=neon] .band .row { margin-bottom: 10px; align-items: center; }
+[data-skin=neon] .band .big { position: relative; font-size: min(35vw, 16vh); line-height: .8; margin-left: 0; -webkit-text-fill-color: transparent; }
+[data-skin=neon] .band .big > canvas { position: absolute; left: 50%; top: 50%; display: block; translate: -50% calc(-50% + .008em); }
+[data-skin=neon] .band .km { align-self: flex-end; margin: 0 0 8px 8px; padding: 1px 7px 3px; font: 400 22px/1.1 KNeonUnite, sans-serif; color: #fff; background: rgba(6,28,36,.86); }
+[data-skin=neon] .band .side { display: flex; flex-direction: column; align-items: flex-end; } [data-skin=neon] .band .emo { margin-bottom: 9px; }
+[data-skin=neon] .band .km:empty { display: none; }
+[data-skin=neon] .band .dir { white-space: nowrap; padding: 3px 8px 4px; font-size: 18px; line-height: 1.1; color: #fff; background: #0b2630; border-bottom: 3px solid color-mix(in srgb, var(--ton, var(--h)), #fff 25%); }
+[data-skin=neon] .band[data-hot=true] .dir { background: #4a0a06; border-bottom-color: #ffd84e; }
+[data-skin=neon] .cut { height: 20px; z-index: 1; }
+[data-skin=neon] #top { color: #fff !important; gap: 8px; font-size: 18px; }
+[data-skin=neon] #top :is(.score, button) { position: relative; min-height: 0; padding: 5px 11px 7px; line-height: 1.1; color: #fff; background: #0b2630; border-bottom: 3px solid #35c8ea; } [data-skin=neon] #top button::before { content: ''; position: absolute; inset: -9px -6px; }
+[data-skin=neon] #top button::after { inset: 0; border-radius: 0; }
+
+/* Allumage à l'arrivée : la pluie passe une fois, les tubes faiblissent une fois, la charpente sort de la brume. */
+[data-skin=neon] .landed .nb { animation: neon-tube .5s linear; } @keyframes neon-tube { 0%, 100% { opacity: 1; } 34% { opacity: .55; } }
+[data-skin=neon] .landed :is(.rue, .cadre) { animation: neon-pose .4s ease-out; } @keyframes neon-pose { from { opacity: .3; } }
+[data-skin=neon] .landed .pluie { animation: neon-chute .42s linear 2; }
+
+/* ---------- Menus : le panneau d'affichage de l'immeuble ---------- */
+[data-skin=neon] :is(.page, .sheet) { --side: 26px; }
+[data-skin=neon] .page { background: linear-gradient(90deg, rgba(10,30,40,.34) 0 7px, rgba(255,255,255,.65) 7px 8.5px, transparent 8.5px calc(100% - 8.5px), rgba(10,30,40,.2) calc(100% - 8.5px) calc(100% - 7px), rgba(10,30,40,.34) calc(100% - 7px)) fixed, repeating-linear-gradient(transparent 0 30px, rgba(255,255,255,.34) 66px, transparent 102px 132px) fixed, var(--menu); }
+[data-skin=neon] .page::before { background: linear-gradient(rgba(10,30,40,.42), rgba(10,30,40,.42)) 0 100% / 100% 5px no-repeat, var(--menu); }
+[data-skin=neon] .page h1 { font-size: 52px; letter-spacing: -.01em; padding-bottom: 10px; margin-bottom: 0; border-bottom: 5px solid var(--menuink); }
+[data-skin=neon] .page h1::after { content: '案内'; float: right; margin: 8px 0 0 10px; padding: 5px 10px 8px; font: 400 24px/1 KNeonUnite, sans-serif; letter-spacing: 0; color: var(--goink); background: linear-gradient(rgba(255,255,255,.28), transparent 60%), var(--go); box-shadow: 0 3px 0 color-mix(in srgb, var(--menuink) 80%, #000); } /* « renseignements », comme au pied des immeubles */
+[data-skin=neon] .page > p { font-size: 20px; margin-top: 14px; }
+[data-skin=neon] .item { min-height: 60px; font-size: 24px; line-height: 1.1; border-top: 0; border-bottom: 3px solid color-mix(in srgb, var(--menuink) 78%, var(--menu)); }
+[data-skin=neon] .item .value { font-size: 22px; } [data-skin=neon] .pick b small { font-size: 18px; }
+[data-skin=neon] .page .fine { font-size: 18px; border-top: 0; padding-top: 0; }
+[data-skin=neon] :is(.segments button, input[type=search]) { font-size: 20px; }
+[data-skin=neon] .ask { border-top: 0; border-bottom: 3px solid var(--menuink); font-size: 24px; }
+[data-skin=neon] :is(.go, .second) { font-size: 27px; background-image: linear-gradient(rgba(255,255,255,.2), rgba(255,255,255,0) 40%), linear-gradient(transparent calc(100% - 5px), rgba(0,0,0,.24) 0); box-shadow: inset 0 2px 0 rgba(255,255,255,.4); }
+[data-skin=neon] .sheet::before { content: ''; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(90deg, rgba(10,30,40,.34) 0 7px, rgba(255,255,255,.55) 7px 8.5px, transparent 8.5px calc(100% - 8.5px), rgba(10,30,40,.2) calc(100% - 8.5px) calc(100% - 7px), rgba(10,30,40,.34) calc(100% - 7px)), repeating-linear-gradient(transparent 0 30px, rgba(255,255,255,.26) 66px, transparent 102px 132px); }
+[data-skin=neon] .sheet > * { position: relative; } [data-skin=neon] .sheet :is(.corner, .menu) { position: absolute; }
+[data-skin=neon] .mid h1 { font-size: 40px; letter-spacing: 0; } [data-skin=neon] .mid p:not(.big) { font-size: 21px; }
+[data-skin=neon] .mid .big.word { font-family: KNeonTexte, sans-serif; font-weight: 400; letter-spacing: -.02em; }
+/* Le nombre de la fiche : le même tube, en lettres. */
+[data-skin=neon] .mid .big:not(.word) { font-size: min(38vw, 19vh); line-height: .9; margin-left: 0; -webkit-text-stroke: .022em #fff; text-shadow: 0 .015em 0 rgba(5,25,35,.55), 0 .03em 0 rgba(5,25,35,.55), 0 .045em 0 rgba(5,25,35,.55), 0 0 .16em rgba(255,255,255,.9); }
+[data-skin=neon] .mid .big small { font: 400 26px KNeonUnite, sans-serif; margin-left: 12px; -webkit-text-fill-color: currentcolor; -webkit-text-stroke: 0; text-shadow: none; }
+[data-skin=neon] #note { font-size: 19px; }
+.rideau { background: linear-gradient(transparent calc(100% - 34px), #35454c 0 calc(100% - 30px), #e8b21a 0 calc(100% - 8px), #1d2a30 0), repeating-linear-gradient(#c3d0d3 0 9px, #93a5aa 9px 13px, #5d7278 13px 16px); box-shadow: 0 8px 18px rgba(0,0,0,.35); }
+
+.chip.neon { font-size: 41px; color: #fff; background: linear-gradient(rgba(255,120,0,.5), rgba(255,90,0,.62)), url(neon-rue.webp) 58% 27% / 150px auto; -webkit-text-stroke: 1px #fff; -webkit-text-fill-color: #ff8a10; text-shadow: 0 2px 0 #4a1c08, 0 3px 0 #4a1c08, 0 0 8px #ffc23a; }
+
+@media (min-aspect-ratio: 1/2) {
+  [data-skin=neon] .band .big { font-size: min(34vw, 17vh); } [data-skin=neon] :is(#qemo, .side .emo) { width: 54px; height: 54px; font-size: 30px; }
+  body[data-skin=neon] #qname b { font-size: 19px !important; line-height: 1.1; } body[data-skin=neon] #qname span { font-size: 15px !important; line-height: 1.15; } body[data-skin=neon] #qname { padding: 5px 12px 6px 10px; }
+  body[data-skin=neon] #hint:not(:empty), body[data-skin=neon] #quest #hint.long:not(:empty) { top: calc(var(--oy) + 506 * var(--u)); font-size: 16px; line-height: 1.12; padding: 4px 10px 5px; }
+  body[data-skin=neon] #quest #hint.long:not(:empty) { top: calc(var(--oy) + 500 * var(--u)); font-size: 13.5px; } [data-skin=neon] .band:first-child .side .emo { width: 40px; height: 40px; font-size: 22px; margin-bottom: 3px; }
+  [data-skin=neon] .band .in { bottom: 10px; } [data-skin=neon] .band .emo { margin-bottom: 5px; } [data-skin=neon] .band .row { margin-bottom: 6px; }
+}
+@media (prefers-reduced-motion: reduce) { [data-skin=neon] .landed * { animation: none; } }

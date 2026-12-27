@@ -1,0 +1,295 @@
+@font-face { font-family: KPixel; src: url(pixel.woff2); }
+@font-face { font-family: KEstampe; src: url(estampe.woff2); }
+@font-face { font-family: KManga; src: url(manga.woff2); }
+@font-face { font-family: KPixelText; src: url(pixeltexte.woff2); size-adjust: 132%; }
+@font-face { font-family: KHaut; src: url(haut.woff2); }
+@font-face { font-family: KMaillot; src: url(maillot.woff2); }
+@font-face { font-family: KMaillotTrait; src: url(maillot-trait.woff2); }
+@font-face { font-family: KMaillotText; src: url(maillot-texte.woff2); size-adjust: 116%; }
+/* Menus : une couleur à eux, jamais sur l'échelle chaud / froid. */
+:root { --menu: #cbe9f5; --menuink: #07263f; --go: #ff8b1e; --goink: #07263f; --second: #ffc583; --secondink: #07263f; --line: rgba(7,38,63,.22); }
+[data-menu=glycine] { --menu: #e6dbf7; --menuink: #2c1a52; --go: #5b3aa8; --goink: #fff; --second: #cbb6ef; --secondink: #2c1a52; --line: rgba(44,26,82,.24); }
+[data-menu=pervenche] { --menu: #cdd1fb; --menuink: #1c2160; --go: #3f47b5; --goink: #fff; --second: #aeb4f6; --secondink: #1c2160; --line: rgba(28,33,96,.24); }
+[data-menu=menthe] { --menu: #b8ecd3; --menuink: #0d3a2c; --go: #0f6b52; --goink: #fff; --second: #8bdcb8; --secondink: #0d3a2c; --line: rgba(13,58,44,.24); }
+[data-menu=matcha] { --menu: #d3e6b4; --menuink: #17351f; --go: #2f6b3a; --goink: #fff; --second: #b0d083; --secondink: #17351f; --line: rgba(23,53,31,.24); }
+[data-menu=citron] { --menu: #f6f0a2; --menuink: #3d3505; --go: #3f5a1e; --goink: #fff; --second: #e6dc6a; --secondink: #3d3505; --line: rgba(61,53,5,.24); }
+[data-menu=sakura] { --menu: #fbd9e8; --menuink: #4d1233; --go: #6f1350; --goink: #fff; --second: #f3b0cf; --secondink: #4d1233; --line: rgba(77,18,51,.24); }
+[data-menu=barbe] { --menu: #f0c8f1; --menuink: #45124a; --go: #7a2484; --goink: #fff; --second: #e2a3e5; --secondink: #45124a; --line: rgba(69,18,74,.24); }
+.sheet, .page, .page::before { background: var(--menu); color: var(--menuink); }
+.go { background: var(--go); color: var(--goink); } .second { background: var(--second); color: var(--secondink); }
+.item, .ask, .page .fine { border-top-color: var(--line); }
+input[type=search] { border-bottom-color: var(--menuink); color: var(--menuink); } input::placeholder { color: var(--menuink); }
+/* Choix du style et de la couleur */
+.chip { font-family: -apple-system, system-ui, sans-serif; font-weight: 800; letter-spacing: -.045em; }
+.pick { gap: 16px; justify-content: flex-start; min-height: 73px; padding: 8px 0; }
+.pick .chip { flex: none; width: 88px; height: 56px; display: grid; place-items: center; font-size: 34px; line-height: 1; overflow: hidden; color: #07263f; background: #ff8b1e; position: relative; }
+.pick b { flex: 1; } .pick b small { display: block; font-weight: 400; font-size: 15px; line-height: 1.25; }
+.pick .on { flex: none; width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
+#deco { left: 0; right: 0; top: 0; bottom: 0; pointer-events: none; } #deco svg { width: 100%; height: 100%; display: block; }
+
+/* Dans les styles habillés, tout remonte un peu : un conseil de deux lignes ne touche ni le décor ni l'emoji. */
+body:not([data-skin=chiffre]) :is(#num, .num) { top: 46vh; }
+body:not([data-skin=chiffre]) :is(#unit, .unit) { top: 63.4vh; }
+body:not([data-skin=chiffre]) :is(#hint, .hint) { top: calc(63.4vh + 30px); }
+[data-skin] .mid .big small { font-family: -apple-system, system-ui, sans-serif; font-weight: 600; -webkit-text-fill-color: currentcolor; -webkit-text-stroke: 0; }
+
+/* Bord entre deux bandes, et nombre en plusieurs couches (la copie du texte est dans data-n). */
+.cut { position: absolute; left: 0; right: 0; top: -1px; pointer-events: none; } .cut svg { display: block; width: 100%; height: 100%; } .cut .p { fill: var(--p); }
+/* Le halo du toucher s'arrête sur la séparation dessinée : il éclaire aussi ce qu'elle garde de la bande du dessus. */
+.cut .p { transition: fill .35s; } body:not([data-skin=estampe]) .band.hit + .band .cut .p { fill: color-mix(in srgb, var(--p), #fff); transition: none; }
+:is([data-skin=pixel], [data-skin=manga], [data-skin=maillot]) .band + .band { border-top: 0; }
+:is([data-skin=manga], [data-skin=maillot]) .band .in { z-index: 1; }
+
+/* Pixel */
+[data-skin=pixel] { --digit: min(66vw, 33vh); font-family: KPixelText, -apple-system, system-ui, sans-serif; }
+[data-skin=pixel] :is(b, #unit, .unit, #more, #top button, .item, .go, .second, #done, .menu, #top) { font-weight: 400; }
+[data-skin=pixel] .page h1 { font-weight: 400; letter-spacing: 0; }
+.chip.pixel, [data-skin=pixel] :is(:is(#num, .num), .big:not(.word)) { font-family: KPixel; font-weight: 400; letter-spacing: 0; text-indent: 0; }
+[data-skin=pixel] :is(:is(#num, .num), .band .big) { background: linear-gradient(#123f68 49.5%, #07263f 49.5%); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; line-height: .9; filter: drop-shadow(0 .045em 0 #fff5eb) drop-shadow(0 .03em 0 rgba(7,38,63,.35)); }
+[data-skin=pixel] :is([data-hot=true] :is(#num, .num), .band[data-hot=true] .big) { background-image: linear-gradient(#fff 49.5%, #ffe0d2 49.5%); filter: drop-shadow(0 .045em 0 #7d0a04) drop-shadow(0 .03em 0 rgba(7,38,63,.3)); }
+[data-skin=pixel] #num { margin-top: -.45em; }
+[data-skin=pixel] .band .big { font-size: min(27vw, 12.8vh); }
+[data-skin=pixel] #deco { width: 100%; height: 100%; image-rendering: pixelated; scroll-margin-bottom: var(--low); }
+[data-skin=pixel] :is(:is(#arrow, .arrow) svg, #qemo) { display: none; }
+#pixarrow { width: 144%; margin: -22%; image-rendering: pixelated; display: block; }
+[data-skin=pixel] .side .emo { font-size: 0; } .emo canvas { width: 13.65vw; height: 13.65vw; image-rendering: pixelated; display: inline-block; }
+[data-skin=pixel] .cut { height: 12px; }
+.frise { display: none; } [data-skin=pixel] .frise { display: block; position: absolute; left: 0; bottom: 0; width: 100%; height: auto; image-rendering: pixelated; opacity: .13; pointer-events: none; }
+[data-skin=pixel] .band .in { z-index: 1; }
+/* « mètres » passe devant les toits : lettres cernées, comme dans un jeu. */
+[data-skin=pixel] #unit { --o: #fff5eb; text-shadow: 3px 0 var(--o), -3px 0 var(--o), 0 3px var(--o), 0 -3px var(--o), 2px 2px var(--o), -2px 2px var(--o), 2px -2px var(--o), -2px -2px var(--o), 0 5px 0 rgba(33,18,30,.5); }
+[data-skin=pixel] [data-hot=true] #unit { --o: #7d0a04; }
+body[data-skin=pixel] #hint:not(.long):not(:empty) { left: 50%; right: auto; translate: -50% 0; width: max-content; max-width: 86vw; margin-top: 2px; padding: 6px 13px 7px; background: #fff5eb; color: #07263f; border: 3px solid #21121e; box-shadow: inset 0 0 0 2px #e0a83c; text-wrap: balance; }
+/* À l'arrivée, le conseil prend la place de la flèche et laisse voir le portique. */
+body[data-skin=pixel] [data-here=true] #hint:not(.long):not(:empty) { top: 24vh; }
+[data-skin=pixel] :is(#qname, .qname, #back, #done) { color: #07263f; }
+
+/* Estampe */
+.chip.estampe, [data-skin=estampe] :is(:is(#num, .num), .big:not(.word)) { font-family: KEstampe, 'Hiragino Mincho ProN', serif; font-weight: 400; letter-spacing: -.03em; font-variant-numeric: normal; }
+.chip.estampe { background: radial-gradient(circle at 50% 46%, #ff5a26 20px, transparent 20.5px), linear-gradient(#e8761a, #ffb868 76%, #fdf6e6 76% 80%, #17406b 80%); }
+[data-skin=estampe] :is(#qbg, .qbg)::after { content: ''; position: absolute; inset: 0; background: linear-gradient(transparent 40%, rgba(255,246,224,.5)); }
+[data-skin=estampe] .band::before { content: ''; position: absolute; inset: 0; background: var(--vagues), linear-gradient(transparent 50%, rgba(255,246,224,.36)), url(estampe-papier.webp) 50% var(--fil, 0px) / max(100%, 390px) auto, var(--h); background-blend-mode: normal, normal, normal, normal, multiply; }
+[data-skin=estampe] .band:nth-child(2) { --fil: -190px; } [data-skin=estampe] .band:nth-child(3) { --fil: -90px; }
+[data-skin=estampe] .band + .band { border-top: 0; } [data-skin=estampe] .cut { height: 40px; } [data-skin=estampe] .cut .p { fill: color-mix(in srgb, var(--p), #fff6e0 34%); } [data-skin=estampe] .band[data-up-hot=true] .cut .p { fill: color-mix(in srgb, var(--p), #fff6e0 12%); }
+[data-skin=estampe] .band[data-hot=true]::before { background: var(--vagues), linear-gradient(transparent 55%, rgba(255,246,224,.12)), url(estampe-papier.webp) 50% var(--fil, 0px) / max(100%, 390px) auto, var(--h); background-blend-mode: normal, normal, normal, normal, multiply; }
+[data-skin=estampe] [data-hot=true] #qbg::after { background: linear-gradient(transparent 45%, rgba(255,214,170,.16)); }
+[data-skin=estampe] .band .big { font-size: min(25vw, 12vh); }
+[data-skin=estampe] :is(#unit, .unit, .label b, #qname b, .page h1, .mid h1) { font-family: KEstampe, serif; font-weight: 400; }
+[data-skin=estampe] :is(:is(#qname, .qname), #back, #done) { color: #fdf6e6; }
+[data-skin=estampe] .band .in { z-index: 1; } [data-skin=estampe] #qemo { display: none; }
+
+/* Manga */
+[data-skin=manga] { --digit: min(51vw, 26vh); }
+.chip.manga, [data-skin=manga] :is(:is(#num, .num), .big:not(.word)) { font-family: KManga, sans-serif; font-weight: 400; letter-spacing: -.04em; -webkit-text-fill-color: #fff; -webkit-text-stroke: .1em #14101a; paint-order: stroke fill; font-variant-numeric: normal; }
+[data-skin=manga] :is(#num, .num, .band .big) { rotate: -4deg; }
+[data-skin=manga] :is(#num, .num, .band .big)::before { content: attr(data-n); position: absolute; left: 0; right: 0; top: 0; z-index: -1; translate: .045em .055em; -webkit-text-fill-color: #14101a; }
+.chip.manga { background: radial-gradient(circle, rgba(20,16,26,.4) 1.5px, transparent 1.8px) 0 0 / 7px 7px, #ff8b1e; }
+[data-skin=manga] .band .big { font-size: min(23vw, 11vh); }
+[data-skin=manga] :is(#qbg, .qbg)::after, [data-skin=manga] .band::before { content: ''; position: absolute; inset: 0; background: radial-gradient(circle, rgba(20,16,26,.34) 2.1px, transparent 2.6px) 0 0 / 9px 9px, radial-gradient(circle, rgba(20,16,26,.34) 2.1px, transparent 2.6px) 4.5px 4.5px / 9px 9px; -webkit-mask-image: linear-gradient(200deg, #000, transparent 46%); mask-image: linear-gradient(200deg, #000, transparent 46%); }
+[data-skin=manga] .cut { height: 32px; }
+/* La grande case à fond perdu : la rue (encre et blanc), les lignes de vitesse, puis la gouttière et la dernière case. */
+[data-skin=manga] .planche { position: absolute; left: 50%; bottom: 0; width: max(100vw, 46.21vh); aspect-ratio: 390 / 844; translate: -50% 0; }
+[data-skin=manga] .case { position: absolute; inset: 0; overflow: hidden; clip-path: polygon(0 0, 100% 0, 100% 87.7%, 0 89.6%); }
+[data-skin=manga] .vue { position: absolute; inset: 0; -webkit-mask: url(manga-voile.svg) 0 0 / 100% max(100%, 844px); mask: url(manga-voile.svg) 0 0 / 100% max(100%, 844px); } /* l'encre s'éteint sous l'heure */
+[data-skin=manga] .case img { position: absolute; left: 0; top: 0; width: 100%; height: 90.28%; transform-origin: 45.13% 78.74%; will-change: transform; }
+[data-skin=manga] #deco :is(.speed, .marge) { position: absolute; inset: 0; }
+[data-skin=manga] .panneau { position: absolute; right: 2.5%; bottom: 10.6%; width: 35.5%; aspect-ratio: 152 / 162; transform-origin: 50% 96%; will-change: transform; }
+[data-skin=manga] .panneau img { position: absolute; inset: 0; width: 100%; height: 100%; }
+[data-skin=manga] .memo { position: absolute; left: 0; right: 14%; top: 37%; text-align: center; font-size: min(56px, 14.2vw); line-height: 1.2; rotate: -4deg; }
+[data-skin=manga] :is(#arrow, .arrow) path { stroke: #14101a; stroke-width: 8; fill: #fff; stroke-linejoin: round; paint-order: stroke; } :is([data-skin=manga], [data-skin=maillot]) :is(#arrow, .arrow) svg { overflow: visible; }
+[data-skin=manga] :is(#arrow, .arrow) { filter: drop-shadow(4px 5px 0 #14101a); }
+.encre { display: none; } [data-skin=manga] .encre { display: inline; } [data-skin=manga] :is(#arrow, .arrow) .encre path { stroke: none; fill: #14101a; }
+#say { position: absolute; right: 6px; top: 12.6vh; } #deco #say svg { width: auto; height: 25vh; overflow: visible; } #say .bord { stroke: #14101a; stroke-width: 15px; } #say .papier { stroke: #fff; fill: #fff; stroke-width: 11.5px; } #say g { fill: #14101a; stroke-linejoin: round; }
+[data-skin=manga] .speed path { transition: opacity .2s; }
+/* Au choix : une petite case de la rue derrière l'emoji de chaque lieu, à fond perdu à droite. */
+[data-skin=manga] .band .side { position: relative; z-index: 0; } [data-skin=manga] .band .big { position: relative; z-index: 1; }
+[data-skin=manga] .band .side::before, [data-skin=manga] .band .side::after { content: ''; position: absolute; z-index: -1; right: calc(-1 * var(--side) - 60px); bottom: -14px; width: 218px; height: min(15vh, 126px); }
+[data-skin=manga] .band .side::before { background: #14101a; clip-path: polygon(22px 6px, 100% 0, 100% 100%, 0 calc(100% - 4px)); }
+[data-skin=manga] .band .side::after { background: url(manga-rue.webp) var(--coin) / 390px auto, var(--h); clip-path: polygon(25.5px 9.5px, 100% 3.5px, 100% calc(100% - 3.5px), 4px calc(100% - 7px)); }
+[data-skin=manga] .band { --coin: -232px -84px; } [data-skin=manga] .band:nth-child(2) { --coin: -10px -470px; } [data-skin=manga] .band:nth-child(3) { --coin: -232px -520px; }
+[data-skin=manga] .band :is(.emo, .dir) { background: #fff; color: #14101a; border: 4px solid #14101a; border-image: url(manga-cadre.svg) 5 / 3px; width: fit-content; margin-left: auto; }
+[data-skin=manga] .band .emo { padding: 4px 7px 5px; margin-bottom: 7px; font-size: 38px; rotate: -4deg; box-shadow: 3px 4px 0 #14101a; } [data-skin=manga] .band .dir { display: block; padding: 0 6px 1px; white-space: nowrap; font-size: 15px; }
+[data-skin=manga] :is(#qname, .qname) { color: #14101a; background: #fff; border: 5px solid #14101a; border-image: url(manga-cadre.svg) 5 / 4px; padding: 5px 7px; margin: 0 0 -9px -14px; width: calc(50vw - var(--side) - 12px); box-shadow: 4px 5px 0 #14101a; }
+[data-skin=manga] :is(:is(#unit, .unit), :is(#hint, .hint)):not(:empty) { left: 50%; right: auto; translate: -50% 0; width: max-content; max-width: 86vw; background: #fff; color: #14101a; border: 4px solid #14101a; border-image: url(manga-cadre.svg) 5 / 4px; padding: 2px 14px; }
+[data-skin=manga] :is(#unit, .unit):not(:empty) { font-family: KManga; font-weight: 400; font-size: 20px; rotate: -4deg; box-shadow: 4px 4px 0 #14101a; margin-top: -4px; }
+[data-skin=manga] :is(#hint, .hint):not(:empty) { top: calc(63.4vh + 42px); }
+[data-skin=manga] #qemo { display: none; }
+[data-skin=manga] :is(.page h1, .mid h1) { font-family: KManga; font-weight: 400; }
+
+/* Là-haut */
+@font-face { font-family: KHautText; src: url(haut-texte.woff2); size-adjust: 82%; }
+[data-skin=lahaut] { --digit: 41vh; }
+.chip.lahaut, [data-skin=lahaut] :is(#num, .num, .big:not(.word)) { font-family: KHaut; font-weight: 400; letter-spacing: 0; font-variant-numeric: normal; }
+[data-skin=lahaut] :is(.page h1, .mid h1, .label, .dir, .km, #unit, .unit, #hint, .hint, #top, #done, .item, .go, .second, .menu, .page, .mid, #note) { font-family: KHautText, -apple-system, system-ui, sans-serif; }
+[data-skin=lahaut] :is(b, .item, .go, .second, #done, .menu, #top, #top button, .dir, .km, #unit, .unit, .segments button, .page h1, .mid h1) { font-weight: 400; }
+[data-skin=lahaut] :is(.label span, .fine, .dir) { letter-spacing: -.01em; }
+body[data-skin=lahaut] #num { top: 41.5vh; margin-top: -.5em; line-height: 1; text-indent: 0; } body[data-skin=lahaut] #unit { top: 60.6vh; } body[data-skin=lahaut] #hint { top: calc(60.6vh + 27px); font-size: 15.5px; }
+[data-skin=lahaut] #arrow { top: max(calc(env(safe-area-inset-top) + 50px), 12.4vh); }
+[data-skin=lahaut] .band .big { font-size: min(31vw, 14.6vh); line-height: .86; margin-left: -.03em; }
+[data-skin=lahaut] :is(.page h1, .mid h1) { font-size: 32px; line-height: 1.16; }
+[data-skin=lahaut] :is(.band, #quest)[data-hot=false] { color: #1b0d3a !important; --ink: #1b0d3a !important; }
+[data-skin=lahaut] #qbg::after, [data-skin=lahaut] .band::before { content: ''; position: absolute; inset: 0; background: linear-gradient(color-mix(in oklch, var(--h), #1f2f9c 46%), color-mix(in oklch, var(--h), #7a3fe0 20%) 32%, transparent 58%, var(--bas) 86%); }
+[data-skin=lahaut] { --bas: rgba(255,238,222,.66); } [data-skin=lahaut] .band[data-hot=true] { --bas: rgba(112,8,96,.4); } [data-skin=lahaut] #quest[data-hot=true] { --bas: rgba(255,150,96,.6); }
+[data-skin=lahaut] .band + .band { border-top: 0; } [data-skin=lahaut] .band .in { z-index: 1; }
+[data-skin=lahaut] .band { overflow: visible; } [data-skin=lahaut] .band::after { -webkit-mask: linear-gradient(transparent, #000 60px calc(100% - 70px), transparent); mask: linear-gradient(transparent, #000 60px calc(100% - 70px), transparent); } [data-skin=lahaut] .cut { height: 118px; top: -24px; z-index: 0; --sol: color-mix(in srgb, var(--p), rgb(255,238,222) 66%); } [data-skin=lahaut] .band[data-up-hot=true] .cut { --sol: color-mix(in srgb, var(--p), rgb(112,8,96) 40%); } [data-skin=lahaut] .band + .band .cut { background: linear-gradient(var(--sol), color-mix(in srgb, var(--sol) 45%, transparent) 40%, transparent) 0 23px / 100% 77px no-repeat; } [data-skin=lahaut] .cut canvas { position: absolute; left: -10px; width: calc(100% + 20px); height: 104px; }
+[data-skin=lahaut] .side { position: relative; } [data-skin=lahaut] .side > canvas { position: absolute; z-index: -1; right: -18px; top: -24px; width: 76px; height: 76px; }
+[data-skin=lahaut] #deco { overflow: hidden; } [data-skin=lahaut] #deco > * { position: absolute; } #deco .ciel { inset: 0; width: 100%; height: 100%; fill: #fff; } .astre canvas { display: block; width: 100%; height: 100%; }
+[data-skin=lahaut] #deco > canvas { left: 0; width: 100%; } [data-skin=lahaut] #deco .voile { top: 7vh; height: 62vh; left: -20px; width: calc(100% + 40px); } [data-skin=lahaut] #deco .fond { bottom: 0; aspect-ratio: 390 / 340; } [data-skin=lahaut] #deco .devant { bottom: 0; left: -5.13%; width: 110.26%; aspect-ratio: 430 / 101.8; } :is(.voile, .devant) { will-change: transform; }
+#deco .brume { left: 0; right: 0; bottom: 0; height: 130px; background: linear-gradient(transparent, color-mix(in srgb, color-mix(in srgb, var(--h), #fff 84%) 62%, transparent) 42%, color-mix(in srgb, color-mix(in srgb, var(--h), #fff 84%) 60%, transparent) 72%, color-mix(in srgb, color-mix(in srgb, var(--h), #fff 84%) 26%, transparent)); }
+[data-skin=lahaut] #deco .astre { left: calc(50% - 23vh); right: auto; bottom: auto; top: calc(41.5vh - 23vh); width: 46vh; height: 46vh; will-change: transform; }
+[data-skin=lahaut] #qemo { display: none; } [data-skin=lahaut] :is(#qname, .qname, #back, #done) { color: #1b0d3a; }
+[data-skin=lahaut] .sheet::before { content: ''; background: linear-gradient(color-mix(in srgb, #2a1f9c 34%, transparent), transparent 46%); }
+.chip.lahaut { font-size: 50px; } .pick .chip.lahaut { background: url(haut-bulle.webp) 50% 40px / 128px 46px no-repeat, radial-gradient(circle at 34% 40%, #ffd9a0 0 3px, transparent 4px), radial-gradient(circle at 62% 64%, #eda55e 0 4px, transparent 5px), radial-gradient(circle at 50% 46%, #ffe9c4 0, #f7bd74 24px, transparent 24.5px), linear-gradient(#a0259a, #ff6a50 60%, #ff9a3a); }
+.stick { transform: scale(0) rotate(-50deg); transition: transform .32s cubic-bezier(.3, 1.7, .5, 1); } .stick.on { transform: none; }
+
+/* Maillot */
+[data-skin=maillot] { --digit: min(76vw, 33vh); }
+body[data-skin=maillot] #num { top: 50.8vh; } body[data-skin=maillot] #unit { top: 65.2vh; } body[data-skin=maillot] #hint { top: calc(65.2vh + 34px); }
+.chip.maillot, [data-skin=maillot] :is(:is(#num, .num), .big:not(.word)) { font-family: KMaillot; font-weight: 400; letter-spacing: .005em; font-variant-numeric: normal; -webkit-text-fill-color: #fff; -webkit-text-stroke: .075em #07263f; paint-order: stroke fill; }
+[data-skin=maillot] .band .big { font-size: min(39vw, 18.5vh); }
+[data-skin=maillot] :is(.label, #qname, .qname, .dir, #unit, .unit, #hint, .hint, #done, #top, .item, .menu, .go, .second, .page h1, .mid h1, .mid p:not(.big)) { font-family: KMaillotText, -apple-system, sans-serif; font-weight: 400; letter-spacing: .01em; } [data-skin=maillot] b { font-weight: 400; }
+[data-skin=maillot] :is(.label b, #qname b, #unit, .unit, #done, .page h1, .mid h1, .go, .second) { text-transform: uppercase; }
+[data-skin=maillot] :is(#unit, .unit) { font-size: 27px; }
+.motif { opacity: .14; } .flanc { fill: #07263f; opacity: .11; } .manche { fill: #07263f; opacity: .19; } .ourlet { fill: #07263f; opacity: .1; } .gorge { fill: none; stroke: #00101f; stroke-width: 3; opacity: .22; }
+.fil, .ombrefil { fill: none; stroke-linecap: round; } .fil { stroke: #fbfaf4; } .ombrefil { stroke: #00101f; opacity: .42; } .dedans { fill: #020d18; opacity: .5; } .devant { fill: #020d18; opacity: .4; }
+[data-skin=maillot] #quest::after, [data-skin=maillot] .cut::after { content: ''; position: absolute; inset: 0; pointer-events: none; background: url(tissu.webp) 50% 0 / cover; }
+[data-skin=maillot] .cut { z-index: 2; } [data-skin=maillot] .cut::after { inset: 0 0 auto; height: 100vh; background: url(tissu.webp) 0 -70vh / 100vw 170vh; } [data-skin=maillot] .band:nth-child(2) .cut::after { scale: -1 1; } [data-skin=maillot] .band:nth-child(3) .cut::after { background-position: -40vw -70vh; background-size: 140vw 170vh; }
+[data-skin=maillot] .band::before { content: ''; position: absolute; inset: 0; pointer-events: none; background: url(maille.webp) 0 0 / 12px; }
+/* Des couches fixes à part : quand la distance change, seule la couleur du fond et le nombre sont repeints. */
+[data-skin=maillot] #deco { background: url(maille.webp) 0 0 / 12px; }
+[data-skin=maillot] #quest::after, [data-skin=maillot] #deco, .floque { will-change: transform; }
+/* Le nombre et le nom floqués sont peints dans le décor ; pendant le vol, c'est le nombre de la page qui bouge. */
+.floque, .floc { position: absolute; left: 0; width: 100%; } [data-skin=maillot] .peint:not(.flying) #num { -webkit-text-fill-color: transparent; -webkit-text-stroke: 0; } [data-skin=maillot] .peint:not(.flying) #num::before, [data-skin=maillot] .peint:not(.flying) #num::after { display: none; } .flying .floque { visibility: hidden; }
+.blason { position: absolute; left: calc(50% - 50px); top: calc(82vh - 74px); width: 100px; height: 124px; } .blason > * { position: absolute; } .blason canvas { display: block; } .ecu { left: 0; top: 0; } .ecu canvas { width: 100px; } .emo .mini { width: 61px; height: auto; display: inline-block; margin: -14px -8px -6px 0; }
+[data-skin=maillot] :is(#arrow, .arrow) svg { overflow: visible; } [data-skin=maillot] :is(#arrow, .arrow) path { stroke: #fff; stroke-width: 9; stroke-linejoin: round; paint-order: stroke; } [data-skin=maillot] [data-hot=true] :is(#arrow, .arrow) path { stroke: #07263f; }
+/* Le type de lieu est une étiquette tissée, cousue au bas du dos. */
+[data-skin=maillot] #qname span:not(:empty) { width: fit-content; padding: 4px 13px 3px; font-size: 17px; line-height: 1.15; color: #07263f; background: repeating-linear-gradient(transparent 0 1px, rgba(90,70,30,.1) 1px 2px), linear-gradient(#07263f 1.5px, transparent 0 calc(100% - 1.5px), #07263f 0), repeating-linear-gradient(#ffd21f 0 3px, transparent 3px 5px) 4px 3px / 1.5px calc(100% - 6px) no-repeat, repeating-linear-gradient(#ffd21f 0 3px, transparent 3px 5px) calc(100% - 4px) 3px / 1.5px calc(100% - 6px) no-repeat, #f7f3e6; box-shadow: 0 1px 0 rgba(0,16,31,.35), 0 2px 4px rgba(0,16,31,.3); }
+/* Relief et liseré intérieur du floquage. */
+[data-skin=maillot] :is(#num, .num, .band .big)::before { content: attr(data-n); position: absolute; left: 0; right: 0; top: 0; z-index: -1; translate: .03em .035em; -webkit-text-fill-color: #07263f; }
+[data-skin=maillot] :is(#num, .num, .band .big)::after { content: attr(data-n); position: absolute; left: 0; right: 0; top: 0; font-family: KMaillotTrait; -webkit-text-stroke: 0; -webkit-text-fill-color: #07263f; }
+[data-skin=maillot] #qname b { display: none; } [data-skin=maillot] #qname { bottom: calc(var(--low) + 1.25em); }
+[data-skin=maillot] :is(#more, #hint) { z-index: 1; }
+[data-skin=maillot] #deco svg { position: absolute; inset: 0; } [data-skin=maillot] #qemo { display: none; }
+.chip.maillot { background: url(tissu.webp) 40% 72% / 240%, url(maille.webp) 0 0 / 12px, #ff8b1e; font-size: 46px; }
+[data-skin=maillot] .sheet::before { content: ''; background: url(tissu.webp) 0 -70vh / 100vw 170vh, url(maille.webp) 0 0 / 12px; }
+[data-skin=maillot] .cut { height: 24px; }
+
+[data-skin=estampe] { --u: max(calc(100vw / 390), calc(100vh / 844)); }
+[data-skin=estampe] #deco { overflow: hidden; } [data-skin=estampe] #deco > svg { position: absolute; inset: 0; } .es, .es-bande, .barque { position: absolute; } .es { background-repeat: no-repeat; } .es:not(.es-fond):not(.es-tuile):not(.barque .es) { background-image: url(estampe-planche.webp); } :is(.es-tuile, .barque .es) { background-image: url(estampe-planche.webp); }
+/* Le tableau est calé en bas, centré ; la branche, l'enseigne et le soleil suivent le haut et le nombre. */
+.es-cote { left: calc(50% - var(--u) * 139); bottom: calc(var(--u) * 154); } .es-bande { left: calc(50% - var(--u) * 195); width: calc(var(--u) * 780); will-change: transform; } .es-tuile { top: 0; left: 0; } .es-tuile + .es-tuile { left: calc(var(--u) * 388.5); }
+.w1 { bottom: calc(var(--u) * 178); } .w3 { bottom: calc(var(--u) * 152); } .barque { left: calc(50% - var(--u) * 195); bottom: calc(var(--u) * 868); width: 0; height: 0; will-change: transform; transform-origin: 0 0; } .es-barque { left: calc(var(--u) * -64); top: calc(var(--u) * -102); }
+.boatemo { position: absolute; left: calc(var(--u) * -30); width: calc(var(--u) * 70); top: calc(var(--u) * -76); text-align: center; font: calc(var(--u) * 40)/1.1 -apple-system, system-ui, sans-serif; } .es-vague { left: calc(50% - var(--u) * 195); bottom: calc(var(--u) * 114); will-change: transform; }
+.es-fond { left: 0; right: 0; bottom: 0; height: calc(var(--u) * 69); background: #123662; } .es-fond svg { position: absolute; left: 0; bottom: 0; width: 100%; height: calc(var(--u) * 84) !important; }
+.es-cerisier { left: calc(var(--u) * -6); top: calc(env(safe-area-inset-top) + var(--u) * 26); } .es-grain { position: absolute; inset: 0; width: 100%; height: 100%; }
+[data-skin=estampe] #deco > .sun { inset: auto; --s: min(96.4vw, 44.6vh); left: calc(50% - var(--s) / 2); top: calc(48.5vh - var(--s) * .532); width: var(--s); height: var(--s); overflow: visible; will-change: transform; } [data-skin=estampe] #deco > .enseigne { inset: auto; right: calc(var(--u) * 20); top: calc(env(safe-area-inset-top) + var(--u) * 58); width: calc(var(--u) * 60); height: calc(var(--u) * 160); } [data-skin=estampe] #deco > .oiseaux { inset: auto; left: calc(var(--u) * 14); top: calc(env(safe-area-inset-top) + var(--u) * 158); width: calc(var(--u) * 120); height: calc(var(--u) * 70); }
+[data-skin=estampe] #qname { text-shadow: 0 0 2px #123662, 0 0 4px #123662, 0 0 7px #123662; }
+body[data-skin=estampe] :is(.sheet, .page) { background: linear-gradient(color-mix(in srgb, var(--menu) 50%, transparent), color-mix(in srgb, var(--menu) 50%, transparent)), url(estampe-papier.webp) 50% 100% / auto calc(100% + 140px), var(--menu); background-blend-mode: normal, multiply; }
+.lame { position: absolute; inset: 0; overflow: hidden; }
+[data-skin=estampe] .sun { transition: opacity .3s; } [data-skin=estampe] .flying .sun { opacity: 0; }
+[data-skin=estampe] .band .row, [data-skin=manga] .band .row { margin-bottom: 20px; }
+[data-skin=manga] :is(#more, .more) { color: #14101a; letter-spacing: 3px; text-indent: 3px; background: url(manga-cadre.svg) 50% 50% / 42px 25px no-repeat; }
+[data-skin=manga] :is(#hint, .hint):not(:empty) { font-size: 15px; max-width: 94vw; padding: 2px 8px; }
+
+.pick .drop { flex: none; width: 88px; height: 56px; display: grid; place-items: end stretch; border: 1px solid rgba(7,38,63,.22); } .pick .drop i { height: 18px; }
+.drop.glycine { background: #e6dbf7; } .drop.glycine i { background: #5b3aa8; }
+.drop.pervenche { background: #cdd1fb; } .drop.pervenche i { background: #3f47b5; }
+.drop.menthe { background: #b8ecd3; } .drop.menthe i { background: #0f6b52; }
+.drop.matcha { background: #d3e6b4; } .drop.matcha i { background: #2f6b3a; }
+.drop.citron { background: #f6f0a2; } .drop.citron i { background: #3f5a1e; }
+.drop.sakura { background: #fbd9e8; } .drop.sakura i { background: #6f1350; }
+.drop.barbe { background: #f0c8f1; } .drop.barbe i { background: #7a2484; }
+.drop.glace { background: #cbe9f5; } .drop.glace i { background: #ff8b1e; }
+[data-skin=estampe] :is(.label b, #qname b) { line-height: 1.35; font-size: 20px; }
+/* Fiche d'un lieu et écran de départ : la matière du style, sous le texte. */
+.sheet { isolation: isolate; } .sheet::before { position: absolute; inset: 0; z-index: -1; pointer-events: none; }
+[data-skin=pixel] .sheet::before { content: ''; bottom: auto; height: 132px; opacity: .1; background: conic-gradient(#07263f 25%, transparent 0 50%, #07263f 0 75%, transparent 0) 0 0 / 8px 8px; -webkit-mask-image: linear-gradient(#000, transparent); mask-image: linear-gradient(#000, transparent); }
+[data-skin=manga] .sheet::before { content: ''; background: radial-gradient(circle, rgba(20,16,26,.3) 2.1px, transparent 2.6px) 0 0 / 9px 9px, radial-gradient(circle, rgba(20,16,26,.3) 2.1px, transparent 2.6px) 4.5px 4.5px / 9px 9px; -webkit-mask-image: linear-gradient(200deg, #000, transparent 46%); mask-image: linear-gradient(200deg, #000, transparent 46%); }
+[data-skin=estampe] .sheet::before { content: ''; background: linear-gradient(rgba(7,38,63,.18), transparent 30%); }
+#deco .roll { position: absolute; left: 0; bottom: 0; width: 266.67vw; height: auto; aspect-ratio: 1040 / 844; will-change: transform; }
+[data-skin=pixel] .cut svg { filter: drop-shadow(0 2px 0 rgba(7,38,63,.3)); overflow: visible; }
+[data-skin=pixel] .big.word { letter-spacing: 0; font-weight: 400; }
+/* Pendant le vol du nombre, le décor plein écran le cacherait : il arrive juste après. */
+[data-skin=pixel] .flying #deco { visibility: hidden; } 
+@media (prefers-reduced-motion: reduce) { .stick { transition: none; } }
+/* Écrans courts : moins de décor en haut, textes au-dessus de la scène. */
+@media (min-aspect-ratio: 1/2) {
+  .haut { display: none; } #deco #say svg { height: 21vh; } [data-skin=manga] .band .emo { font-size: 24px; padding: 2px 6px 3px; margin-bottom: 4px; } [data-skin=manga] .band .side::before, [data-skin=manga] .band .side::after { height: 86px; bottom: -8px; }
+  body:not([data-skin=chiffre]) { --digit: min(46vw, 22vh); } body:not([data-skin=chiffre]) .band .big { font-size: min(22vw, 10.5vh); }
+  body:not([data-skin=chiffre]) #num { top: 41.5vh; } body:not([data-skin=chiffre]) #unit { top: 53.5vh; } body:not([data-skin=chiffre]) #hint { top: calc(53.5vh + 28px); } [data-skin=manga] #hint:not(:empty) { top: calc(53.5vh + 38px); }
+}
+[data-skin=pixel] .mid h1 { font-weight: 400; }
+.cartel { font-family: KEstampe, serif; }
+[data-skin=pixel] .band::before { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 88px; opacity: .13; background: conic-gradient(#07263f 25%, transparent 0 50%, #07263f 0 75%, transparent 0) 0 0 / 8px 8px; -webkit-mask-image: linear-gradient(transparent, #000); mask-image: linear-gradient(transparent, #000); }
+/* Trame d'encre dans le bas des chiffres. */
+[data-skin=manga] :is(#num, .num, .band .big)::after { content: attr(data-n); position: absolute; left: 0; right: 0; top: 0; -webkit-text-stroke: 0; -webkit-text-fill-color: transparent; background: url(manga-trame.svg) 0 0 / .06em 1em repeat-x; -webkit-background-clip: text; background-clip: text; }
+[data-skin=estampe] { --vagues: url(vagues.svg) 0 100% / 56px 28px repeat-x, url(vagues.svg) 0 calc(100% - 28px) / 56px 28px repeat-x, url(vagues.svg) 0 calc(100% - 56px) / 56px 28px repeat-x; }
+/* Les petits textes suivent aussi le style. */
+[data-skin=estampe] :is(#top, #done, .dir, .km, #hint, .label span, .menu, .item, .go, .second) { font-family: KEstampe, serif; } [data-skin=estampe] :is(#top, #top button, #done, .menu, button.item, .go, .second) { font-weight: 400; } [data-skin=estampe] #hint { font-size: 16px; }
+[data-skin=manga] :is(#top, #done, .menu, .go, .second) { font-family: KManga, sans-serif; } [data-skin=manga] :is(#top, #top button, #done, .menu, .go, .second) { font-weight: 400; } [data-skin=manga] :is(#top, #done, .menu) { font-size: 15px; } [data-skin=manga] :is(.go, .second) { font-size: 20px; }
+[data-skin=chiffre] #qemo { top: 77.6vh; } [data-skin=maillot] #arrow { top: max(calc(env(safe-area-inset-top) + 50px), 14vh); }
+/* Au toucher, seul le contenu de la bande rétrécit ; pendant le vol du nombre, la matière attend. */
+.hit .cut svg { scale: 1; }
+.flying :is(.sun2, .motif, .floc), [data-skin=maillot] .flying::after { visibility: hidden; } 
+/* Écrans courts, suite : nom du lieu en bas plutôt que sur le dos. */
+@media (min-aspect-ratio: 1/2) {
+  body[data-skin=lahaut] { --digit: 31vh; } [data-skin=lahaut] .side > canvas { right: -11px; top: -13px; width: 62px; height: 62px; } body[data-skin=lahaut] .band .big { font-size: min(27vw, 13vh); } body[data-skin=lahaut] #num { top: 40.5vh; } [data-skin=lahaut] #deco .astre { top: calc(40.5vh - 23vh); } body[data-skin=lahaut] #unit { top: 54vh; } body[data-skin=lahaut] #hint { top: calc(54vh + 24px); }
+  body[data-skin=maillot] { --digit: min(56vw, 26vh); } body[data-skin=maillot] .band .big { font-size: min(30vw, 14vh); }
+  #deco :is(.blason, .griffe) { display: none; } .emo .mini { width: 38px; margin: 0 0 -8px; } body[data-skin=maillot] #num { top: 54vh; } body[data-skin=maillot] #unit { top: 68vh; } body[data-skin=maillot] #hint { top: calc(68vh + 30px); }
+}
+/* Un conseil long prend la place : l'emoji descend, l'écusson rapetisse. */
+[data-skin=chiffre] #quest:has(#hint.long:not(:empty)) #qemo { top: 81.6vh; font-size: 34px; } [data-skin=maillot] #quest:has(#hint.long:not(:empty)) .blason { scale: .78; transform-origin: 50% 100%; }
+@media (min-aspect-ratio: 1/2) {
+  [data-skin=chiffre] #qemo { top: auto; bottom: 110px; font-size: 38px; } [data-skin=chiffre] #quest:has(#hint.long:not(:empty)) #qemo { visibility: hidden; }
+  body[data-skin=chiffre] #hint.long:not(:empty) { top: auto; bottom: calc(var(--low) + 72px); font-size: 15px; padding-block: 8px; } [data-skin=estampe] .side .emo { font-size: 27px; margin-bottom: 6px; } body[data-skin=lahaut] #hint.long:not(:empty) { margin-top: -4px; }
+}
+/* Fiche d'un lieu : la direction et la note suivent le style. */
+[data-skin=estampe] .mid p:not(.big) { font-family: KEstampe, serif; } [data-skin=manga] #pdir { font-family: KManga, sans-serif; font-size: 16px; }
+
+/* Conseil long : un bandeau dans la matière de chaque style, assez clair pour rester lu par-dessus le décor. */
+body #hint.long:not(:empty) { left: 0; right: 0; width: auto; max-width: none; translate: none; z-index: 3; font-size: 16px; line-height: 1.3; padding: 11px var(--side); border: 0; border-radius: 0; text-align: left; background: var(--menu); color: var(--menuink); }
+body[data-skin=pixel] #hint.long { left: 8px; right: 8px; margin-top: 2px; padding: 15px 20px; background: #fff5eb; color: #07263f; border: 3px solid #21121e; box-shadow: inset 0 0 0 4px #123f68, inset 0 0 0 6px #e0a83c, inset 0 0 0 7px #21121e; clip-path: polygon(0 6px, 3px 6px, 3px 3px, 6px 3px, 6px 0, calc(100% - 6px) 0, calc(100% - 6px) 3px, calc(100% - 3px) 3px, calc(100% - 3px) 6px, 100% 6px, 100% calc(100% - 6px), calc(100% - 3px) calc(100% - 6px), calc(100% - 3px) calc(100% - 3px), calc(100% - 6px) calc(100% - 3px), calc(100% - 6px) 100%, 6px 100%, 6px calc(100% - 3px), 3px calc(100% - 3px), 3px calc(100% - 6px), 0 calc(100% - 6px)); }
+body[data-skin=manga] #hint.long { left: 14px; right: 18px; padding: 7px 13px; background: #fff; color: #14101a; border: 5px solid #14101a; border-image: url(manga-cadre.svg) 5 / 5px; box-shadow: 5px 6px 0 #14101a; rotate: -1.2deg; }
+body[data-skin=lahaut] #hint.long:not(:empty) { left: 4px; right: 4px; margin-top: -12px; padding: 24px 40px 30px; font-size: 13.5px; line-height: 1.32; text-align: center; color: #1b0d3a; background: url(haut-bulle.webp) 50% 50% / 100% 100% no-repeat; }
+body[data-skin=maillot] #hint.long { left: 12px; right: 12px; padding: 10px 18px 11px; font-size: 17px; text-align: center; background: #07263f; color: #fff; outline: 1.5px dashed #ffd21f; outline-offset: -5px; border-radius: 5px; }
+body[data-skin=estampe] #hint:not(:empty) { left: 18px; right: 18px; padding: 10px 20px 11px 40px; color: #10223c; background: none; isolation: isolate; filter: drop-shadow(1.5px 2.5px 0 rgba(16,34,60,.42)); }
+body[data-skin=estampe] #hint:not(:empty)::before { content: ''; position: absolute; z-index: -1; inset: 0; background: linear-gradient(#10223c, #10223c) 25px 0 / 1px 100% no-repeat, linear-gradient(#10223c, #10223c) 28px 0 / 2.5px 100% no-repeat, linear-gradient(90deg, #c8321c 21px, transparent 0), url(estampe-papier.webp) 40% -260px / 390px auto, #faf1da; background-blend-mode: normal, normal, normal, multiply, normal; clip-path: polygon(0 2px, 9% 0, 21% 1.500px, 34% 0, 52% 1px, 67% 0, 83% 1.500px, 100% 0, calc(100% - 1.500px) 14%, 100% 27%, calc(100% - 2.500px) 41%, calc(100% - .5px) 58%, calc(100% - 2px) 73%, 100% 88%, calc(100% - 1px) 100%, 86% calc(100% - 1.500px), 71% 100%, 55% calc(100% - 1px), 38% 100%, 22% calc(100% - 1.500px), 8% 100%, 1px calc(100% - 1px), 2px 80%, 0 62%, 1.500px 44%, 0 23%); }
+
+/* Passages : la pièce qui traverse l'écran, et l'entrée du décor quand le nombre s'est posé. */
+.passage { position: fixed; left: 0; top: 0; pointer-events: none; will-change: transform; overflow: visible; } canvas.passage { image-rendering: pixelated; } .passage svg { display: block; overflow: visible; }
+[data-skin=pixel] .landed #deco { animation: monte .42s steps(9, end); } @keyframes monte { from { clip-path: inset(100% 0 0 0); } to { clip-path: inset(0); } }
+[data-skin=pixel] .leaving #deco { animation: monte .17s steps(5, end) reverse both; }
+[data-skin=manga] .landed #say { animation: claque .26s cubic-bezier(.2, 1.6, .4, 1); } @keyframes claque { from { opacity: 0; scale: 2.2; } }
+[data-skin=maillot] .landed :is(.floc, .blason) { animation: presse .36s cubic-bezier(.3, 1.3, .5, 1); transform-box: fill-box; transform-origin: 50% 50%; } @keyframes presse { from { opacity: 0; scale: 1.35; } } [data-skin=maillot] .landed .motif { animation: vient .4s; } @keyframes vient { from { opacity: 0; } }
+[data-skin=estampe] .landed .barque { animation: tangue 1s ease-in-out; } @keyframes tangue { from { translate: 60px 0; } 60% { translate: -6px 0; } }
+[data-skin=chiffre] .landed #qemo { animation: claque .24s cubic-bezier(.2, 1.4, .4, 1); }
+@media (prefers-reduced-motion: reduce) { .landed :is(#deco, #say, .floc, .blason, .motif, .barque, #qemo) { animation: none; } }
+
+/* Le chiffre : le cadran gradué autour de la flèche. */
+#deco .cadran { height: auto; position: absolute; left: 50%; top: calc(max(calc(env(safe-area-inset-top) + 56px), 15.2vh) + min(84px, 11vh) / 2); width: min(212px, 27vh); translate: -50% -50%; color: var(--ink); overflow: visible; transition: opacity .4s; }
+.cadran path { fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; }
+.cadran .gr { opacity: .34; } .cadran .pr path { stroke-width: 2.4; } .cadran .cap { stroke: none; fill: currentColor; opacity: 0; translate: 0 5px; transition: opacity .2s, translate .25s cubic-bezier(.2, 1.4, .4, 1); }
+.cadran.face .cap { opacity: 1; translate: none; } .cadran.off { opacity: 0; } [data-here=true] .cadran { opacity: 0; }
+[data-skin=chiffre] .dir { white-space: nowrap; font-size: 15.5px; } [data-skin=chiffre] .band .side { padding-left: 6px; }
+
+/* Conseils courts : la même matière que les longs, à la taille du texte. */
+body[data-skin=estampe] #hint:not(.long):not(:empty) { left: 50%; right: auto; translate: -50% 0; width: max-content; max-width: 88vw; z-index: 3; padding: 7px 18px 8px 40px; text-wrap: balance; }
+body[data-skin=lahaut] #hint:not(.long):not(:empty) { left: 50%; right: auto; translate: -50% 0; width: max-content; max-width: 96vw; z-index: 3; margin-top: -4px; padding: 17px 42px 21px; font-size: 14.5px; color: #1b0d3a; background: url(haut-bulle.webp) 50% 50% / 100% 100% no-repeat; text-wrap: balance; }
+/* Manga : le retour a sa petite case, il ne se perd plus dans la gouttière. */
+[data-skin=manga] #back { color: #14101a; margin-left: -22px; } [data-skin=manga] #back svg { box-sizing: border-box; width: 42px; height: 32px; padding: 4px 7px; background: #fff; border: 4px solid #14101a; border-image: url(manga-cadre.svg) 5 / 3px; box-shadow: 3px 3px 0 #14101a; }
+
+/* Les menus gardent la matière du style, derrière un texte qui reste seul lisible. */
+[data-skin=pixel] .page { --t: color-mix(in srgb, var(--menuink) 20%, transparent); background: conic-gradient(var(--t) 25%, transparent 0 50%, var(--t) 0 75%, transparent 0) 0 0 / 8px 40px repeat-x, conic-gradient(var(--t) 25%, transparent 0) 0 40px / 8px 8px repeat-x, conic-gradient(var(--t) 25%, transparent 0) 4px 52px / 8px 8px repeat-x, conic-gradient(var(--t) 25%, transparent 0) 0 68px / 16px 8px repeat-x, var(--menu); }
+[data-skin=pixel] :is(.item, .page .fine) { border-top: 4px solid transparent; border-image: conic-gradient(var(--line) 25%, transparent 0) 1; border-image: repeating-linear-gradient(90deg, var(--line) 0 4px, transparent 4px 8px) 4; }
+[data-skin=manga] .page { background: radial-gradient(circle, rgba(20,16,26,.2) 1.9px, transparent 2.4px) 0 0 / 9px 9px, radial-gradient(circle, rgba(20,16,26,.2) 1.9px, transparent 2.4px) 4.5px 4.5px / 9px 9px, var(--menu); background: linear-gradient(200deg, transparent, var(--menu) 34%), radial-gradient(circle, rgba(20,16,26,.42) 1.9px, transparent 2.4px) 0 0 / 9px 9px, radial-gradient(circle, rgba(20,16,26,.42) 1.9px, transparent 2.4px) 4.5px 4.5px / 9px 9px, var(--menu); }
+[data-skin=manga] :is(.item, .page .fine) { border-top: 2.5px solid #14101a; } [data-skin=manga] .page h1 { width: fit-content; max-width: 100%; padding: 8px 16px 9px; margin-left: -6px; font-size: 34px; color: #14101a; background: #fff; border: 5px solid #14101a; border-image: url(manga-cadre.svg) 5 / 5px; box-shadow: 5px 6px 0 #14101a; rotate: -1.4deg; margin-bottom: 26px; }
+[data-skin=lahaut] .page { background: url(haut-bulle.webp) 60% calc(100% + 74px) / 620px 210px no-repeat, url(haut-bulle.webp) 0 calc(100% + 40px) / 460px 170px no-repeat, linear-gradient(color-mix(in srgb, #5a3fb8 46%, var(--menu)), color-mix(in srgb, #ff8fb0 30%, var(--menu)) 30%, var(--menu) 62%); }
+[data-skin=lahaut] .page::before, [data-skin=pixel] .page::before, [data-skin=manga] .page::before { background: none; }
+[data-skin=maillot] .page { background: url(tissu.webp) 0 -70vh / 100vw 170vh, url(maille.webp) 0 0 / 12px, var(--menu); } [data-skin=maillot] .page::before { background: none; }
+[data-skin=maillot] :is(.item, .page .fine) { border-top: 0; background: repeating-linear-gradient(90deg, color-mix(in srgb, var(--menuink) 62%, transparent) 0 7px, transparent 7px 12px) 0 0 / 100% 1.6px no-repeat; }
+[data-skin=lahaut] .notched :is(.under, .cut), [data-skin=lahaut] .notched::before { clip-path: none; } [data-skin=lahaut] .notched .under, [data-skin=lahaut] .notched::before { -webkit-mask: linear-gradient(transparent 8px, #000 64px); mask: linear-gradient(transparent 8px, #000 64px); }
+[data-skin=lahaut] .band.notched:not(.dessus) .cut { background: linear-gradient(transparent, var(--sol) 34%, color-mix(in srgb, var(--sol) 45%, transparent) 52%, transparent) 0 23px / 100% 77px no-repeat; }
+/* Bande touchée sous une autre : les deux fonds se croisent en fondu sur 30 px, sans toucher au nom du dessus. */
+[data-skin=lahaut] .dessus.notched .under, [data-skin=lahaut] .dessus.notched::before { -webkit-mask: linear-gradient(#000 calc(100% - 30px), transparent); mask: linear-gradient(#000 calc(100% - 30px), transparent); }
+[data-skin=lahaut] .dessus + .open::before { top: -30px; -webkit-mask: linear-gradient(transparent, #000 60px); mask: linear-gradient(transparent, #000 60px); }
+[data-skin=lahaut] .dessus + .band.open .cut { background: linear-gradient(transparent, var(--sol) 30px, color-mix(in srgb, var(--sol) 45%, transparent) 61px, transparent) 0 -7px / 100% 107px no-repeat; }

@@ -1,4 +1,4 @@
-const VERSION = '2.2';
+const VERSION = '3.0';
 const KEY = 'kocchi';
 const $ = id => document.getElementById(id);
 const note = $('note');
@@ -21,6 +21,13 @@ const byId = id => pool().find(p => p.id === id);
 const count = s => pool().filter(p => status()[p.id] === s).length;
 const todo = () => pool().filter(p => !status()[p.id]);
 load();
+// Réglages d'apparence : à part, pour ne jamais toucher aux lieux ni au score.
+const MENUS = { glace: ['Glacier', 'Celle d’aujourd’hui'], glycine: ['Glycine', 'Violet pastel'], pervenche: ['Pervenche', 'Bleu lavande'], menthe: ['Menthe', 'Vert d’eau'], matcha: ['Matcha', 'Vert thé'], citron: ['Yuzu', 'Jaune doux'], sakura: ['Sakura', 'Rose cerisier'], barbe: ['Barbe à papa', 'Mauve sucré'] };
+let look = { style: 'chiffre', menu: 'glace', son: true };
+const sound = (what, ...more) => { if (look.son) Son.play(Skin.name, what, ...more); };
+try { Object.assign(look, JSON.parse(localStorage.getItem('kocchi-look') || '{}')); } catch { /* réglages par défaut */ }
+function dress(more) { Object.assign(look, more); if (!MENUS[look.menu]) look.menu = 'glace'; try { localStorage.setItem('kocchi-look', JSON.stringify(look)); } catch { /* le temps de la visite */ } document.body.dataset.menu = look.menu; Skin.set(look.style); }
+dress({});
 
 /* ---------- Position et boussole ---------- */
 let me = null;            // { lat, lng, acc, at, course }
@@ -132,7 +139,7 @@ const label = p => [el('b', {}, p.name), p.desc && el('span', {}, p.desc)].filte
 const mapsUrl = p => `https://www.google.com/maps/dir/?api=1&destination=${p.lat},${p.lng}&travelmode=${me && Geo.distance(me, p) > 2000 ? 'transit' : 'walking'}`;
 
 /* ---------- Couleurs : glace au loin, orange en approchant, rouge tout près ---------- */
-const HEAT = [[25, [214, 18, 8]], [50, [220, 44, 8]], [58, [252, 104, 22]], [120, [255, 139, 30]], [220, [255, 180, 92]], [450, [246, 226, 198]], [800, [203, 233, 245]]];
+const HEAT = [[25, [214, 18, 8]], [50, [220, 44, 8]], [55, [252, 104, 22]], [120, [255, 139, 30]], [220, [255, 180, 92]], [450, [246, 226, 198]], [600, [214, 232, 238]], [800, [203, 233, 245]]];
 function heat(d) {
   if (d <= HEAT[0][0]) return HEAT[0][1];
   for (let i = 1; i < HEAT.length; i++) {
@@ -163,7 +170,9 @@ function roll(dt) {
 }
 const seen = p => counts.has(p.id) ? counts.get(p.id).v : null;
 // Place prise par le nombre : 2 chiffres en grand, 3 un peu moins, 4 et plus au loin.
-const width = n => n.length < 3 ? 1 : n.length === 3 ? .676 : .44;
+const width = n => Skin.fit(n) || (n.length < 3 ? 1 : n.length === 3 ? .676 : .44);
+// Là-haut garde des chiffres toujours aussi hauts : seule leur largeur change.
+const scale = (n, k = 1) => `scale(${width(n) * k}, ${(Skin.fit(n) ? 1 : width(n)) * k})`;
 function digits(d) {
   if (d === null) return ['…', ''];
   if (d < 999.5) return [String(Math.round(d)), 'mètres'];
@@ -197,55 +206,73 @@ const calm = matchMedia('(prefers-reduced-motion: reduce)');
 const play = (n, frames, ms, more = {}) => n.animate(frames, { duration: calm.matches ? 1 : ms, fill: 'both', easing: 'ease', ...more });
 
 const LAYERS = ['choose', 'quest', 'sheet', 'page'];
-const current = () => LAYERS.map($).find(n => !n.hidden);
-// Fondu : les textes s'effacent, le fond glisse d'une couleur à l'autre, les nouveaux textes arrivent.
+const current = () => LAYERS.map($).find(n => !n.hidden && !n.classList.contains('ghost'));
+// L'écran que l'on quitte. S'il va changer de contenu, on en garde une copie ; sinon l'écran lui-même servira.
 function ghost() {
+  if (settled) settled();
   const from = current();
   if (!from) return null;
+  if (from.id === 'quest') return { layer: from, top: 0 };
   const copy = from.cloneNode(true), a = [from, ...from.querySelectorAll('*')], b = [copy, ...copy.querySelectorAll('*')];
   b.forEach((n, i) => { n.removeAttribute('id'); if (a[i].id) n.dataset.was = a[i].id; if (a[i].style.cssText) n.style.cssText = a[i].style.cssText; });
   // Sans leurs identifiants, les copies perdraient leur mise en page : on fige l'image à l'écran.
   b.forEach((n, i) => { if (i && (a[i].id || a[i] instanceof SVGElement)) freeze(a[i], n); });
   freeze(from, copy);
+  // Une copie de dessin naît vide : on y recopie l'image.
+  a.forEach((n, i) => { if (n instanceof HTMLCanvasElement) { b[i].getContext('2d').drawImage(n, 0, 0); b[i].style.imageRendering = 'pixelated'; } });
   copy.style.lineHeight = 1.25; // sans unité, pour que chaque texte garde le sien
   copy.inert = true;
   copy.setAttribute('aria-hidden', 'true');
   copy.classList.add('ghost');
-  return { copy, top: from.scrollTop };
+  return { layer: from, copy, top: from.scrollTop };
 }
 const KEEP = ['position', 'top', 'left', 'right', 'bottom', 'width', 'height', 'margin', 'padding', 'display', 'flexDirection', 'justifyContent', 'alignItems', 'gap', 'background', 'color', 'fontSize', 'fontWeight', 'fontFamily', 'letterSpacing', 'lineHeight', 'fontVariantNumeric', 'textAlign', 'textIndent', 'transform', 'opacity', 'overflow', 'fill', 'stroke', 'strokeWidth', 'strokeLinecap', 'strokeLinejoin', 'whiteSpace', 'visibility'];
 function freeze(from, to) {
   const s = getComputedStyle(from);
   KEEP.forEach(k => { to.style[k] = s[k]; });
 }
-const grounds = n => { const bands = n.querySelectorAll('.band'), bg = n.querySelector('#qbg, [data-was=qbg]'); return bands.length ? [...bands] : [bg || n]; };
-const cold = n => { const [r, , b] = getComputedStyle(grounds(n)[0]).backgroundColor.match(/[\d.]+/g); return +b > +r; };
-function hush() {
+let settled = null; // termine tout de suite le passage en cours
+function hush(ms = 500) {
   document.body.classList.add('settling');
   clearTimeout(settle);
-  settle = setTimeout(() => document.body.classList.remove('settling'), 500);
+  settle = setTimeout(() => document.body.classList.remove('settling'), ms);
 }
-function melt(g) {
+// Passage de l'écran quitté à l'écran courant, avec le geste du style (passage.js). `how` : { back, big }.
+function melt(g, how = {}) {
   const to = current();
   if (!g || !to) return;
-  document.body.append(g.copy);
+  if (settled) settled(); // jamais deux passages à la fois : le premier laisserait sa copie à l'écran
+  const from = g.copy && g.layer === to ? g.copy : g.layer;
+  if (from === to) return;
+  if (from === g.copy) document.body.append(from);
+  const done = () => {
+    if (settled !== done) return;
+    settled = null;
+    if (from === g.copy) return from.remove();
+    from.hidden = true;
+    from.classList.remove('ghost');
+    from.inert = false;
+  };
+  settled = done;
+  from.classList.add('ghost');
+  from.inert = true;
+  from.hidden = false;
+  from.scrollTop = g.top;
+  if (calm.matches) { hush(); return play(from, { opacity: [1, 0], zIndex: [7, 7] }, 1).finished.then(done, done); }
   // Un double toucher ne doit pas agir sur l'écran suivant.
-  hush();
-  g.copy.scrollTop = g.top;
-  const texts = n => n.id === 'choose' || n.dataset.was === 'choose' ? n.querySelectorAll('.in, nav') : [...n.children].filter(k => k.id !== 'qbg' && k.dataset.was !== 'qbg');
-  texts(g.copy).forEach(n => play(n, { opacity: [getComputedStyle(n).opacity, 0] }, 220));
-  const inn = [...texts(to)].map(n => play(n, { opacity: [0, n.id === 'arrow' ? n.style.opacity || 1 : 1] }, 320, { delay: calm.matches ? 0 : 260, fill: 'backwards' }));
-  // Du bleu à l'orange, un fondu direct donne un beige terne : on passe par un blanc chaud.
-  g.copy.querySelectorAll('.go, .second').forEach(n => play(n, { background: [getComputedStyle(n).backgroundColor, '#fff4e6'] }, 160));
-  to.querySelectorAll('.go, .second').forEach(n => play(n, { background: ['#fff4e6', getComputedStyle(n).backgroundColor] }, 320, { delay: calm.matches ? 0 : 260, fill: 'backwards' }));
-  if (cold(g.copy) !== cold(to)) [...document.querySelectorAll('.ghost')].flatMap(grounds).forEach(n => play(n, { background: [getComputedStyle(n).backgroundColor, '#fff4e6'] }, 260));
-  play(g.copy, { opacity: [1, 0] }, 600).finished.then(() => g.copy.remove(), () => g.copy.remove());
-  return inn;
+  hush(700);
+  Passage.run(Skin.name, { to, from, ...how }).then(done);
+}
+// À quelle profondeur est chaque écran : descendre et revenir n'ont pas le même sens.
+const DEPTH = { menu: 1, more: 1, list: 2, style: 2, tint: 2, place: 3 };
+function route(a, b) {
+  const x = DEPTH[a] || 0, y = DEPTH[b] || 0;
+  return { back: y < x, big: !x !== !y || (!x && a !== b) };
 }
 
 let was = '', drawing = false;
 function draw(plain) {
-  const m = mode(), key = page || m, g = plain === true || (was === key && key !== 'choose' && key !== 'place') ? null : ghost();
+  const m = mode(), key = page || m, g = plain === true || (was === key && key !== 'choose' && key !== 'place') ? null : ghost(), how = route(was, key);
   was = key;
   if (page) {
     $('page').replaceChildren(...pages[page]());
@@ -262,9 +289,11 @@ function draw(plain) {
   tick();
   paint(0);
   drawing = false;
-  melt(g);
+  melt(g, how);
 }
 // Le nom tient toujours dans sa zone : deux lignes au plus, et un texte un peu plus petit s'il le faut.
+// Un conseil long passe sur le décor : il reçoit alors un fond.
+function guide() { const t = advice(); put($('hint'), t); $('hint').classList.toggle('long', t.length > 46); }
 function nameIt(p) {
   const zone = $('qname'), full = parseFloat(getComputedStyle(document.documentElement).fontSize);
   zone.replaceChildren(...label(p));
@@ -272,12 +301,12 @@ function nameIt(p) {
   zone.classList.toggle('solo', !p.desc);
   let size = full;
   [...zone.children].forEach((n, i) => {
-    const fits = lines => n.scrollWidth <= zone.clientWidth && n.offsetHeight <= size * 1.25 * lines + 2;
+    const fits = lines => n.scrollWidth <= zone.clientWidth && n.offsetHeight <= parseFloat(getComputedStyle(n).lineHeight) * lines + 2;
     n.style.fontSize = size + 'px';
     while (size > 12 && !fits(i ? 1 : 2)) n.style.fontSize = (size -= .5) + 'px';
   });
 }
-function show(id) { LAYERS.forEach(l => { $(l).hidden = l !== id; }); }
+function show(id) { if (settled) settled(); LAYERS.forEach(l => { $(l).hidden = l !== id; }); }
 function fillSheet(kids) {
   $('sheet').style.background = '';
   $('sheet').style.color = '';
@@ -337,7 +366,8 @@ const sheets = {
 
 /* ---------- Menu, lieux, et suppléments d'une quête ---------- */
 const fold = t => t.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
-const item = (text, value, fn) => el(fn ? 'button' : 'div', { class: 'item', ...(fn ? { type: 'button', onclick: fn } : {}) }, el('span', {}, text), value && el('span', { class: 'value' }, value));
+const item = (text, value, fn, own) => el(fn ? 'button' : 'div', { class: 'item', ...(fn ? { type: 'button', onclick: fn } : {}), ...(own ? { 'data-own': '' } : {}) }, el('span', {}, text), value && el('span', { class: 'value' }, value));
+const check = () => { const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg'), q = document.createElementNS('http://www.w3.org/2000/svg', 'path'); s.setAttribute('viewBox', '0 0 24 24'); s.setAttribute('class', 'on'); q.setAttribute('d', 'M4 12.5 9.5 18 20 6.5'); s.append(q); return s; };
 const pages = {
   menu: () => [
     chevron(() => open(null)),
@@ -346,10 +376,26 @@ const pages = {
     item('Importer un fichier', '', () => $('file').click()),
     state.places.length ? item('Enregistrer une sauvegarde', '', backup) : null,
     state.test || wantTest ? item("Finir l'essai", '', endTest) : item("3 quêtes d'essai autour de moi", '', startTest),
+    item('Style', Skin.NAMES[look.style], () => open('style')),
+    item('Couleur des menus', MENUS[look.menu][0], () => open('tint')),
+    item('Sons', look.son ? 'Oui' : 'Non', () => { dress({ son: !look.son }); sound('pick'); draw(true); }, 'own'),
     state.places.length ? item('Effacer mes lieux et mon score', '', askErase) : null,
     el('p', { class: 'fine' }, "Supprimer l'icône efface tout : pense à la sauvegarde."),
     el('p', { class: 'fine' }, `Version ${VERSION}. Rien ne quitte ton iPhone, sauf si tu ouvres Google Maps.`)
   ].filter(Boolean),
+  style: () => {
+    const about = { chiffre: "L'actuel", pixel: 'Un voyageur en chemin', manga: 'La ville à l’encre', lahaut: 'Tours et nuages', maillot: 'Floqué dans le dos', estampe: 'Soleil, Fuji et mer', ...Styles.each('about') };
+    return [
+      chevron(() => open('menu')),
+      el('h1', {}, 'Style'),
+      ...Object.keys(about).map(k => el('button', { type: 'button', class: 'item pick', 'aria-pressed': String(look.style === k), 'data-own': '', onclick: () => { if (k === look.style) return; const g = ghost(); dress({ style: k }); sound('pick'); draw(true); melt(g); } },
+        el('span', { class: 'chip ' + k, 'aria-hidden': 'true' }, '120'), el('b', {}, Skin.NAMES[k], el('small', {}, about[k])), look.style === k && check()))];
+  },
+  tint: () => [
+    chevron(() => open('menu')),
+    el('h1', {}, 'Couleur des menus'),
+    ...Object.entries(MENUS).map(([k, [name, about]]) => el('button', { type: 'button', class: 'item pick', 'aria-pressed': String(look.menu === k), onclick: () => { dress({ menu: k }); draw(true); } },
+      el('span', { class: 'drop ' + k, 'aria-hidden': 'true' }, el('i')), el('b', {}, name, el('small', {}, about)), look.menu === k && check()))],
   list: () => {
     const rows = el('div'), tabs = el('div', { class: 'segments' });
     const fill = () => {
@@ -397,6 +443,24 @@ function take(p) {
   reset();
   if (running) draw(); else startSensors();
 }
+// Découpe le fond d'une bande le long de sa séparation, pour laisser voir ce qui est derrière.
+function notch(band, off) {
+  const old = band.querySelector('.under');
+  if (old) old.remove();
+  band.classList.remove('notched');
+  const p = band.querySelector('.cut .p');
+  const cut = band.querySelector('.cut'), nuage = !p && cut && cut.dataset.for === 'lahaut'; // un banc de nuages n'a pas de trait : le fond s'y fond
+  if (off || !p && !nuage) return;
+  if (!nuage) {
+  const box = p.ownerSVGElement.viewBox.baseVal, kx = cut.offsetWidth / box.width, ky = cut.offsetHeight / box.height, long = p.getTotalLength(), at = [];
+  for (let i = 0; i < 240; i++) { const q = p.getPointAtLength(long * i / 240); at.push(`${(q.x * kx).toFixed(1)}px ${(q.y * ky + cut.offsetTop).toFixed(1)}px`); }
+  band.style.setProperty('--notch', `polygon(evenodd, 0 -9px, 100% -9px, 100% 100%, 0 100%, 0 -9px, ${at.join(', ')}, ${at[0]}, 0 -9px)`);
+  }
+  const under = el('span', { class: 'under' });
+  under.style.background = band.style.background;
+  band.prepend(under);
+  band.classList.add('notched');
+}
 // La bande touchée s'étend et pousse les autres dehors ; au retour, le même film à l'envers.
 function stretch(band, back) {
   busy = true;
@@ -415,33 +479,62 @@ function stretch(band, back) {
   nameIt(byId(band.dataset.id));
   const goal = H - $('qname').getBoundingClientRect().bottom, a = n.getBoundingClientRect();
   // Taille finale du nombre, sans attendre la fin de sa propre transition.
-  const z = width($('num').textContent), big = parseFloat(getComputedStyle($('num')).fontSize) * z / parseFloat(getComputedStyle(n).fontSize);
+  const z = width($('num').textContent), big = parseFloat(getComputedStyle($('num')).fontSize) / parseFloat(getComputedStyle(n).fontSize);
   const box = $('num').getBoundingClientRect(), dy = box.top + box.height / 2 - (a.top + a.height / 2 + H - band.getBoundingClientRect().bottom - (goal - pad));
-  const dx = innerWidth / 2 - .0225 * parseFloat(getComputedStyle($('num')).fontSize) * z - (a.left + a.width / 2), // même retrait que #num, dont les chiffres sont serrés
-     o = { easing: 'cubic-bezier(.35, .75, .15, 1)', direction: back ? 'reverse' : 'normal' }, ms = 620;
-  const from = band.style.background, moves = all.map(b => {
+  const dx = innerWidth / 2 + parseFloat(getComputedStyle($('num')).textIndent) / 2 * z - (a.left + a.width / 2), // même retrait que #num, dont les chiffres sont serrés
+     [ms, easing] = Passage.FLY[Skin.name], o = { easing, direction: back ? 'reverse' : 'normal' };
+  if (!calm.matches) Passage.flair(Skin.name, back);
+  // Un nombre penché (Manga) se déplace dans son propre repère : on redresse le trajet.
+  const lean = (parseFloat(getComputedStyle(n).rotate) || 0) * Math.PI / 180, ax = dx * Math.cos(lean) + dy * Math.sin(lean), ay = dy * Math.cos(lean) - dx * Math.sin(lean);
+  // Les séparations dessinées restent collées aux bords qui bougent, et ne quittent l'écran qu'avec eux.
+  const edge = b => { const c = b && b.querySelector('.cut'); return c ? [c.offsetTop, c.offsetHeight] : [0, 0]; }, spot = all.indexOf(band);
+  const up = spot ? Math.max(0, edge(band)[0] + edge(band)[1]) : 0, low = Math.max(0, -edge(all[spot + 1])[0]);
+  // La bande touchée devient une fenêtre sur le décor de la flèche ; ses voisines passent devant, découpées par leur séparation.
+  const own = Styles.all[Skin.name] || {}, pane = ['manga', 'estampe', 'maillot', 'lahaut'].includes(Skin.name) || !!own.pane, sky = $('qbg').style.background, next = all[spot + 1];
+  // Sous une séparation découpée, la fenêtre continue jusqu'au trait.
+  const nuages = Skin.name === 'lahaut', under = pane && next && next.querySelector('.cut .p') ? edge(next)[1] : nuages && next ? 72 : 0;
+  // Cassette : la bande du dessus sort tout entière, cachée derrière la fiche qui monte.
+  const [out, gap, lean2] = spot && own.leave ? own.leave(all[spot - 1], spot) : [0, 0, 0];
+  if (pane) { document.body.classList.add('pane'); band.classList.add('open'); if (next) notch(next); }
+  const dessus = nuages && spot ? all[spot - 1] : null; if (dessus) { notch(dessus); dessus.classList.add('dessus'); }
+  const from = pane ? 'transparent' : band.style.background, moves = all.map(b => {
     const t = parseFloat(b.style.top), h = parseFloat(b.style.height);
-    return b === band ? play(b, { top: [t + '%', '0%'], height: [h + '%', '100%'], background: [from, $('qbg').style.background], zIndex: [1, 1] }, ms, o)
-      : play(b, { top: [t + '%', (t < at ? t - at : t + 100 - end) + '%'] }, ms, o);
+    return b === band ? play(b, { top: [t + '%', `calc(0% - ${up}px)`], height: [`calc(${h}% + ${under}px)`, `calc(100% + ${up + low + under}px)`], background: [from, pane ? from : sky] }, ms, o)
+      : play(b, { top: [t + '%', t < at ? `calc(${t - at}% - ${up + out}px)` : `calc(${t + 100 - end}% + ${low}px)`] }, ms, o);
   });
   if (pressed !== 'none') moves.push(play(inner, { scale: [pressed, 1] }, 200, { easing: 'ease-out' }));
-  moves.push(play(inner, { bottom: [pad + 'px', goal + 'px'] }, ms, o));
-  moves.push(play(n, { transform: ['none', `translate(${dx}px, ${dy}px) scale(${big})`] }, ms, o));
+  moves.push(play(inner, { bottom: [pad + under + 'px', goal + low + under + 'px'] }, ms, o));
+  moves.push(play(n, { transform: ['none', `translate(${ax}px, ${ay}px) ${scale($('num').textContent, big)}`] }, ms, o));
   band.querySelectorAll('.side, .km').forEach(x => moves.push(play(x, { opacity: [1, 0, 0, 0] }, ms, o)));
   // Le choix est la page de gauche, la flèche celle de droite : ce qui leur est propre glisse dans ce sens.
   moves.push(play($('top'), { opacity: [1, 0, 0], transform: ['none', 'translateX(-60vw)'] }, ms, o));
   const text = band.querySelector('.label'), same = Math.abs(text.offsetHeight - $('qname').offsetHeight) < 1 && $('qname').firstChild.style.fontSize === getComputedStyle(text.firstChild).fontSize;
   if (same) $('qname').style.visibility = 'hidden';
-  else moves.push(play(text, { opacity: [1, 0] }, ms, o), play($('qname'), { opacity: [0, 1], transform: [`translateY(${text.getBoundingClientRect().bottom - $('qname').getBoundingClientRect().bottom}px)`, 'none'] }, ms, o));
-  [...q.children].filter(x => !['qbg', 'num', 'qname'].includes(x.id)).forEach(x => moves.push(play(x, { opacity: [0, x.id === 'arrow' ? x.style.opacity || 1 : 1], transform: ['translateX(60vw)', 'none'] }, ms, o)));
+  else moves.push(play(text, { opacity: [1, 0, 0] }, ms, o), play($('qname'), { opacity: [0, 0, 1], transform: [`translateY(${text.getBoundingClientRect().bottom - $('qname').getBoundingClientRect().bottom}px)`, 'none'] }, ms, o));
+  [...q.children].filter(x => !['qbg', 'num', 'qname', 'deco'].includes(x.id)).forEach(x => moves.push(play(x, { opacity: [0, 0, x.id === 'arrow' ? x.style.opacity || 1 : 1], transform: ['translateX(60vw)', 'none'] }, ms, o)));
+  if (out) { const cut = y => `polygon(-9px -40px, 110% -40px, 110% calc(100% + ${y + lean2}px), -9px calc(100% + ${y - lean2}px))`; moves.push(play(all[spot - 1], { clipPath: [cut(0), cut(gap + out)] }, ms, o)); }
+  if (pane) { moves.push(play(band, { opacity: [1, 0, 0] }, ms, { ...o, pseudoElement: '::before' })); band.querySelectorAll('.ciel, .vue').forEach(x => moves.push(play(x, { opacity: [1, 0, 0] }, ms, o))); }
+  // Le décor ne glisse pas comme un texte : la mer monte, la rue fonce vers toi, le tissu se tend.
+  const stage = { estampe: { opacity: [0, 1, 1] }, manga: { transform: ['scale(1.7)', 'none'], opacity: [0, 1, 1, 1] }, maillot: { opacity: [0, 0, 1] } }[Skin.name];
+  if (stage && $('deco')) moves.push(play($('deco'), stage, ms, o));
+  // Son banc de nuages se dissipe sur place au lieu de monter avec elle.
+  if (nuages && spot) moves.push(play(band.querySelector('.cut'), { opacity: [1, 0, 0], offset: [0, .3, 1] }, ms, { ...o, easing: 'linear' }));
+  // Là-haut : les tours et leur mer de nuages montent du bas et y restent ; au retour, elles y redescendent.
+  if (Skin.name === 'lahaut') [['.fond', '44vh'], ['.devant', '18vh'], ['.brume', '18vh'], ['.astre', '9vh']].forEach(([c, y]) => moves.push(play($('deco').querySelector(c), { translate: ['0 ' + y, '0 0'], opacity: [0, 1, 1] }, ms, o)));
+  if (Skin.name === 'estampe') $('deco').querySelectorAll(':scope > :is(.es-cote, .es-bande, .barque, .es-vague, .es-fond)').forEach(x => moves.push(play(x, { translate: ['0 46vh', '0 0'] }, ms, o)));
   Promise.all(moves.map(x => x.finished)).catch(() => {}).then(() => {
     q.classList.remove('flying');
     $('qname').style.visibility = '';
     show(back ? 'choose' : 'quest');
     moves.forEach(x => x.cancel());
     inner.style.scale = inner.style.transition = '';
-    document.body.classList.remove('busy');
+    document.body.classList.remove('busy', 'pane');
+    band.classList.remove('open');
+    if (next) notch(next, true);
+    if (dessus) { notch(dessus, true); dessus.classList.remove('dessus'); }
     busy = false;
+    // Le décor entre en scène une fois le nombre posé.
+    if (!back && !calm.matches) { q.classList.add('landed'); setTimeout(() => q.classList.remove('landed'), 900); }
     tick();
     paint(0);
   });
@@ -452,12 +545,20 @@ function pick(p, band) {
   was = 'quest';
   counts.forEach((c, id) => { if (id !== p.id) counts.delete(id); });
   tickQuest();
-  put($('hint'), advice());
+  guide();
   keepAwake();
   stretch(band, false);
 }
+// Le décor plein de Pixel sort d'abord : il cacherait le nombre pendant son retour.
 function goBack() {
   if (busy) return;
+  if (calm.matches || Skin.name !== 'pixel') return comeBack();
+  busy = true;
+  document.body.classList.add('busy');
+  $('quest').classList.add('leaving');
+  setTimeout(() => { busy = false; document.body.classList.remove('busy'); $('quest').classList.remove('leaving'); comeBack(); }, 170);
+}
+function comeBack() {
   const p = byId(state.current), g = ghost();
   state.current = null;
   arrived = false;
@@ -469,7 +570,7 @@ function goBack() {
   keepAwake();
   draw(true);
   const band = [...$('bands').children].find(b => b.dataset.id === p.id);
-  if (band && !$('choose').hidden) stretch(band, true); else melt(g);
+  if (band && !$('choose').hidden) stretch(band, true); else melt(g, { back: true });
 }
 $('back').addEventListener('click', goBack);
 // Un glissement du doigt vers la droite ramène aussi à la page des lieux.
@@ -479,7 +580,7 @@ $('quest').addEventListener('touchend', e => {
   if (!touch || page) return;
   const t = e.changedTouches[0], dx = t.clientX - touch.x, dy = Math.abs(t.clientY - touch.y);
   touch = null;
-  if (dx > 70 && dy < dx / 2) goBack();
+  if (dx > 70 && dy < dx / 2) { if (!busy) sound('back'); goBack(); }
 }, { passive: true });
 $('more').addEventListener('click', () => { if (!busy) open('more'); });
 $('done').addEventListener('click', () => { if (!busy) leave('done'); });
@@ -494,13 +595,14 @@ function leave(mark) {
   const trio = (book.trio || []).map(byId).filter(Boolean), party = trio.length >= 3 && !calm.matches;
   if (trio.length >= 3) book.trio = [];
   say(trio.length >= 3 ? 'Trois lieux découverts' : mark === 'done' ? 'Quête terminée' : 'Quête passée');
-  if (!party) { save(); reset(); return draw(); }
+  if (!party) { if (mark === 'done') sound(trio.length >= 3 ? 'party' : 'done'); save(); reset(); return draw(); }
+  if (look.son) Son.party(Skin.name);
   // Trois lieux terminés, même en plusieurs jours : la fête, puis les trois suivants dessous.
   state.current = p.id;
   busy = true;
   document.body.classList.add('busy');
   save();
-  Fete.run({ trio, score: count('done'), total: pool().length }, () => {
+  Fete.run({ trio, score: count('done'), total: pool().length, skip: Son.hush, screen: current }, () => {
     busy = false;
     document.body.classList.remove('busy');
     state.current = null;
@@ -669,7 +771,7 @@ function tickChoose() {
     if (moved) offset = 0;
     if (!picks || moved) {
       const all = todo().map(p => [Geo.distance(me, p), p]).sort((a, b) => a[0] - b[0]);
-      // Seulement la région où tu es : à Tokyo, « 3 autres » ne va pas jusqu'à Kyoto.
+      // Seulement la région où tu es : « 3 autres » ne propose jamais une autre ville.
       const region = all.filter(x => x[0] < 50000), list = (region.length ? region : all).map(x => x[1]);
       if (offset >= list.length) offset = 0;
       picks = list.slice(offset, offset + 3);
@@ -694,7 +796,7 @@ function tickChoose() {
       buildBands();
       show('choose');
       if (g) paint(0);
-      melt(g);
+      melt(g, { big: false });
     }
   }
   if (box === 'bands') picks.forEach((p, i) => { track(p); put($('bands').children[i].querySelector('.dir'), whereTo(p)); });
@@ -715,7 +817,7 @@ function buildBands() {
   $('top').replaceChildren(...[
     el('span', { class: 'score' }, `${count('done')} / ${pool().length}`),
     undo && btn('Annuler', undoLast),
-    state.test ? btn("Finir l'essai", endTest) : more && btn(more, () => { if (busy) return; const g = ghost(); offset += 3; picks = null; box = ''; tick(); paint(0); melt(g); }),
+    state.test ? btn("Finir l'essai", endTest) : more && btn(more, () => { if (busy) return; offset += 3; picks = null; box = ''; tick(); paint(0); }),
     btn('Menu', () => { if (!busy) open('menu'); })].filter(Boolean));
 }
 
@@ -725,7 +827,7 @@ function tickQuest() {
   track(p);
   const d = Geo.distance(me, p), reach = Math.max(20, Math.min(me.acc, 40)), before = arrived;
   arrived = me.acc <= 50 && d < (arrived ? reach * 1.6 : reach);
-  if (arrived && !before) say('Tu y es');
+  if (arrived && !before) { say('Tu y es'); sound('arrive'); }
 }
 // Conseil sous le nombre : seulement quand la flèche ne suffit pas.
 function advice() {
@@ -744,7 +846,7 @@ function tick() {
   if (busy) return;
   const m = mode();
   if (running && m === 'choose' && !page) tickChoose();
-  if (running && m === 'quest') { tickQuest(); put($('hint'), advice()); put($('way'), me ? whereTo(byId(state.current)) : ''); }
+  if (running && m === 'quest') { tickQuest(); guide(); put($('way'), me ? whereTo(byId(state.current)) : ''); }
   if (m === 'place' && !page) {
     const p = byId(sel);
     if (me) track(p);
@@ -780,6 +882,8 @@ function paint(dt) {
     put(b.querySelector('.km'), u === 'mètres' ? '' : 'km');
     b.style.background = rgb(heat(d));
     b.style.color = ink(d);
+    Skin.band(b, d, rgb(heat(d)), ink(d));
+    if (!i) $('top').style.setProperty('--ink', ink(d));
     if (!i) $('top').style.color = ink(d);
   });
   if (m === 'place' && !page && $('pnum')) {
@@ -793,7 +897,7 @@ function paint(dt) {
     const p = byId(state.current), d = me ? seen(p) : null, [n, u] = digits(d), h = heading(), on = me && h !== null && !arrived;
     put($('num'), n);
     put($('unit'), u);
-    $('num').style.transform = `scale(${width(n)})`;
+    $('num').style.transform = scale(n);
     // Position perdue : la dernière couleur reste.
     if (d !== null || !$('qbg').style.background) { $('qbg').style.background = rgb(heat(d === null ? 800 : d)); $('quest').style.color = ink(d === null ? 800 : d); }
     $('arrow').style.opacity = on ? 1 : 0;
@@ -802,6 +906,7 @@ function paint(dt) {
       shown = shown === null ? goal : shown + Geo.turn(goal - shown) * (1 - Math.exp(-dt / 120));
       $('arrow').firstElementChild.style.transform = `rotate(${shown.toFixed(1)}deg)`;
     }
+    Skin.quest(d === null ? 3000 : d, heat(d === null ? 800 : d), ink(d === null ? 800 : d), on ? shown : null, p.emoji, arrived);
   } else if (m !== 'quest') shown = null;
   // Le bas de l'écran déborde parfois sur iPhone : le fond de la page prend la couleur d'à côté.
   const low = !$('quest').hidden && !busy ? $('qbg') : !$('choose').hidden ? $('bands').lastElementChild : null;
@@ -825,6 +930,12 @@ document.addEventListener('pointerdown', e => {
   addEventListener('pointerup', off);
   addEventListener('pointercancel', off);
 });
+
+// iOS n'accepte le son qu'au relâchement du doigt : on écoute « click », pas « pointerdown ».
+document.addEventListener('click', e => {
+  const b = e.target.closest && e.target.closest('button, a');
+  if (b && b.id !== 'done' && !('own' in b.dataset)) sound(b.classList.contains('band') ? 'pick' : b.id === 'back' || b.classList.contains('corner') && b.id !== 'more' ? 'back' : 'tap');
+}, true);
 
 /* ---------- Démarrage ---------- */
 // Page ouverte deux fois : la plus récente fait foi.

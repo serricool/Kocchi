@@ -1,0 +1,55 @@
+/* Piscine */
+@font-face { font-family: KPiscineChiffres; src: url(piscine-chiffres.woff2); }
+@font-face { font-family: KPiscineTitre; src: url(sud-titre.woff2); }
+@font-face { font-family: KPiscineTexte; src: url(sud-texte.woff2); size-adjust: 112%; }
+[data-skin=piscine] { --carreau: linear-gradient(color-mix(in srgb, #fff 34%, transparent) 1px, transparent 1px) 50% 0 / 23px 23px, linear-gradient(90deg, color-mix(in srgb, #fff 34%, transparent) 1px, transparent 1px) 50% 0 / 23px 23px; font-family: KPiscineTexte, -apple-system, system-ui, sans-serif; }
+[data-skin=piscine] :is(b, #done, .go, .second, h1, .mid h1, .item .value) { font-family: KPiscineTitre, -apple-system, system-ui, sans-serif; font-weight: 400; letter-spacing: -.01em; }
+[data-skin=piscine] :is(#num, .big:not(.word)) { font-family: KPiscineChiffres, sans-serif; font-weight: 400; letter-spacing: 0; line-height: .8; text-indent: 0; font-variant-numeric: normal; }
+
+/* L'écran de la flèche : l'eau dessine le nombre, l'unité et la bouée ; la page garde les textes du bord. */
+[data-skin=piscine] :is(#num, #unit, .band .big) { color: transparent; } [data-skin=piscine] :is(#arrow svg, #qemo) { visibility: hidden; }
+#deco.piscine > .eau { position: absolute; left: 0; top: 0; width: 100%; height: 100%; display: block; }
+.piscine .cible { position: absolute; left: 0; top: 0; width: 0; height: 0; transition: transform .7s cubic-bezier(.4, .1, .2, 1.15), opacity .25s; }
+.piscine .ronde { position: absolute; left: -62px; top: -62px; animation: flotte 3.7s ease-in-out infinite; } .side .ronde { animation: flotte 3.7s ease-in-out infinite; }
+@keyframes flotte { 0%, 100% { translate: 0 -2px; rotate: -2.5deg; } 50% { translate: 1px 2.5px; rotate: 3deg; } }
+.flying .piscine .cible { opacity: 0; transition: none; } [data-skin=piscine] .landed .cible .ronde { animation: plonge .5s cubic-bezier(.3, 1.5, .5, 1), flotte 3.7s ease-in-out infinite; } @keyframes plonge { from { opacity: 0; scale: 1.7; } }
+[data-skin=piscine] #quest :is(#qname, #back, #done) { color: var(--encre); }
+[data-skin=piscine] #qname b { line-height: 1.16; } [data-skin=piscine] #done { font-size: 17px; }
+[data-skin=piscine] #more { color: var(--encre); font-size: 24px; } [data-skin=piscine] [data-hot=true] #more { color: #fff; }
+/* Sur le bord du bassin : le nom sur toute la largeur, le retour et « Terminé » en dessous. */
+[data-skin=piscine] #qname { left: 24px; right: 24px; width: auto; bottom: calc(var(--low) + 46px); } [data-skin=piscine] #qname.solo { bottom: calc(var(--low) + 52px); }
+[data-skin=piscine] #back { left: 10px; bottom: calc(var(--low) - 14px); margin: 0; } [data-skin=piscine] #back svg { stroke-width: 2.6; } [data-skin=piscine] #done { padding: 30px 24px calc(var(--low) + 2px) 20px; line-height: 1.25; } [data-skin=piscine] #done::after { bottom: calc(var(--low) - 11px); }
+/* Le conseil : une plaque émaillée, comme celles qui donnent la profondeur au bord d'un bassin. */
+body[data-skin=piscine] #hint { top: auto; bottom: calc(100% - var(--hb, 78vh) + 17px); }
+body[data-skin=piscine] #hint:not(:empty) { left: 50%; right: auto; translate: -50% 0; width: max-content; max-width: calc(100vw - 48px); z-index: 3; padding: 10px 17px 11px; font-size: 17.5px; line-height: 1.2; text-align: center; text-wrap: balance; color: #12307c; border-radius: 5px; background: linear-gradient(168deg, #fff 30%, #e9f1f4); box-shadow: inset 0 0 0 3px #fff, inset 0 0 0 5px #1d4aa8, 0 1px 0 #b9c8cf, 0 5px 9px rgba(4, 30, 60, .34); }
+
+/* Le choix : trois bassins, deux lignes d'eau */
+[data-skin=piscine] .band { color: var(--encre) !important; overflow: visible; } [data-skin=piscine] .band + .band { border-top: 0; }
+.bassin { display: none; } [data-skin=piscine] .bassin { display: block; position: absolute; inset: 0; width: 100%; height: 100%; } .pane .band.open .bassin { visibility: hidden; }
+[data-skin=piscine] .cut { z-index: 1; top: -12px; height: 44px; } [data-skin=piscine] .cut canvas { display: block; width: 100%; height: 100%; }
+[data-skin=piscine] .band .in { z-index: 2; left: 24px; right: 24px; bottom: 22px; scale: none; } [data-skin=piscine] .band:last-child .in { bottom: var(--low); }
+[data-skin=piscine] .band .big { font-size: min(35vw, 16.4vh); margin-left: 0; } [data-skin=piscine] .row { margin-bottom: 9px; }
+[data-skin=piscine] .km { font: 400 30px/.8 KPiscineChiffres; margin-left: 9px; }
+[data-skin=piscine] .band .label b { font-size: 20px; line-height: 1.16; } [data-skin=piscine] .band .label span { line-height: 1.2; }
+[data-skin=piscine] .side { padding-left: 4px; margin-right: -4px; } [data-skin=piscine] .side .emo { font-size: 0; display: flex; justify-content: flex-end; margin: 0 -7px 0 0; } [data-skin=piscine] .band .emo canvas { width: 73px; height: 73px; image-rendering: auto; } [data-skin=piscine] .band .dir { white-space: nowrap; font-size: 17px; }
+[data-skin=piscine] #top { left: 24px; right: 24px; color: #0f2c78 !important; font-size: 18px; } [data-skin=piscine] #top[style*="255, 255, 255"] { color: #fff !important; }
+[data-skin=piscine] :is(.band, #quest button)::after { background: #fff; } [data-skin=piscine] .band.hit::after { opacity: .14; }
+
+/* Fiches et menus : le même carrelage, dans la couleur choisie, sous une lumière d'eau immobile */
+[data-skin=piscine] .sheet::before { content: ''; position: absolute; inset: 0; background: var(--carreau), url(piscine-lumiere.webp) 0 0 / 420px; background-blend-mode: normal; mix-blend-mode: soft-light; opacity: .75; pointer-events: none; }
+[data-skin=piscine] .sheet > * { position: relative; z-index: 1; } [data-skin=piscine] .sheet > :is(.corner, .menu) { position: absolute; }
+[data-skin=piscine] .mid .big { font-size: min(46vw, 24vh); margin: 0 0 14px; } [data-skin=piscine] .mid .big small { font: 400 42px KPiscineChiffres; margin-left: 10px; } [data-skin=piscine] .mid .big.word { font: 400 min(17vw, 10vh)/1.05 KPiscineTitre; letter-spacing: -.05em; } [data-skin=piscine] .mid h1:not(.word) { font-size: 28px; line-height: 1.16; }
+[data-skin=piscine] :is(.go, .second) { font-size: 20px; } [data-skin=piscine] :is(.go, .second)::before { content: ''; position: absolute; left: 0; right: 0; top: 0; height: 9px; background: repeating-linear-gradient(90deg, color-mix(in srgb, currentColor 78%, transparent) 0 9px, #fff 9px 18px) 50% 0; }
+[data-skin=piscine] .page { background: linear-gradient(color-mix(in srgb, var(--menu) 25%, transparent), color-mix(in srgb, var(--menu) 78%, transparent) 38%), linear-gradient(color-mix(in srgb, #fff 62%, transparent) 1px, transparent 1px) 50% 0 / 23px 23px, linear-gradient(90deg, color-mix(in srgb, #fff 62%, transparent) 1px, transparent 1px) 50% 0 / 23px 23px, url(piscine-lumiere.webp) 0 0 / 420px, var(--menu); background-blend-mode: normal, normal, normal, soft-light, normal; } [data-skin=piscine] .page::before { background: none; }
+[data-skin=piscine] .page h1 { font-size: 32px; line-height: 1.12; letter-spacing: -.03em; padding-bottom: 20px; margin-bottom: 8px; background: repeating-linear-gradient(90deg, var(--menuink) 0 9px, #fff 9px 18px) 0 100% / 100% 9px no-repeat; }
+[data-skin=piscine] :is(.item, .page .fine, .ask) { border-top-color: transparent; } [data-skin=piscine] :is(h1 ~ .item, .page .fine, .ask) { box-shadow: 0 -1.5px 0 color-mix(in srgb, var(--menuink) 26%, transparent); } [data-skin=piscine] h1 + .item { box-shadow: none; }
+[data-skin=piscine] .page button.item { font-family: KPiscineTitre, -apple-system, system-ui, sans-serif; font-size: 16px; font-weight: 400; letter-spacing: -.01em; } [data-skin=piscine] .item .value { font-size: 15px; } [data-skin=piscine] .pick b { font-size: 17px; } [data-skin=piscine] .pick b small { font: 400 15.5px/1.25 KPiscineTexte; letter-spacing: 0; }
+[data-skin=piscine] .segments { justify-content: space-between; gap: 8px; } [data-skin=piscine] .segments button { opacity: 1; padding: 0 10px; } [data-skin=piscine] .segments button[aria-pressed=true] { font-weight: 400; color: var(--menu); background: var(--menuink); border-radius: 4px; }
+[data-skin=piscine] #note { color: #12307c; font-weight: 400; background: linear-gradient(#fff, #e9f1f4); box-shadow: inset 0 -4px 0 #1d4aa8; }
+
+/* La vignette du choix du style */
+.pick .chip.piscine { font-family: KPiscineChiffres; font-weight: 400; font-size: 47px; letter-spacing: 0; color: #0f3184; background: linear-gradient(rgba(255, 255, 255, .5) 1px, transparent 1px) 0 0 / 8px 8px, linear-gradient(90deg, rgba(255, 255, 255, .5) 1px, transparent 1px) 0 0 / 8px 8px, url(piscine-lumiere.webp) 30% 40% / 210px, #58cedc; background-blend-mode: normal, normal, soft-light, normal; }
+.pick .chip.piscine::after { content: ''; position: absolute; inset: 0; background: url(piscine-lumiere.webp) 30% 40% / 210px; mix-blend-mode: screen; opacity: .42; }
+
+@media (min-aspect-ratio: 1/2) { [data-skin=piscine] .band .big { font-size: min(31vw, 15vh); } [data-skin=piscine] .band .in { bottom: 13px; } [data-skin=piscine] .band .emo canvas { width: 54px !important; height: 54px !important; } [data-skin=piscine] .band .big { font-size: min(32vw, 15.4vh); } [data-skin=piscine] .band .label span, [data-skin=piscine] .band .dir { font-size: 16px; } [data-skin=piscine] .row { margin-bottom: 6px; } body[data-skin=piscine] #hint:not(:empty) { font-size: 16px; padding: 8px 14px 9px; } }
+@media (prefers-reduced-motion: reduce) { .piscine .ronde, .side .ronde, [data-skin=piscine] .landed .cible .ronde { animation: none; } }

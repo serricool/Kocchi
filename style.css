@@ -69,6 +69,9 @@ i { font-style: normal; }
 #back svg { display: block; width: 28px; height: 20px; margin: auto; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 #done { right: 0; bottom: 0; padding: 36px var(--side) calc(var(--low) + 1.25em) 20px; font-weight: 700; }
 .flying #qbg, .flying #num { visibility: hidden; }
+.pane #choose { z-index: 1; background: none; } .pane #bands { background: none; } .pane #qbg { visibility: visible; } .pane :is(.open, .notched) { background: none !important; }
+.busy .band { transition: none; } .busy .band::after { transition-duration: .12s; }
+.under { position: absolute; z-index: -1; inset: 0; } .notched :is(.under, .cut .p) { transition: none; } .notched .under, .notched::before { clip-path: var(--notch); } .notched .cut .p { fill: none !important; }
 
 /* Écrans de départ, d'attente et fiche d'un lieu. */
 .sheet { background: var(--ice); display: flex; flex-direction: column; overflow-y: auto; }
