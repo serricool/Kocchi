@@ -125,10 +125,10 @@ const Lahaut = (() => {
   }
   function fin(g, w, h, t, o, { out, emoji, wrap, SYS }) {
     ['objets', 'lum', 'lune', 'devant'].forEach(load);
-    const hit = [.75, 1.25, 1.75], top = 100, H = (h - top - 40) / 3, FONT = `KHautText, ${SYS}`, z = Math.min(1, H / 200, w / 390 + .06) * 176, INK = '#fff4ea';
+    const N = o.trio.length, hit = [.75, 1.25, 1.75].slice(0, N), top = 100, H = (h - top - 40) / N, FONT = `KHautText, ${SYS}`, z = Math.min(1, H / 200, w / 390 + .06) * 176, INK = '#fff4ea';
     g.globalAlpha = 1; g.drawImage(backdrop(w, h), 0, 0, w, h);
     g.fillStyle = INK; g.textAlign = 'left'; g.textBaseline = 'middle'; g.font = `400 19px ${FONT}`; g.globalAlpha = out((t - .28) / .3);
-    g.fillText(`${o.score - 3 + hit.filter(x => t >= x).length} / ${o.total}`, 28, 75);
+    g.fillText(`${o.score - o.trio.length + hit.filter(x => t >= x).length} / ${o.total}`, 28, 75);
     o.trio.forEach((p, i) => {
       const y = top + H * i, s = t - hit[i], a = out((t - .28 - i * .06) / .3), max = w - z - 38;
       g.save(); g.translate(0, y + H / 2 + 6);

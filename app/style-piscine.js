@@ -333,8 +333,8 @@ void main(){
   /* ---------- La fin : trois bouées tombent à l'eau ---------- */
   const HIT = [.75, 1.25, 1.75];
   function fin(g, w, h, t, o, { out, wrap, dice }) {
-    const petit = h < 740, sur = petit ? 76 : 92, r = petit ? 56 : 66, n = HIT.filter(x => t >= x).length, s = `${o.score - 3 + n}/${o.total}`, em = Math.min((w - 56) / large(s), petit ? 104 : 128), H = (h - sur - em * .8 - (petit ? 112 : 150)) / 3, y = i => sur + em * .8 + 22 + H * (i + .5), x = i => i % 2 ? w - r - 26 : r + 26, T = temps();
-    const chocs = HIT.map((a, i) => [x(i), y(i), t - a, t > a && t - a < 2.4 ? 3.4 * Math.exp(-(t - a) * 1.4) * smooth(0, .06, t - a) : 0]), pas = n ? t - HIT[n - 1] : 1, B = BASSIN.froid;
+    const petit = h < 740, sur = petit ? 76 : 92, r = petit ? 56 : 66, N = o.trio.length, n = HIT.slice(0, N).filter(x => t >= x).length, s = `${o.score - o.trio.length + n}/${o.total}`, em = Math.min((w - 56) / large(s), petit ? 104 : 128), H = (h - sur - em * .8 - (petit ? 112 : 150)) / N, y = i => sur + em * .8 + 22 + H * (i + .5), x = i => i % 2 ? w - r - 26 : r + 26, T = temps();
+    const chocs = HIT.slice(0, N).map((a, i) => [x(i), y(i), t - a, t > a && t - a < 2.4 ? 3.4 * Math.exp(-(t - a) * 1.4) * smooth(0, .06, t - a) : 0]), pas = n ? t - HIT[n - 1] : 1, B = BASSIN.froid;
     const noms = o.trio.map((p, i) => { const a = i % 2 ? 24 : 2 * r + 46, m = w - 2 * r - 70; let z = petit ? 20 : 22, l; do { g.font = `400 ${z}px ${TITRE}`; l = wrap(g, p.name, m); } while ((l.length > 2 || l.some(k => g.measureText(k).width > m)) && --z > 11); return { p, a, z, l, m: Math.max(...l.map(k => g.measureText(k).width)) }; });
     if (prete) { const e = { w, h, y0: 0, temps: T, ton: bassin(900), num: { t: s, x: w / 2, y: sur + em * .4, em: em * (1 + .07 * Math.max(0, 1 - pas / .22)) }, ondes: chocs, calme: noms.map((q, i) => [i % 2 ? -40 : q.a - 6, y(i) - 30, i % 2 ? q.a + q.m + 6 : w + 40, y(i) + 30]) }; if (G) { const [c, a, b, W, K] = peint(e); g.drawImage(c, a, b, W, K, 0, 0, w, h); } else simple(g, e); } else { g.fillStyle = css(B.c[0]); g.fillRect(0, 0, w, h); }
     g.textAlign = 'left'; g.textBaseline = 'alphabetic';
@@ -344,7 +344,7 @@ void main(){
       ombre(g, x(i) + r * (.12 + chute * .7), y(i) + r * (.22 + chute * 1.3), r * (1 + chute * .2), .32 * (1 - chute * .6)); g.save(); g.globalAlpha = clamp(q * 4); g.translate(X, Y); g.scale(z2, z2); g.save(); g.drawImage(c, -c.t / 2, -c.t / 2, c.t, c.t); g.restore(); g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = '#000'; g.font = `${r * .82}px ${SYS}`; g.fillText(p.emoji, 0, r * .05); g.restore();
       if (k > 0 && k < .75) { const j = dice(31 + i * 7); for (let e = 0; e < 26; e++) { const an = j() * TAU, v = 70 + j() * 130, R = r * .9 + v * k * (1.4 - k), y2 = -190 * k * (.4 + j()) + 420 * k * k, f = (1 - k / .75), d = (1.6 + j() * 3.4) * f; const u = x(i) + Math.cos(an) * R, m = y(i) + Math.sin(an) * R * .8 + y2 * .5; g.fillStyle = 'rgba(8,80,120,.22)'; g.beginPath(); g.arc(u + 1.5, m + 2.5, d, 0, TAU); g.fill(); g.fillStyle = e % 3 ? '#fff' : '#c9f6fb'; g.beginPath(); g.arc(u, m, d, 0, TAU); g.fill(); } }
     });
-    const a = out((t - 2.15) / .4); if (a > 0) { g.globalAlpha = a; g.textAlign = 'center'; g.textBaseline = 'alphabetic'; g.fillStyle = css(B.encre); g.font = `400 ${petit ? 24 : 28}px ${TITRE}`; Langues.fit(g, Langues.t('endDay'), w - 40); g.fillText(Langues.t('endDay'), w / 2, h - (petit ? 44 : 66) + (1 - a) * 14); g.globalAlpha = 1; }
+    const a = out((t - HIT[N - 1] - .4) / .4); if (a > 0) { g.globalAlpha = a; g.textAlign = 'center'; g.textBaseline = 'alphabetic'; g.fillStyle = css(B.encre); g.font = `400 ${petit ? 24 : 28}px ${TITRE}`; Langues.fit(g, Langues.t('endDay'), w - 40); g.fillText(Langues.t('endDay'), w / 2, h - (petit ? 44 : 66) + (1 - a) * 14); g.globalAlpha = 1; }
   }
 
   /* ---------- Passages : une ligne d'eau traverse l'écran, la page suivante se découvre derrière elle ---------- */

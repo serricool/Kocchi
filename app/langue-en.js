@@ -20,7 +20,7 @@ Langues.add('en', {
   tabTodo: 'To do', tabDone: 'Done', tabSkip: 'Skipped', search: 'Search', searchPlace: 'Search for a place', noMatch: 'No place found', nothing: 'Nothing here',
   goThere: 'Take me there', reopen: 'Put back on the list', already: 'Already done', skip: 'Skip this place', maps: 'Open in Google Maps',
   others: ['1 more', '{n} more'], nearest: 'Nearest', cancel: 'Cancel', undo: 'Undo', undoLast: 'Undo the last one',
-  found: ['place discovered', 'places discovered'], skippedAre: 'Skipped quests are under Places.', allDone: 'You’ve done them all.',
+  found: ['place discovered', 'places discovered'], skippedAre: 'Skipped quests are under Places.', allDone: ['Your list is complete.', 'You’ve done them all.'],
   kmAway: 'kilometres to your nearest place', meanwhile: 'In the meantime, try the arrow where you are.', testsShort: '3 test quests',
   saidThree: 'Three places discovered', saidDone: 'Quest complete', saidSkip: 'Quest skipped', saidHere: 'You’re here',
   newVersion: 'New version available', update: 'Update', updating: 'Updating…',
@@ -40,5 +40,5 @@ Langues.add('en', {
   styles: { chiffre: ['The number', 'The original'], pixel: ['Pixel', 'A traveller on the way'], manga: ['Manga', 'The city in ink'], lahaut: ['Up high', 'Towers and clouds'], maillot: ['Football shirt', 'Printed on the back'], estampe: ['Woodblock', 'Sun, Fuji and sea'],
     hi8: ['Camcorder', 'The street on Hi8 tape'], cassette: ['Cassette', 'Labelled in marker pen'], neon: ['Neon', 'A sign in the rain'], sud: ['Due south', 'The beach at sunset'], compteur: ['Dashboard', 'From an old car'], piscine: ['Pool', 'Mosaic tiles and floats'] },
   colours: { kocchi: ['Kocchi!', 'Red, white, yellow'], soleil: ['Sunshine', 'Yellow, plum, red'], mandarine: ['Tangerine', 'Orange, aubergine, violet'], flamant: ['Flamingo', 'Hot pink, burgundy, blue'], pomme: ['Apple', 'Bright green, pine, fuchsia'], lagon: ['Lagoon', 'Turquoise and midnight'], azur: ['Azure', 'Sky blue, navy, orange'], cobalt: ['Cobalt', 'True blue and yellow'], violette: ['Violet', 'Bright violet and lemon'], prune: ['Plum', 'Deep purple and gold'], foret: ['Forest', 'Deep green and peach'] },
-  endPlaces: 'PLACES FOUND', endOf: 'out of {n}', endRoad: 'Safe travels!', endLights: 'Every light is on', endDay: 'Have a lovely day!', endWell: 'NICE ONE', endCount: ['{n} place found, {score} out of {total}', '{n} places found, {score} out of {total}']
+  endPlaces: ['PLACE FOUND', 'PLACES FOUND'], endOf: 'out of {n}', endRoad: 'Safe travels!', endLights: ['The light is on', 'Every light is on'], endDay: 'Have a lovely day!', endWell: 'NICE ONE', endCount: ['{n} place found, {score} out of {total}', '{n} places found, {score} out of {total}']
 });

@@ -20,7 +20,7 @@ Langues.add('de', {
   tabTodo: 'Offen', tabDone: 'Erledigt', tabSkip: 'Übersprungen', search: 'Suchen', searchPlace: 'Ort suchen', noMatch: 'Kein Ort gefunden', nothing: 'Hier ist nichts',
   goThere: 'Bring mich hin', reopen: 'Wieder auf die Liste', already: 'Schon erledigt', skip: 'Diesen Ort überspringen', maps: 'In Google Maps öffnen',
   others: ['1 weiterer', '{n} weitere'], nearest: 'Am nächsten', cancel: 'Abbrechen', undo: 'Rückgängig', undoLast: 'Letzte Quest rückgängig',
-  found: ['Ort entdeckt', 'Orte entdeckt'], skippedAre: 'Übersprungene Quests findest du unter „Orte“.', allDone: 'Du hast alle geschafft.',
+  found: ['Ort entdeckt', 'Orte entdeckt'], skippedAre: 'Übersprungene Quests findest du unter „Orte“.', allDone: ['Deine Liste ist geschafft.', 'Du hast alle geschafft.'],
   kmAway: 'Kilometer bis zu deinem nächsten Ort', meanwhile: 'Probier den Pfeil solange da aus, wo du gerade bist.', testsShort: '3 Testquests',
   saidThree: 'Drei Orte entdeckt', saidDone: 'Quest geschafft', saidSkip: 'Quest übersprungen', saidHere: 'Du bist da',
   newVersion: 'Neue Version verfügbar', update: 'Aktualisieren', updating: 'Wird aktualisiert…',
@@ -40,5 +40,5 @@ Langues.add('de', {
   styles: { chiffre: ['Die Zahl', 'Das Original'], pixel: ['Pixel', 'Ein Reisender unterwegs'], manga: ['Manga', 'Die Stadt in Tusche'], lahaut: ['Ganz oben', 'Türme und Wolken'], maillot: ['Trikot', 'Hinten beflockt'], estampe: ['Holzschnitt', 'Sonne, Fuji und Meer'],
     hi8: ['Camcorder', 'Die Straße auf Hi8'], cassette: ['Kassette', 'Mit Filzstift beschriftet'], neon: ['Neon', 'Ein Schild im Regen'], sud: ['Ab in den Süden', 'Strand bei Sonnenuntergang'], compteur: ['Tacho', 'Aus einem alten Auto'], piscine: ['Pool', 'Mosaik und Schwimmringe'] },
   colours: { kocchi: ['Kocchi!', 'Rot, Weiß, Gelb'], soleil: ['Sonne', 'Gelb, Pflaume, Rot'], mandarine: ['Mandarine', 'Orange, Aubergine, Violett'], flamant: ['Flamingo', 'Knallpink, Bordeaux, Blau'], pomme: ['Apfel', 'Knallgrün, Tanne, Fuchsia'], lagon: ['Lagune', 'Türkis und Nachtblau'], azur: ['Azur', 'Himmelblau, Marine, Orange'], cobalt: ['Kobalt', 'Kräftiges Blau und Gelb'], violette: ['Veilchen', 'Leuchtviolett und Zitrone'], prune: ['Pflaume', 'Tiefes Lila und Gold'], foret: ['Wald', 'Tiefgrün und Pfirsich'] },
-  endPlaces: 'ORTE GEFUNDEN', endOf: 'von {n}', endRoad: 'Gute Fahrt!', endLights: 'Alle Lämpchen leuchten', endDay: 'Schönen Tag noch!', endWell: 'STARK!', endCount: ['{n} Ort gefunden, {score} von {total}', '{n} Orte gefunden, {score} von {total}']
+  endPlaces: ['ORT GEFUNDEN', 'ORTE GEFUNDEN'], endOf: 'von {n}', endRoad: 'Gute Fahrt!', endLights: ['Das Lämpchen leuchtet', 'Alle Lämpchen leuchten'], endDay: 'Schönen Tag noch!', endWell: 'STARK!', endCount: ['{n} Ort gefunden, {score} von {total}', '{n} Orte gefunden, {score} von {total}']
 });

@@ -20,7 +20,7 @@ Langues.add('pt', {
   tabTodo: 'Por fazer', tabDone: 'Feitos', tabSkip: 'Saltados', search: 'Procurar', searchPlace: 'Procurar um sítio', noMatch: 'Nenhum sítio encontrado', nothing: 'Nada por aqui',
   goThere: 'Vamos lá', reopen: 'Voltar a pôr na lista', already: 'Já está feito', skip: 'Saltar este sítio', maps: 'Abrir no Google Maps',
   others: ['Outro', 'Outros {n}'], nearest: 'Mais perto', cancel: 'Cancelar', undo: 'Desfazer', undoLast: 'Desfazer o último',
-  found: ['sítio descoberto', 'sítios descobertos'], skippedAre: 'As missões saltadas estão em Sítios.', allDone: 'Já os fizeste todos.',
+  found: ['sítio descoberto', 'sítios descobertos'], skippedAre: 'As missões saltadas estão em Sítios.', allDone: ['A tua lista está completa.', 'Já os fizeste todos.'],
   kmAway: 'quilómetros até ao teu sítio mais próximo', meanwhile: 'Entretanto, experimenta a seta aí onde estás.', testsShort: '3 missões de teste',
   saidThree: 'Três sítios descobertos', saidDone: 'Missão cumprida', saidSkip: 'Missão saltada', saidHere: 'Chegaste',
   newVersion: 'Nova versão disponível', update: 'Atualizar', updating: 'A atualizar…',
@@ -40,5 +40,5 @@ Langues.add('pt', {
   styles: { chiffre: ['O número', 'O original'], pixel: ['Píxel', 'Um viajante a caminho'], manga: ['Manga', 'A cidade a tinta-da-china'], lahaut: ['Lá em cima', 'Torres e nuvens'], maillot: ['Camisola', 'O nome nas costas'], estampe: ['Gravura japonesa', 'Sol, Fuji e mar'],
     hi8: ['Câmara de vídeo', 'A rua em fita Hi8'], cassette: ['Cassete', 'Escrita a marcador'], neon: ['Néon', 'Um letreiro à chuva'], sud: ['Rumo ao sul', 'A praia ao pôr do sol'], compteur: ['Conta-quilómetros', 'Um painel antigo'], piscine: ['Piscina', 'Mosaico e boias'] },
   colours: { kocchi: ['Kocchi!', 'Vermelho, branco, amarelo'], soleil: ['Sol', 'Amarelo, ameixa, vermelho'], mandarine: ['Tangerina', 'Laranja, beringela, violeta'], flamant: ['Flamingo', 'Rosa-choque, bordô, azul'], pomme: ['Maçã', 'Verde vivo, pinheiro, fúcsia'], lagon: ['Lagoa', 'Turquesa e azul-noite'], azur: ['Azul-celeste', 'Azul-céu, marinho, laranja'], cobalt: ['Cobalto', 'Azul forte e amarelo'], violette: ['Violeta', 'Violeta vivo e limão'], prune: ['Ameixa', 'Roxo intenso e dourado'], foret: ['Floresta', 'Verde-escuro e pêssego'] },
-  endPlaces: 'SÍTIOS ENCONTRADOS', endOf: 'de {n}', endRoad: 'Boa viagem!', endLights: 'Todas as luzes acesas', endDay: 'Bom resto de dia!', endWell: 'MUITO BEM', endCount: ['{n} sítio encontrado, {score} de {total}', '{n} sítios encontrados, {score} de {total}']
+  endPlaces: ['SÍTIO ENCONTRADO', 'SÍTIOS ENCONTRADOS'], endOf: 'de {n}', endRoad: 'Boa viagem!', endLights: ['A luz está acesa', 'Todas as luzes acesas'], endDay: 'Bom resto de dia!', endWell: 'MUITO BEM', endCount: ['{n} sítio encontrado, {score} de {total}', '{n} sítios encontrados, {score} de {total}']
 });

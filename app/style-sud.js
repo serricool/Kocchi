@@ -173,6 +173,8 @@
   // Pour chaque planche : sa place dans l'image, sa place sur la plage, le milieu de l'emoji et du nom, les couleurs du nom.
   const PLANCHE = [{ s: [0, 0, 207, 685], x: 0, y: 389.5, c: '#fff8ee', o: 'rgba(150,20,50,.55)', k: 53 }, { s: [214, 0, 211, 710], x: 142.5, y: 392.5, c: '#5a1236', o: 'rgba(255,226,150,.6)', k: 52.500 }, { s: [428, 0, 206, 686], x: 287, y: 389.5, c: '#fff8ee', o: 'rgba(8,70,60,.55)', k: 49.500 }];
   const HIT = [.75, 1.25, 1.75];
+  // Un seul lieu : la planche du milieu. Deux : celles des côtés, rapprochées.
+  const RANG = [0, [PLANCHE[1]], [{ ...PLANCHE[0], x: 45 }, { ...PLANCHE[2], x: 242 }], PLANCHE];
   let film = null, clean = 0;
   // Le nom sur la planche : une à quatre lignes, la plus grande taille possible, jamais coupé (un mot trop long est resserré).
   function lignes(g, name, w, h, SYS) {
@@ -190,20 +192,20 @@
       g.save(); g.translate(ox, oy); g.scale(k, k); if (pic.fin) g.drawImage(pic.fin, 0, 425, 390, 419); g.restore();
       const n = hex(TON.nuit[2]), v = g.createLinearGradient(0, h * .84, 0, h); v.addColorStop(0, rgba(n, 0)); v.addColorStop(1, rgba(n, .82)); g.fillStyle = v; g.fillRect(0, h * .84, w, h * .16);
     });
-    const planches = o.trio.map((t, i) => {
-      const P = PLANCHE[i], [sx, sy, sw, sh] = P.s, u = k * z, c = mk(sw / 2 * u, sh / 2 * u), g = c.getContext('2d'); g.scale(u, u); if (pic.planches) g.drawImage(pic.planches, sx, sy, sw, sh, 0, 0, sw / 2, sh / 2);
-      const tilt = [-.055, 0, .06][i]; g.translate(P.k, 175); g.rotate(tilt);
+    const rang = RANG[o.trio.length], planches = o.trio.map((t, i) => {
+      const P = rang[i], bord = PLANCHE.findIndex(q => q.c === P.c && q.k === P.k), [sx, sy, sw, sh] = P.s, u = k * z, c = mk(sw / 2 * u, sh / 2 * u), g = c.getContext('2d'); g.scale(u, u); if (pic.planches) g.drawImage(pic.planches, sx, sy, sw, sh, 0, 0, sw / 2, sh / 2);
+      const tilt = [-.055, 0, .06][bord]; g.translate(P.k, 175); g.rotate(tilt);
       // L'emoji sur une pastille claire, comme un autocollant de surfeur.
       g.fillStyle = 'rgba(60,8,40,.22)'; g.beginPath(); g.arc(1.5, -69, 27, 0, 7); g.fill(); g.fillStyle = '#fff8ee'; g.beginPath(); g.arc(0, -71, 27, 0, 7); g.fill(); emoji(g, t.emoji, 0, -71, 34);
       const { size, l } = lignes(g, t.name, 80, 94, SYS); g.textAlign = 'center'; g.textBaseline = 'alphabetic'; g.fillStyle = P.c; g.lineJoin = 'round'; g.strokeStyle = P.o; g.lineWidth = 3;
       l.forEach((x, j) => { const y = 14 + (j - (l.length - 1) / 2) * size * 1.12 + size * .35; g.strokeText(x, 0, y, 82); g.fillText(x, 0, y, 82); });
       return c;
     });
-    return { w, h, k, ox, oy, fond, ciel, plage, planches, full: !!(pic.fin && pic.planches && pic.nuages), key: o.trio.map(t => t.name).join() };
+    return { w, h, k, ox, oy, fond, ciel, plage, rang, planches, full: !!(pic.fin && pic.planches && pic.nuages), key: o.trio.map(t => t.name).join() };
   }
   // Une planche tombe, se plante, vibre puis se tient droite ; le sable saute à son pied.
   function plante(g, i, s) {
-    const P = PLANCHE[i], c = film.planches[i], W = P.s[2] / 2, H = P.s[3] / 2, pied = P.y + H - 9; if (s < -.3) return;
+    const P = film.rang[i], c = film.planches[i], W = P.s[2] / 2, H = P.s[3] / 2, pied = P.y + H - 9; if (s < -.3) return;
     const chute = s < 0 ? 1 - ((s + .3) / .3) ** 2 : 0, vibre = s > 0 ? Math.exp(-s * 5.5) * Math.sin(s * 34) * .05 * (i % 2 ? -1 : 1) : 0, tasse = s > 0 ? 1 - Math.exp(-s * 16) * .05 : 1;
     // Son ombre s'allonge vers nous : le soleil est derrière.
     g.save(); g.globalAlpha = .42 * (1 - chute); g.fillStyle = '#7a1a58'; g.translate(P.x + W / 2, pied); g.beginPath(); g.ellipse(0, 3, 34, 6, 0, 0, 7); g.fill(); g.restore();
@@ -225,12 +227,12 @@
     g.drawImage(f.plage, 0, 0, w, h);
     g.save(); g.translate(f.ox, f.oy); g.scale(k, k);
     if (pic['objets-chaud']) { const [x, y, W, H, , , L, A] = COUPE.voile; g.save(); g.translate(117 + t * 3, 518); g.rotate(Math.sin(t * 1.3) * .02); g.drawImage(pic['objets-chaud'], x, y, W, H, -L / 2 * .8, -A * .8, L * .8, A * .8); g.restore(); }
-    [0, 2, 1].forEach(i => plante(g, i, t - HIT[i])); g.restore();
+    [0, 2, 1].filter(i => i < o.trio.length).forEach(i => plante(g, i, t - HIT[i])); g.restore();
     // Le titre tombe avec le début, le compte avance d'un cran à chaque planche.
-    const hit = HIT.filter(x => t >= x).length, last = hit ? t - HIT[hit - 1] : 9, a = out(clamp((t - .12) / .42)), pop = hit === 3 && last < .4 ? 1 + .07 * Math.sin(last / .4 * Math.PI) : 1, enc = TON.encre[2];
+    const N = o.trio.length, hit = HIT.slice(0, N).filter(x => t >= x).length, last = hit ? t - HIT[hit - 1] : 9, a = out(clamp((t - .12) / .42)), pop = hit === N && last < .4 ? 1 + .07 * Math.sin(last / .4 * Math.PI) : 1, enc = TON.encre[2];
     g.save(); g.textAlign = 'center'; g.textBaseline = 'alphabetic'; g.lineJoin = 'round'; g.globalAlpha = clamp(t / .25);
     const bravo = Langues.t('endWell'), T = Math.min(88 * w / 390, h * .115), y0 = h * .212; g.translate(w / 2, y0 - (1 - a) * h * .12); g.scale(pop, pop); g.font = `400 ${T}px KSud, ${SYS}`; Langues.fit(g, bravo, w - 40); g.strokeStyle = enc; g.lineWidth = T * .1; g.strokeText(bravo, 0, 0); g.fillStyle = enc; g.fillText(bravo, T * .03, T * .05); g.fillStyle = '#fff'; g.fillText(bravo, 0, 0); g.restore();
-    g.save(); g.textAlign = 'center'; g.globalAlpha = hit ? clamp((t - HIT[0]) / .12) : 0; const hop = hit && last < .22 ? 1 + .12 * Math.sin(last / .22 * Math.PI) : 1; g.translate(w / 2, y0 + T * .4); g.scale(hop, hop); g.font = `400 ${Math.max(19, T * .25)}px KSudTexte, ${SYS}`; g.fillStyle = '#fff'; g.shadowColor = 'rgba(92,14,72,.5)'; g.shadowBlur = 8; const compte = Langues.t('endCount', { n: hit, score: o.score - 3 + hit, total: o.total }); Langues.fit(g, compte, w - 40); g.fillText(compte, 0, 0); g.restore();
+    g.save(); g.textAlign = 'center'; g.globalAlpha = hit ? clamp((t - HIT[0]) / .12) : 0; const hop = hit && last < .22 ? 1 + .12 * Math.sin(last / .22 * Math.PI) : 1; g.translate(w / 2, y0 + T * .4); g.scale(hop, hop); g.font = `400 ${Math.max(19, T * .25)}px KSudTexte, ${SYS}`; g.fillStyle = '#fff'; g.shadowColor = 'rgba(92,14,72,.5)'; g.shadowBlur = 8; const compte = Langues.t('endCount', { n: hit, score: o.score - o.trio.length + hit, total: o.total }); Langues.fit(g, compte, w - 40); g.fillText(compte, 0, 0); g.restore();
     g.globalAlpha = 1;
   }
 

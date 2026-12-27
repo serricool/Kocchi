@@ -20,7 +20,7 @@ Langues.add('nl', {
   tabTodo: 'Te doen', tabDone: 'Gedaan', tabSkip: 'Overgeslagen', search: 'Zoeken', searchPlace: 'Zoek een plek', noMatch: 'Geen plek gevonden', nothing: 'Niks te zien hier',
   goThere: 'Breng me erheen', reopen: 'Terug op de lijst', already: 'Al gedaan', skip: 'Deze plek overslaan', maps: 'Openen in Google Maps',
   others: ['Nog 1', 'Nog {n}'], nearest: 'Dichtstbij', cancel: 'Annuleren', undo: 'Herstel', undoLast: 'Laatste ongedaan maken',
-  found: ['plek ontdekt', 'plekken ontdekt'], skippedAre: 'Overgeslagen quests vind je bij Plekken.', allDone: 'Je hebt ze allemaal gehad.',
+  found: ['plek ontdekt', 'plekken ontdekt'], skippedAre: 'Overgeslagen quests vind je bij Plekken.', allDone: ['Je lijst is compleet.', 'Je hebt ze allemaal gehad.'],
   kmAway: 'kilometer tot je dichtstbijzijnde plek', meanwhile: 'Probeer de pijl ondertussen uit waar je nu bent.', testsShort: '3 testquests',
   saidThree: 'Drie plekken ontdekt', saidDone: 'Quest voltooid', saidSkip: 'Quest overgeslagen', saidHere: 'Je bent er',
   newVersion: 'Nieuwe versie beschikbaar', update: 'Bijwerken', updating: 'Bezig met bijwerken…',
@@ -40,5 +40,5 @@ Langues.add('nl', {
   styles: { chiffre: ['Het getal', 'Het origineel'], pixel: ['Pixel', 'Een reiziger onderweg'], manga: ['Manga', 'De stad in inkt'], lahaut: ['Daarboven', 'Torens en wolken'], maillot: ['Voetbalshirt', 'Met naam op de rug'], estampe: ['Houtsnede', 'Zon, Fuji en zee'],
     hi8: ['Camcorder', 'De straat op Hi8-band'], cassette: ['Cassette', 'Met stift beschreven'], neon: ['Neon', 'Lichtreclame in de regen'], sud: ['Zuiderzon', 'Strand bij zonsondergang'], compteur: ['Dashboard', 'Uit een oude auto'], piscine: ['Zwembad', 'Mozaïek en zwembanden'] },
   colours: { kocchi: ['Kocchi!', 'Rood, wit, geel'], soleil: ['Zon', 'Geel, pruim, rood'], mandarine: ['Mandarijn', 'Oranje, aubergine, paars'], flamant: ['Flamingo', 'Felroze, bordeaux, blauw'], pomme: ['Appel', 'Groen, dennengroen, fuchsia'], lagon: ['Lagune', 'Turquoise en nachtblauw'], azur: ['Azuur', 'Hemelsblauw, marine, oranje'], cobalt: ['Kobalt', 'Helderblauw en geel'], violette: ['Viooltje', 'Felpaars en citroengeel'], prune: ['Pruim', 'Dieppaars en goud'], foret: ['Bos', 'Diepgroen en perzik'] },
-  endPlaces: 'PLEKKEN GEVONDEN', endOf: 'van de {n}', endRoad: 'Goede reis!', endLights: 'Alle lampjes branden', endDay: 'Fijne dag nog!', endWell: 'LEKKER BEZIG', endCount: ['{n} plek gevonden, {score} van de {total}', '{n} plekken gevonden, {score} van de {total}']
+  endPlaces: ['PLEK GEVONDEN', 'PLEKKEN GEVONDEN'], endOf: 'van de {n}', endRoad: 'Goede reis!', endLights: ['Het lampje brandt', 'Alle lampjes branden'], endDay: 'Fijne dag nog!', endWell: 'LEKKER BEZIG', endCount: ['{n} plek gevonden, {score} van de {total}', '{n} plekken gevonden, {score} van de {total}']
 });

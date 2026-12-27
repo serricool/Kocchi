@@ -156,11 +156,11 @@ const Compteur = (() => {
   function decor(w, h, o, outils) {
     const z = Math.min(3, devicePixelRatio || 1), c = mk(w * z, h * z), g = c.getContext('2d'), k = Math.min(w / 390, (h - 47) / 720), haut = h * .125 + (h < 740 ? 12 : 0);
     g.scale(z, z); g.fillStyle = VERT.fond; g.fillRect(0, 0, w, h); if (pic.tole) g.drawImage(pic.tole, 0, 0, w, h);
-    const F = { w: 268 * k, h: 268 * k * H / W, x: (w - 268 * k) / 2, y: haut }; const r = 41 * k, pas = Math.min(122 * k, (w - 34) / 3), y = F.y + F.h + 154 * k;
-    g.fillStyle = CREME; g.textAlign = 'center'; g.textBaseline = 'alphabetic'; g.font = `900 ${35 * k}px ${CHIFFRES}, ${SYS}`; g.shadowColor = 'rgba(0,30,24,.35)'; g.shadowOffsetY = 1.500 * z; Langues.fit(g, Langues.t('endPlaces'), w - 44); g.fillText(Langues.t('endPlaces'), w / 2, F.y + F.h + 53 * k);
+    const F = { w: 268 * k, h: 268 * k * H / W, x: (w - 268 * k) / 2, y: haut }; const r = [0, 56, 47, 41][o.trio.length] * k, N = o.trio.length, pas = Math.min([0, 330, 165, 122][N] * k, (w - 34) / N), y = F.y + F.h + 154 * k;
+    g.fillStyle = CREME; g.textAlign = 'center'; g.textBaseline = 'alphabetic'; g.font = `900 ${35 * k}px ${CHIFFRES}, ${SYS}`; g.shadowColor = 'rgba(0,30,24,.35)'; g.shadowOffsetY = 1.500 * z; Langues.fit(g, Langues.t('endPlaces', { n: o.score }), w - 44); g.fillText(Langues.t('endPlaces', { n: o.score }), w / 2, F.y + F.h + 53 * k);
     g.font = `600 ${17 * k}px ${TEXTE}, ${SYS}`; g.fillText(Langues.t('endOf', { n: o.total }), w / 2, F.y + F.h + 76 * k);
     o.trio.forEach((p, i) => { // le nom de chaque lieu sous son voyant
-      const x = w / 2 + (i - 1) * pas; let s = 15 * k, l; do { g.font = `700 ${s}px ${TITRE}, ${SYS}`; l = outils.wrap(g, p.name, pas - 8); } while ((l.length > 3 || l.some(t => g.measureText(t).width > pas - 8)) && (s -= .5) > 8.500);
+      const x = w / 2 + (i - (N - 1) / 2) * pas; let s = 15 * k, l; do { g.font = `700 ${s}px ${TITRE}, ${SYS}`; l = outils.wrap(g, p.name, pas - 8); } while ((l.length > 3 || l.some(t => g.measureText(t).width > pas - 8)) && (s -= .5) > 8.500);
       l.slice(0, 3).forEach((t, j) => g.fillText(t, x, y + r + 32 * k + j * s * 1.2));
     });
     g.shadowColor = 'transparent'; if (pic.vis) [[22, F.y + F.h + 20 * k], [w - 22, F.y + F.h + 20 * k], [22, h - 40], [w - 22, h - 40]].forEach(([x, v]) => g.drawImage(pic.vis, x - 12 * k, v - 12 * k, 24 * k, 24 * k));
@@ -172,18 +172,18 @@ const Compteur = (() => {
     clearTimeout(rideau); rideau = setTimeout(() => { if (scene) scene.c.width = scene.roul.width = 0; scene = null; }, 1200);
     const { F, r, y, pas, k } = scene; g.globalAlpha = 1; g.drawImage(scene.c, 0, 0, w, h);
     // Le compteur : un cran par lieu, qui claque.
-    let v = o.score - 3; HIT.forEach(s => { const u = clamp((t - s) / .3); v += u < 1 ? smooth(0, .8, u) + .05 * Math.sin(u * Math.PI) * (u > .7 ? 1 : 0) : 1; }); v = Math.max(0, v);
+    const N = o.trio.length; let v = o.score - N; HIT.slice(0, N).forEach(s => { const u = clamp((t - s) / .3); v += u < 1 ? smooth(0, .8, u) + .05 * Math.sin(u * Math.PI) * (u > .7 ? 1 : 0) : 1; }); v = Math.max(0, v);
     trace(scene.roul, roues(v, 3), VERT, false); g.save(); g.beginPath(); g.roundRect ? g.roundRect(F.x, F.y, F.w, F.h, 7 * k) : g.rect(F.x, F.y, F.w, F.h); g.clip(); g.drawImage(scene.roul, F.x, F.y, F.w, F.h); g.restore();
     const q = F.w / W; if (pic.cadre3) g.drawImage(pic.cadre3, F.x - 14 * q, F.y - 14 * q, 376 * q, 218 * q);
     o.trio.forEach((p, i) => {
-      const x = w / 2 + (i - 1) * pas, s = t - HIT[i], a = s < 0 ? 0 : s < .09 ? .8 : s < .15 ? .35 : 1, [c0, c1] = LAMPE[i], bond = s > 0 ? 1 + .07 * Math.exp(-s * 9) * Math.cos(s * 26) : 1;
+      const x = w / 2 + (i - (o.trio.length - 1) / 2) * pas, s = t - HIT[i], a = s < 0 ? 0 : s < .09 ? .8 : s < .15 ? .35 : 1, [c0, c1] = LAMPE[i], bond = s > 0 ? 1 + .07 * Math.exp(-s * 9) * Math.cos(s * 26) : 1;
       if (a) { const R = r * 2.1, l = g.createRadialGradient(x, y, r * .9, x, y, R); g.globalAlpha = a * (.55 + .25 * Math.exp(-Math.max(0, s) * 4)); l.addColorStop(0, c0); l.addColorStop(1, c0 + '00'); g.fillStyle = l; g.fillRect(x - R, y - R, 2 * R, 2 * R); g.globalAlpha = 1; }
       g.save(); g.translate(x, y); g.scale(bond, bond); rond(g, 0, 0, r + 1); g.fillStyle = '#22594f'; g.fill();
       if (a) { const l = g.createRadialGradient(0, -r * .1, 0, 0, 0, r); l.addColorStop(0, c0); l.addColorStop(1, c1); g.globalAlpha = a; g.fillStyle = l; g.fill(); g.globalAlpha = 1; }
       outils.emoji(g, p.emoji, 0, 0, r * 1.06, .34 + .66 * a); if (!a) { rond(g, 0, 0, r); g.fillStyle = 'rgba(28,74,66,.45)'; g.fill(); }
       const e = r / 44 * 62; if (pic.voyant) g.drawImage(pic.voyant, -e, -e, 2 * e, 2 * e); g.restore();
     });
-    const u = outils.out((t - 2.05) / .4); if (u > 0) { g.globalAlpha = u; g.fillStyle = CREME; g.textAlign = 'center'; g.textBaseline = 'alphabetic'; const b = Math.min(h - 62, y + r + 172 * k); g.font = `700 ${30 * k}px ${TITRE}, ${SYS}`; Langues.fit(g, Langues.t('endRoad'), w - 44); g.fillText(Langues.t('endRoad'), w / 2, b + 10 * (1 - u)); g.font = `600 ${18 * k}px ${TEXTE}, ${SYS}`; Langues.fit(g, Langues.t('endLights'), w - 44); g.fillText(Langues.t('endLights'), w / 2, b + 29 * k + 10 * (1 - u)); g.globalAlpha = 1; }
+    const u = outils.out((t - HIT[N - 1] - .3) / .4); if (u > 0) { g.globalAlpha = u; g.fillStyle = CREME; g.textAlign = 'center'; g.textBaseline = 'alphabetic'; const b = Math.min(h - 62, y + r + 172 * k); g.font = `700 ${30 * k}px ${TITRE}, ${SYS}`; Langues.fit(g, Langues.t('endRoad'), w - 44); g.fillText(Langues.t('endRoad'), w / 2, b + 10 * (1 - u)); g.font = `600 ${18 * k}px ${TEXTE}, ${SYS}`; Langues.fit(g, Langues.t('endLights', { n: N }), w - 44); g.fillText(Langues.t('endLights', { n: N }), w / 2, b + 29 * k + 10 * (1 - u)); g.globalAlpha = 1; }
   }
 
   /* ---------- Passages ---------- */

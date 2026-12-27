@@ -120,42 +120,44 @@ const FX = [
   }
 ];
 const NOM = ['don', 'ban', 'kira'], HIT = [.75, 1.25, 1.75];
+const SORTE = [0, [1], [0, 1], [0, 1, 2]]; // un seul lieu : l'explosion remplit la page
 let page = null;
 function prepare(g, w, h, o, T) {
   const z = g.canvas.width / w, css = getComputedStyle(document.body), v = n => css.getPropertyValue(n).trim(), r = dice(63);
-  const top = 100, bas = h - 20, H = (bas - top) / 3, X = 10, G = 4.5, edge = [[0, 0], [13, -11], [-11, 13], [0, 0]].map(([a, b], i) => [top + H * i + a, top + H * i + b]);
+  const top = 100, bas = h - 20, N = o.trio.length, H = (bas - top) / N, X = 10, G = 4.5, edge = [[0, 0], [13, -11], [-11, 13]].slice(0, N).concat([[0, 0]]).map(([a, b], i) => [top + H * i + a, top + H * i + b]);
   const at = (e, x) => mix(e[0], e[1], x / w);
-  const cases = [0, 1, 2].map(i => { const a = edge[i], b = edge[i + 1], p = i ? G : 0, q = i < 2 ? G : 0; return [[X, at(a, X) + p], [w - X, at(a, w - X) + p], [w - X, at(b, w - X) - q], [X, at(b, X) - q]]; });
+  const cases = o.trio.map((_, i) => i).map(i => { const a = edge[i], b = edge[i + 1], p = i ? G : 0, q = i < N - 1 ? G : 0; return [[X, at(a, X) + p], [w - X, at(a, w - X) + p], [w - X, at(b, w - X) - q], [X, at(b, X) - q]]; });
   const sheet = f => { const c = document.createElement('canvas'); c.width = g.canvas.width; c.height = Math.ceil((H + 60) * z); const k = c.getContext('2d'); k.scale(z, z); k.lineJoin = 'round'; f(k); return c; };
   return { o, z, H, spot: v('--go'), ink: v('--menuink'), paper: v('--menu'), list: o.trio.map((p, i) => {
+    const n = SORTE[N][i];
     const y0 = top + H * i - 30, y = 30 + H * (H < 200 ? .34 : .4), x = 98, box = poly(cases[i].map(([a, b]) => [a, b - y0]));
-    const fx = sheet(k => { k.translate(0, 30); FX[i](k, r, w, H, x, y - 30, v('--go')); });
+    const fx = sheet(k => { k.translate(0, 30); FX[n](k, r, w, H, x, y - 30, v('--go')); });
     const cad = sheet(k => cadre(k, cases[i].map(([a, b]) => [a, b - y0]), 4, r));
     // Le nom, dans son cartouche : deux lignes au plus.
     const nom = sheet(k => {
       let s = 21, L; do { k.font = `800 ${s}px ${T.SYS}`; L = T.wrap(k, p.name, w - 150); } while ((L.length > 2 || L.some(l => k.measureText(l).width > w - 150)) && --s > 13);
-      const W1 = Math.max(...L.map(l => k.measureText(l).width)); k.font = `400 16px ${T.SYS}`; const W2 = p.desc ? k.measureText(p.desc).width : 0, W = Math.max(W1, W2) + 24, hh = L.length * s * 1.18 + (p.desc ? 20 : 0) + 15, bx = 20, by = at(edge[i + 1], 80) - y0 - hh - 13 + (i < 2 ? 6 : 0);
+      const W1 = Math.max(...L.map(l => k.measureText(l).width)); k.font = `400 16px ${T.SYS}`; const W2 = p.desc ? k.measureText(p.desc).width : 0, W = Math.max(W1, W2) + 24, hh = L.length * s * 1.18 + (p.desc ? 20 : 0) + 15, bx = 20, by = at(edge[i + 1], 80) - y0 - hh - 13 + (i < N - 1 ? 6 : 0);
       const c = [[bx, by + 1], [bx + W, by - 1], [bx + W + 1, by + hh], [bx - 1, by + hh + 1]]; k.fillStyle = K; k.fill(poly(c.map(([a, b]) => [a + 4, b + 4]))); k.fillStyle = '#fff'; k.fill(poly(c)); cadre(k, c, 2.8, r);
       k.fillStyle = K; k.textBaseline = 'alphabetic'; k.font = `800 ${s}px ${T.SYS}`; L.forEach((l, j) => k.fillText(l, bx + 12, by + 7 + s * (.9 + j * 1.18))); if (p.desc) { k.font = `400 16px ${T.SYS}`; k.fillText(p.desc, bx + 12, by + hh - 12); }
     });
-    return { box, y0, x, y, fx, cad, nom, mot: MOTS[NOM[i]].l.map(P), b: MOTS[NOM[i]].b };
+    return { box, y0, x, y, fx, cad, nom, n, mot: MOTS[NOM[n]].l.map(P), b: MOTS[NOM[n]].b };
   }) };
 }
 function fin(g, w, h, t, o, T) {
   if (!page || page.o !== o) page = prepare(g, w, h, o, T);
-  const Q = Math.min(1, page.H / 225), { H, list, ink, paper, spot } = page, seen = HIT.filter(x => t >= x).length;
+  const Q = Math.min(1, page.H / 225), { H, list, ink, paper, spot } = page, seen = HIT.slice(0, o.trio.length).filter(x => t >= x).length;
   g.globalAlpha = 1; g.fillStyle = paper; g.fillRect(0, 0, w, h);
-  g.fillStyle = ink; g.textAlign = 'left'; g.textBaseline = 'middle'; g.font = '400 21px KManga, sans-serif'; g.fillText(`${o.score - 3 + seen} / ${o.total}`, 20, 76);
+  g.fillStyle = ink; g.textAlign = 'left'; g.textBaseline = 'middle'; g.font = '400 21px KManga, sans-serif'; g.fillText(`${o.score - o.trio.length + seen} / ${o.total}`, 20, 76);
   const put = (c, q) => g.drawImage(c, 0, q.y0, w, c.height / page.z);
-  list.forEach((q, i) => {
-    const s = t - HIT[i], on = s > 0, sh = on ? Math.sin(s * 62) * 6 * (1 - clamp(s / .24)) : 0;
+  list.forEach((q, rang) => {
+    const i = q.n, s = t - HIT[rang], on = s > 0, sh = on ? Math.sin(s * 62) * 6 * (1 - clamp(s / .24)) : 0;
     g.save(); g.translate(0, sh);
     g.save(); g.translate(0, q.y0); g.clip(q.box); g.fillStyle = i === 2 && on ? K : '#fff'; g.fillRect(0, 0, w, H + 60); g.translate(0, -q.y0);
     const cy = q.y0 + q.y;
     if (on) { const k = mix(1.35, 1, out(s / .16)); g.save(); g.translate(q.x, cy); g.scale(k, k); g.translate(-q.x, -cy); put(q.fx, q); g.restore(); }
     // L'emoji tombe, saute, puis brille.
     const a = clamp((s + .2) / .2), zoom = i === 0 ? 1 : on ? mix([0, 1.5, 1.3][i], 1, out(s / .22)) : .86, fall = i === 0 ? (1 - a * a) * -190 : 0, sq = i === 0 && on ? 1 - .28 * Math.sin(clamp(s / .2) * Math.PI) : 1;
-    g.save(); g.translate(q.x, cy + fall + 34 * Q); g.scale(zoom * (2 - sq), zoom * sq); T.emoji(g, o.trio[i].emoji, 0, -34 * Q, 72 * Q, i === 0 ? clamp((s + .22) / .05) : on ? 1 : clamp((t - .3) / .2)); g.restore();
+    g.save(); g.translate(q.x, cy + fall + 34 * Q); g.scale(zoom * (2 - sq), zoom * sq); T.emoji(g, o.trio[rang].emoji, 0, -34 * Q, 72 * Q, i === 0 ? clamp((s + .22) / .05) : on ? 1 : clamp((t - .3) / .2)); g.restore();
     g.restore();
     put(q.cad, q); put(q.nom, q);
     if (s > -.14) { // le bruit frappe la page et sort de sa case

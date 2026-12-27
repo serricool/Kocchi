@@ -1,5 +1,5 @@
 /* © 2026 Léo Fournier. All rights reserved. */
-/* Trois lieux terminés : le carnet de tampons plein écran, puis les trois suivants. */
+/* Trois lieux terminés, ou les derniers de la liste (un ou deux) : le carnet de tampons plein écran, puis la suite. */
 const Fete = (() => {
   let NAVY = '#07263f', ICE = '#cbe9f5', style = 'chiffre';
   const SYS = '-apple-system, system-ui, sans-serif', TAU = Math.PI * 2;
@@ -44,19 +44,19 @@ const Fete = (() => {
     return lines;
   }
   function stamps(g, w, h, t, o) {
-    const hit = [.75, 1.25, 1.75], [face, bold, zoom] = TYPE[style] || [null, 0, 1], FONT = face ? `${face}, ${SYS}` : SYS, W = n => face ? bold : n;
+    const N = o.trio.length, hit = [.75, 1.25, 1.75].slice(0, N), [face, bold, zoom] = TYPE[style] || [null, 0, 1], FONT = face ? `${face}, ${SYS}` : SYS, W = n => face ? bold : n;
     g.globalAlpha = 1;
     g.fillStyle = ICE;
     g.fillRect(0, 0, w, h);
-    const top = 100, H = (h - top - (h < 740 ? 72 : 34)) / 3; // le décor du bas garde sa place sur un petit écran
-    if (style === 'estampe') Estampe.page(g, w, h, ICE, [0, 1, 2].map(i => top + H * i));
+    const top = 100, H = (h - top - (h < 740 ? 72 : 34)) / N; // le décor du bas garde sa place sur un petit écran
+    if (style === 'estampe') Estampe.page(g, w, h, ICE, o.trio.map((_, i) => top + H * i));
     const n = hit.filter(x => t >= x).length;
     g.fillStyle = NAVY;
     g.textBaseline = 'middle';
     g.textAlign = 'left';
     g.font = `${W(700)} ${19 * zoom}px ${FONT}`;
     g.globalAlpha = out((t - .28) / .3);
-    g.fillText(`${o.score - 3 + n} / ${o.total}`, 28, 75);
+    g.fillText(`${o.score - o.trio.length + n} / ${o.total}`, 28, 75);
     o.trio.forEach((p, i) => {
       const y = top + H * i, s = t - hit[i], shake = s > 0 ? Math.sin(s * 60) * 5 * (1 - clamp(s / .22)) : 0;
       g.globalAlpha = out((t - .28 - i * .06) / .3);
@@ -105,7 +105,7 @@ const Fete = (() => {
     c.height = h * z;
     g.scale(z, z);
     return new Promise(done => {
-      let start = null, fin = LONG[style] || 3.4, end = fin, ready = false;
+      let start = null, fin = (LONG[style] || 3.4) - (3 - o.trio.length) * .5, end = fin, ready = false;
       // Un toucher trop tôt n'est pas perdu : on sort dès que l'écran suivant est prêt.
       const skip = () => { if (end === fin) { end = Math.min(end, Math.max(.72, start === null ? 0 : (performance.now() - start) / 1000)); if (o.skip) o.skip(); } };
       // Tant que la page se découvre, le doigt peut tomber à côté : on écoute tout l'écran, et rien dessous ne réagit.

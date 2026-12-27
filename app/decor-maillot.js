@@ -289,7 +289,7 @@ const Maillot = (() => {
   }
   const HIT = [.75, 1.45, 2.15];
   function fin(g, w, h, t, o, T) {
-    const top = 100, H = (h - top - 34) / 3, P = Math.min(1.62, H / 142), key = [w, h, o.trio.map(p => p.name).join(), ready(knit), ready(cloth), document.fonts.check('40px KMaillotText')].join();
+    const N = o.trio.length, top = 100, H = (h - top - 34) / N, P = Math.min(1.62, H / 142), key = [w, h, o.trio.map(p => p.name).join(), ready(knit), ready(cloth), document.fonts.check('40px KMaillotText')].join();
     if (!kept || kept.key !== key) {
       load(); const ice = getComputedStyle(document.body).getPropertyValue('--menu').trim(), [c, b, z] = backdrop(w, h, o, ice, T);
       o.trio.forEach((p, i) => {
@@ -302,7 +302,7 @@ const Maillot = (() => {
       kept = { key, c, patches: [], z, star: star(1.45 * z) };
     }
     g.globalAlpha = 1; g.drawImage(kept.c, 0, 0, w, h);
-    const n = HIT.filter(x => t >= x).length; floc(g, `${o.score - 3 + n} / ${o.total}`, 28, 84, 26, 1);
+    const n = HIT.slice(0, N).filter(x => t >= x).length; floc(g, `${o.score - o.trio.length + n} / ${o.total}`, 28, 84, 26, 1);
     o.trio.forEach((p, i) => {
       const s = t - HIT[i]; if (!kept.patches[i] && t >= [0, 1, 1.75][i]) kept.patches[i] = patch(p.emoji, P * kept.z, i, false); // brodés un par un, dans les temps calmes
       if (s < -.16) return;

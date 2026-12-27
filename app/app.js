@@ -1,5 +1,5 @@
 /* © 2026 Léo Fournier. All rights reserved. */
-const VERSION = '3.4.2.2';
+const VERSION = '3.4.3';
 const KEY = 'kocchi';
 const $ = id => document.getElementById(id);
 const note = $('note');
@@ -765,12 +765,12 @@ function leave(mark) {
   if (mark === 'done' && before !== 'done') book.trio = [...(book.trio || []), p.id];
   if (before !== 'done') status()[p.id] = mark; // passer une quête déjà faite ne retire pas le point
   state.current = null;
-  const trio = (book.trio || []).map(byId).filter(Boolean), party = trio.length >= 3 && !calm.matches;
-  if (trio.length >= 3) book.trio = [];
+  const trio = (book.trio || []).map(byId).filter(Boolean), last = mark === 'done' && trio.length > 0 && !todo().length, full = trio.length >= 3 || last, party = full && !calm.matches; // trois lieux, ou les derniers de la liste
+  if (full) book.trio = [];
   say(T(trio.length >= 3 ? 'saidThree' : mark === 'done' ? 'saidDone' : 'saidSkip'));
-  if (!party) { if (mark === 'done') sound(trio.length >= 3 ? 'party' : 'done'); save(); reset(); return draw(); }
-  if (look.son) Son.party(Skin.name);
-  // Trois lieux terminés, même en plusieurs jours : la fête, puis les trois suivants dessous.
+  if (!party) { if (mark === 'done') sound(full ? 'party' : 'done'); save(); reset(); return draw(); }
+  if (look.son) Son.party(Skin.name, trio.length);
+  // Trois lieux terminés, même en plusieurs jours, ou la liste finie : la fête, puis la suite dessous.
   state.current = p.id;
   busy = true;
   document.body.classList.add('busy');
@@ -959,7 +959,7 @@ function tickChoose() {
     if (!picks.length) {
       box = '';
       message('empty', () => [mid(el('p', { class: 'big' }, String(count('done'))), el('p', {}, el('b', {}, T('found', { n: count('done') }))),
-        el('p', {}, T(count('skip') ? 'skippedAre' : 'allDone'))),
+        el('p', {}, T(count('skip') ? 'skippedAre' : 'allDone', { n: count('done') }))),
         undo && btn(T('undoLast'), undoLast, 'second'), state.test && btn(T('endTest'), endTest, 'go')]);
     } else if (near > 50000 && !state.test) {
       box = '';

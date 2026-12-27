@@ -259,7 +259,7 @@
     const z = Math.min(2.5, devicePixelRatio || 2), table = mk(w * z, h * z), g = table.getContext('2d'); g.scale(z, z); g.fillStyle = css(BOISFIN.bois); g.fillRect(0, 0, w, h);
     if (!pic.relief) return { cle, table, lot: [] };
     bois(g, BOISFIN, w, h); lumiere(g, BOISFIN.ombre, .5, w, h);
-    const haut = Math.min(92, h * .118), pas = (h - haut - 6) / 3, k = Math.min(w / 390, pas / 247);
+    const haut = Math.min(92, h * .118), pas = (h - haut - 6) / o.trio.length, k = Math.min(w / 390, pas / 247);
     const lot = o.trio.map((p, i) => {
       const s = LOT[i % 3], c = mk(IW * k * z, IH * k * z), b = mk(IW * k * z, IH * k * z), x = w / 2 + s.x * U * k, y = haut + pas * (i + .5), f = (n, fn) => { const g = n.getContext('2d'); g.scale(k * z, k * z); fn(g); return n; };
       f(b, g => dessous(g, i === 1 ? .82 : .9, null));
@@ -298,7 +298,7 @@
       if (s > .6 && S.lot.slice(0, i).every(q => q.plat)) { const T = S.table.getContext('2d'); cale(T, p, S.k); T.drawImage(p.b, 0, 0, IW, IH); T.drawImage(p.c, 0, 0, IW, IH); languette(T, 1); T.restore(); p.plat = true; }
     });
     // Le score, sur un bout de ruban collé en haut.
-    const n = o.score - 3 + HIT.filter(x => t >= x).length, q = clamp((t - .26) / .22); if (q <= 0) return;
+    const n = o.score - o.trio.length + HIT.slice(0, o.trio.length).filter(x => t >= x).length, q = clamp((t - .26) / .22); if (q <= 0) return;
     const k = Math.min(w / 390, h / 760), txt = `${n} / ${o.total}`; g.save(); g.globalAlpha = q; g.translate(22 * k, Math.max(52 * k, h * .064)); g.rotate(-.026 - (1 - out(q)) * .1); g.scale(k * (1 + .25 * (1 - out(q))), k * (1 + .25 * (1 - out(q)))); g.font = '33px KCassette, -apple-system, system-ui, sans-serif';
     const W = g.measureText(`${o.score} / ${o.total}`).width + 44; g.save(); g.shadowColor = 'rgba(60,34,0,.45)'; g.shadowBlur = 5; g.shadowOffsetY = 2; g.fillStyle = '#f8f3e2'; ruban(g, 0, 0, W, 45); g.fill(); g.restore(); const l = g.createLinearGradient(0, 0, W, 0); [[0, 'rgba(120,90,40,.14)'], [.1, 'rgba(120,90,40,0)'], [.9, 'rgba(120,90,40,0)'], [1, 'rgba(120,90,40,.16)']].forEach(a => l.addColorStop(...a)); g.fillStyle = l; ruban(g, 0, 0, W, 45); g.fill();
     g.fillStyle = BLEU; g.textAlign = 'left'; g.textBaseline = 'middle'; g.fillText(txt, 22, 24); g.restore();

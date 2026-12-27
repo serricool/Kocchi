@@ -142,7 +142,7 @@ const Son = (() => {
       if (what !== 'arrive') ctx.resume().then(go, () => {});
     } catch { /* pas de son : l'appli continue */ }
   }
-  const party = kit => { [.75, 1.25, 1.75].forEach((t, i) => play(kit, 'stamp', t, i)); play(kit, 'party', 2.05); };
+  const party = (kit, n = 3) => { const hits = [.75, 1.25, 1.75].slice(0, n); hits.forEach((t, i) => play(kit, 'stamp', t, i)); play(kit, 'party', hits[n - 1] + .3); };
   // La fête est passée d'un toucher : la suite du son s'efface.
   function hush() { if (!bus) return; const b = bus; bus = null; b.gain.setValueAtTime(1, ctx.currentTime); b.gain.linearRampToValueAtTime(0, ctx.currentTime + .15); setTimeout(() => b.disconnect(), 4000); }
   return { play, party, hush, run, KITS, LEVEL };

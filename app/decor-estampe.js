@@ -99,7 +99,7 @@ const Estampe = (() => {
   let feuille = null;
   function page(g, w, h, fond, lignes) {
     charger();
-    const pret = planche.complete && papier.complete && papier.naturalWidth, cle = [w, h, fond, pret].join();
+    const pret = planche.complete && papier.complete && papier.naturalWidth, cle = [w, h, fond, pret, lignes.length].join();
     if (!feuille || feuille.cle !== cle) {
       const c = document.createElement('canvas'), z = Math.min(3, devicePixelRatio), q = c.getContext('2d'); c.width = w * z; c.height = h * z; q.scale(z, z); c.cle = cle; feuille = c;
       q.fillStyle = fond; q.fillRect(0, 0, w, h);

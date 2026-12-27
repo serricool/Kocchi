@@ -230,13 +230,13 @@ const Hi8 = (() => {
     return g ? g[0] : 'rue';
   }
   const JOUR = [['000000', '5c5c5c', 'b3b3b3', 'ffffff'], ['0a0612', '6a5650', 'cbb09a', 'fff6e6'], ['040a16', '4c5a6c', 'a2b4c6', 'f2faff']].map(l => courbe(l.map(h => [0, 2, 4].map(i => parseInt(h.slice(i, i + 2), 16)))));
-  const HIT = [.75, 1.25, 1.75], COUPE = [0, .4076, .7014, 1];
+  const HIT = [.75, 1.25, 1.75], COUPES = [0, [0, 1], [0, .53, 1], [0, .4076, .7014, 1]];
   let scene = null, rideau = 0;
   function libere() { if (!scene) return; scene.plans.forEach(p => [p.net, p.flou, p.txt, p.mort, p.vif].forEach(c => { if (c) c.width = c.height = 0; })); scene = null; }
   function dit(g, t, x, y, px, face = DOT, bord = 4) { g.font = `400 ${px}px ${face}`; g.lineJoin = 'miter'; g.miterLimit = 3; g.lineWidth = bord; g.strokeStyle = ENCRE; g.strokeText(t, x, y); g.fillStyle = ROUGE; g.fillText(t, x + .8, y); g.fillStyle = CYAN; g.fillText(t, x - .8, y); g.fillStyle = BLANC; g.fillText(t, x, y); }
   const PAUSE = Array(8).fill('##..##'), LIRE = ['##......', '####....', '######..', '########', '########', '######..', '####....', '##......'];
   function monte(w, h, o, wrap) {
-    const pris = {}, now = new Date(), deux = x => String(x).padStart(2, '0'), jour = `${now.getDate()}.${deux(now.getMonth() + 1)}.${now.getFullYear()}`, heure = `${deux(now.getHours())}:${deux(now.getMinutes())}`, z = Math.min(3, devicePixelRatio || 1);
+    const COUPE = COUPES[o.trio.length], pris = {}, now = new Date(), deux = x => String(x).padStart(2, '0'), jour = `${now.getDate()}.${deux(now.getMonth() + 1)}.${now.getFullYear()}`, heure = `${deux(now.getHours())}:${deux(now.getMinutes())}`, z = Math.min(3, devicePixelRatio || 1);
     const plans = o.trio.map((p, i) => {
       const k = genre(p), n = pris[k] = (pris[k] || 0) + 1, V = LIEUX[k], v = V[(n - 1) % V.length], y = Math.round(h * COUPE[i]), H = Math.round(h * COUPE[i + 1]) - y; load(v[0]);
       const q = { p, v, y, H, miroir: n === 2 && /temple|parc|vue|musee|jazz|boutique|garage|mode/.test(v[0]), jour: (n - 1) % 3, i, net: mk(1, 1), flou: mk(1, 1), txt: mk(w * z, H * z), pret: false };
@@ -252,7 +252,7 @@ const Hi8 = (() => {
   // Chaque plan est développé une seule fois : en pause (mort) puis au net (vif), incrustation comprise. Une étape par image, pour ne rien figer.
   function developpe(w) {
     const { plans, trame, z } = scene, libre = q => pic[q.v[0]] && !q.vif, q = plans.find(q => libre(q) && !q.mort) || plans.find(libre); if (!q) return;
-    const src = pic[q.v[0]], [, fx, fy, f] = q.v, u = Math.min(src.width, src.height * w / q.H) / f, v = u * q.H / w, R = [(src.width - u) * fx, (src.height - v) * fy, u, v], n = Math.ceil(q.H / ligne()), o = { ton: JOUR[q.jour], seed: 21 + q.i, miroir: q.miroir, sat: 1.15, bruit: .7 }, bas = q.H - (q.i === 2 ? 34 : 26);
+    const src = pic[q.v[0]], [, fx, fy, f] = q.v, u = Math.min(src.width, src.height * w / q.H) / f, v = u * q.H / w, R = [(src.width - u) * fx, (src.height - v) * fy, u, v], n = Math.ceil(q.H / ligne()), o = { ton: JOUR[q.jour], seed: 21 + q.i, miroir: q.miroir, sat: 1.15, bruit: .7 }, bas = q.H - (q.i === plans.length - 1 ? 34 : 26);
     const c = mk(w * z, q.H * z), g = c.getContext('2d', { alpha: false }), fond = i => { g.setTransform(1, 0, 0, 1, 0, 0); g.imageSmoothingQuality = 'high'; g.drawImage(i, 0, 0, c.width, c.height); };
     const lignes = () => { g.fillStyle = g.createPattern(trame, 'repeat'); g.fillRect(0, 0, c.width, c.height); g.setTransform(z, 0, 0, z, 0, 0); g.drawImage(q.txt, 0, 0, w, q.H); g.textAlign = 'left'; g.textBaseline = 'alphabetic'; };
     if (!q.mort) { filme(q.flou, src, R, w, n, { ...o, sat: .35, mou: 1, doux: 0 }); fond(q.flou); g.fillStyle = 'rgba(236,240,250,.14)'; g.fillRect(0, 0, c.width, c.height); lignes(); blocs(g, PAUSE, 26, bas - 17, 2.6, 2.1, 2); dit(g, 'PAUSE', 50, bas, 24); q.flou.width = 0; q.mort = c; return; }
@@ -275,11 +275,11 @@ const Hi8 = (() => {
         g.drawImage(neige(26, im), 0, q.y + q.H - (q.H + 90) * out(s / .3), w, 90); g.fillStyle = `rgba(255,255,255,${(.5 * e * e).toFixed(3)})`; g.fillRect(0, q.y, w, q.H); g.drawImage(q.txt, 0, q.y, w, q.H); g.restore();
       }
     });
-    [1, 2].forEach(i => g.drawImage(neige(13, (im + i) % 3), 0, Math.round(h * COUPE[i]) - 11, w, 22));
+    plans.slice(1).forEach(({ i, y }) => g.drawImage(neige(13, (im + i) % 3), 0, y - 11, w, 22));
     // L'emoji, en petit puis d'un coup en grand quand le lieu est trouvé.
     plans.forEach(q => { const s = t - HIT[q.i], on = s >= 0, E = emoji(q.p.emoji), L = (on ? s < .1 ? 2.6 : 2 : 1.6) * E.width; g.drawImage(E, w - 54 + (on ? 0 : 6) - L / 2, q.y + (q.i ? 48 : h < 740 ? 134 : 158) - L / 2, L, L); });
-    const n = HIT.filter(x => t >= x).length, s = n ? t - HIT[n - 1] : 1, y = h < 740 ? 82 : 95;
-    g.imageSmoothingEnabled = true; g.save(); g.translate(24, y); g.scale(1.22, s < .08 ? 1.14 : 1); g.textAlign = 'left'; g.textBaseline = 'alphabetic'; dit(g, `${o.score - 3 + n}/${o.total}`, -2.5, 0, 44, 'KHi8, sans-serif', 4.6); g.restore();
+    const n = HIT.slice(0, plans.length).filter(x => t >= x).length, s = n ? t - HIT[n - 1] : 1, y = h < 740 ? 82 : 95;
+    g.imageSmoothingEnabled = true; g.save(); g.translate(24, y); g.scale(1.22, s < .08 ? 1.14 : 1); g.textAlign = 'left'; g.textBaseline = 'alphabetic'; dit(g, `${o.score - o.trio.length + n}/${o.total}`, -2.5, 0, 44, 'KHi8, sans-serif', 4.6); g.restore();
   }
 
   /* ---------- Passages ---------- */

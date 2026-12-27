@@ -341,6 +341,15 @@ const Neon = (() => {
     if (!on) { g.globalCompositeOperation = 'multiply'; g.fillStyle = '#6a99a8'; g.fillRect(x0, 0, w, H); g.fillStyle = '#7fb4c4'; g.fillRect(0, 0, 102, H); g.globalCompositeOperation = 'source-over'; }
     return c;
   }
+  // Moins de trois lieux : un étage libre porte trois étoiles en tubes, qui s'allument avec le dernier lieu.
+  function etoiles(i, on, z) {
+    const W = 264, H = 166, c = mk(W * z, H * z), g = c.getContext('2d'), F = FLOOR[i], v = g.createRadialGradient(132, 78, 20, 132, 83, 190); g.scale(z, z);
+    v.addColorStop(0, F.cell); v.addColorStop(1, '#07131f'); g.fillStyle = v; g.fillRect(0, 0, W, H);
+    g.fillStyle = 'rgba(255,255,255,.08)'; g.fillRect(0, 0, W, 1.5); g.fillStyle = 'rgba(210,230,235,.5)'; [[6, 6], [258, 6], [6, 160], [258, 160]].forEach(([x, y]) => { g.beginPath(); g.arc(x, y, 1.6, 0, TAU); g.fill(); });
+    [[52, 88, 54], [132, 80, 76], [212, 88, 54]].forEach(([x, y, s]) => picto(g, '⭐', x, y, s, on ? 1 : 0));
+    if (!on) { g.globalCompositeOperation = 'multiply'; g.fillStyle = '#7fb4c4'; g.fillRect(0, 0, W, H); g.globalCompositeOperation = 'source-over'; }
+    return c;
+  }
   // La lumière d'un étage déborde sur le métal, le mur et les câbles d'à côté.
   function spill(g, i, y, l) {
     const [r, v, b] = hex(FLOOR[i].glow), q = g.createRadialGradient(212, y + 83, 40, 212, y + 83, 200), c = a => `rgba(${r},${v},${b},${a})`; q.addColorStop(0, c(0)); q.addColorStop(.42, c(.26)); q.addColorStop(1, c(0));
@@ -351,20 +360,20 @@ const Neon = (() => {
     if (!stage || stage.key !== key) { const r = dice(13); stage = { key, on: [], drops: Array.from({ length: 58 }, () => [r() * 430, r() * 900, 12 + r() * 34, .6 + r() * .9, .25 + r() * .45]) }; }
     // une fois la page finie, ses grandes images sont rendues
     clearTimeout(fin.bye); fin.bye = setTimeout(() => { stage = null; spare.digits = {}; }, 2500);
-    const Y = i => 169 + 178 * i, z = Math.min(2.4, u * dpr);
+    const Y = i => 169 + 178 * i, z = Math.min(2.4, u * dpr), N = o.trio.length, tour = N === 1 ? [null, o.trio[0], null] : [0, 1, 2].map(i => o.trio[i]), etage = (i, on) => tour[i] ? floor(tour[i], i, on, z, SYS, wrap) : etoiles(i, on, z);
     // Le fond : la tour éteinte. Chaque étage y est fixé dès qu'il tient, on ne le redessine plus.
     if (!stage.base || !stage.tour && pic.tour) {
       const c = stage.base = mk(w * dpr, h * dpr), b = c.getContext('2d'); stage.tour = !!pic.tour; stage.done = 0;
       b.fillStyle = '#0c4a5a'; b.fillRect(0, 0, c.width, c.height); b.scale(dpr, dpr); b.translate(ox, oy); b.scale(u, u); if (pic.tour) b.drawImage(pic.tour, 0, 0, 390, 844);
-      o.trio.forEach((p, i) => b.drawImage(floor(p, i, false, z, SYS, wrap), 30, Y(i), 264, 166));
-    } else { const i = [0, 1, 2].find(k => !stage.on[k]); if (i !== undefined) stage.on[i] = floor(o.trio[i], i, true, z, SYS, wrap); }
-    const L = HIT.map(x => lit(t - x)), n = HIT.filter(x => t >= x).length;
-    while (stage.done < 3 && L[stage.done] === 1 && stage.on[stage.done]) { const i = stage.done++, b = stage.base.getContext('2d'); b.drawImage(stage.on[i], 30, Y(i), 264, 166); spill(b, i, Y(i), 1); }
+      tour.forEach((p, i) => b.drawImage(etage(i, false), 30, Y(i), 264, 166));
+    } else { const i = [0, 1, 2].find(k => !stage.on[k]); if (i !== undefined) stage.on[i] = etage(i, true); }
+    const L = tour.map((p, i) => lit(t - (p ? HIT[N === 1 ? 0 : i] : HIT[N - 1] + .3))), n = HIT.slice(0, N).filter(x => t >= x).length;
+    for (let i; (i = L.findIndex((l, k) => l === 1 && stage.on[k] && !(stage.done & 1 << k))) >= 0;) { stage.done |= 1 << i; const b = stage.base.getContext('2d'); b.drawImage(stage.on[i], 30, Y(i), 264, 166); spill(b, i, Y(i), 1); }
     g.drawImage(stage.base, 0, 0, w, h);
     g.save(); g.translate(ox, oy); g.scale(u, u);
-    L.forEach((l, i) => { if (i >= stage.done && l > 0 && stage.on[i]) { g.globalAlpha = l; g.drawImage(stage.on[i], 30, Y(i), 264, 166); spill(g, i, Y(i), l); } });
+    L.forEach((l, i) => { if (!(stage.done & 1 << i) && l > 0 && stage.on[i]) { g.globalAlpha = l; g.drawImage(stage.on[i], 30, Y(i), 264, 166); spill(g, i, Y(i), l); } });
     // Le score : une enseigne, un petit sursaut à chaque lieu.
-    const s = String(o.score - 3 + n), tot = String(o.total), fit = Math.min(1, 246 / (wide(s) * .098 + 12 + (190 + wide(tot)) * .054)), size = 98 * fit, W = wide(s) * size / 1000, last = n ? t - HIT[n - 1] : 9, pop = 1 + .07 * Math.sin(clamp(last / .22) * Math.PI);
+    const s = String(o.score - o.trio.length + n), tot = String(o.total), fit = Math.min(1, 246 / (wide(s) * .098 + 12 + (190 + wide(tot)) * .054)), size = 98 * fit, W = wide(s) * size / 1000, last = n ? t - HIT[n - 1] : 9, pop = 1 + .07 * Math.sin(clamp(last / .22) * Math.PI);
     g.save(); g.translate(40 + W / 2, 110); g.scale(pop, pop); number(g, s, [1, 0], 0, 0, size); g.restore();
     const S = 54 * fit, tx = 40 + W + 14, bar = S * .2, base = 110 + size * .36, put = (y, c) => { g.fillStyle = c; g.beginPath(); g.moveTo(tx, y); g.lineTo(tx + bar * .8, y); g.lineTo(tx + bar * 2.1, y - S * .8); g.lineTo(tx + bar * 1.3, y - S * .8); g.fill(); g.fillText(tot, tx + bar * 2.3, y); };
     g.globalAlpha = 1; g.textAlign = 'left'; g.textBaseline = 'alphabetic'; g.font = `400 ${S}px KNeon, ${SYS}`; for (let k = 5; k > 0; k--) put(base + k, '#0a2f3a'); put(base, '#eafcff');
