@@ -25,8 +25,8 @@ export async function js(code, app, ms = 15000) { const r = await http('POST', '
 export function film(name) { const p = spawn('xcrun', ['simctl', 'io', UDID, 'recordVideo', '--codec=h264', '--force', path.join(OUT, name + '.mp4')], { stdio: 'ignore' }); return () => new Promise(ok => { p.on('exit', ok); p.kill('SIGINT'); }); }
 // Touches an element of the page with the finger, at its real place on the screen.
 export async function touch(css, { app, text, dy } = {}) {
-  const b = await js(`const l=[...document.querySelectorAll(${JSON.stringify(css)})].filter(n=>!n.closest('.ghost')&&n.offsetParent!==null&&(${JSON.stringify(text || '')}===''||n.textContent.includes(${JSON.stringify(text || '')})));const n=l[0];if(!n)return null;n.scrollIntoView({block:'nearest'});const r=n.getBoundingClientRect();return [r.left+r.width/2,r.top+r.height/2]`, app);
+  const b = await js(`const l=[...document.querySelectorAll(${JSON.stringify(css)})].filter(n=>!n.closest('.ghost')&&n.getClientRects().length&&(${JSON.stringify(text || '')}===''||n.textContent.includes(${JSON.stringify(text || '')})));const n=l[0];if(!n)return null;n.scrollIntoView({block:'nearest'});const r=n.getBoundingClientRect();return [r.left+r.width/2,r.top+r.height/2]`, app);
   if (!b) throw new Error('not on the page: ' + css + ' ' + (text || ''));
   await tap(b[0], b[1] + (dy || 0) + (app ? 0 : 47)); // in Safari the page starts under the clock
 }
-export async function allow(wait = 2500) { let some = false; for (const end = Date.now() + wait; Date.now() < end; await sleep(250)) if (await press(['Autoriser', 'Autoriser lorsque l’app est active', 'Autoriser une fois', 'Allow', 'Allow While Using App', 'Allow Once'], 0)) { some = true; await sleep(500); } return some; }
+export async function allow(wait = 2500) { let some = false; for (let end = Date.now() + wait; Date.now() < end; await sleep(250)) if (await press(['Autoriser', 'Autoriser lorsque l’app est active', 'Autoriser une fois', 'Allow', 'Allow While Using App', 'Allow Once'], 0)) { some = true; end = Date.now() + wait; await sleep(500); } return some; }
