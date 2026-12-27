@@ -1,3 +1,4 @@
+/* © 2026 Léo Fournier - serricool. All rights reserved. */
 // Calculs purs : distances, directions, lecture du CSV. Aucun accès à l'écran.
 'use strict';
 const Geo = (() => {

@@ -1,3 +1,4 @@
+/* © 2026 Léo Fournier - serricool. All rights reserved. */
 /* Le chiffre : le style de base. Un cadran gradué autour de la flèche, et un score qui défile à la fin. */
 const Chiffre = (() => {
   const TAU = Math.PI * 2, STEP = 6;

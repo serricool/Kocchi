@@ -1,3 +1,4 @@
+/* © 2026 Léo Fournier - serricool. All rights reserved. */
 /* Styles : la disposition et les couleurs chaud / froid ne changent pas, seul l'habillage change. */
 const Skin = (() => {
   const NS = 'http://www.w3.org/2000/svg';

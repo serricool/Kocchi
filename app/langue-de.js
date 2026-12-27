@@ -1,3 +1,4 @@
+/* © 2026 Léo Fournier - serricool. All rights reserved. */
 Langues.add('de', {
   locale: 'de-DE', flag: '🇩🇪', name: 'Deutsch', comma: ',',
   install: 'Hol dir Kocchi! auf den Home-Bildschirm',
@@ -10,7 +11,7 @@ Langues.add('de', {
   endTest: 'Test beenden', threeTests: '3 Testquests in der Nähe', offer: 'Orte zur Auswahl', offers: { 1: ['Einer', 'Der nächste'], 3: ['Drei', 'Die nächsten'], 5: ['Fünf', 'Wisch hoch für mehr'], all: ['Alle', 'Die ganze Liste'] },
   style: 'Stil', colour: 'Menüfarbe', sounds: 'Töne', yes: 'An', no: 'Aus',
   erase: 'Meine Orte und Punkte löschen', eraseAsk: 'Alles löschen?', eraseYes: 'Ja, löschen', eraseNo: 'Nein',
-  keepIcon: 'Wenn du das Symbol löschst, ist alles weg. Mach vorher ein Backup.', about: 'Version {v}. Nichts verlässt dein iPhone, außer du suchst einen Ort oder öffnest Google Maps.',
+  keepIcon: 'Wenn du das Symbol löschst, ist alles weg. Mach vorher ein Backup.', about: 'Version {v}. Nichts verlässt dein iPhone, außer du suchst einen Ort oder öffnest Google Maps.', author: 'Erschaffen von Léo Fournier - serricool', rights: '© 2026, Alle Rechte vorbehalten',
   whereTo: 'Wohin möchtest du?', typeName: 'Gib den Namen eines Ortes ein', haveCsv: 'Ich habe eine .csv-Datei', csvReady: 'Meine Liste mit Orten ist fertig', addPlace: 'Ort hinzufügen', placeName: 'Name des Ortes', nameOrLink: 'Name oder Link des Ortes',
   typeHint: 'Ein Name oder ein Link aus Google Maps oder Apple Karten.', shortLink: 'Dieser Link verrät nicht, wo der Ort liegt. Gib stattdessen den Namen ein.', notFound: 'Nichts gefunden. Ergänze die Stadt oder füge die Koordinaten aus Google Maps ein.', searchDown: 'Die Suche antwortet nicht. Versuch es gleich noch einmal.', credit: 'Suche: © OpenStreetMap-Mitwirkende',
   yourPlace: 'Dein Ort', changeEmoji: 'Emoji ändern', change: 'Ändern', nameField: 'Name', about2: 'Beschreibung', noteField: 'Notiz', optional: 'Optional', addIt: 'Hinzufügen', myPlace: 'Mein Ort', unseen: '{n} neu', fresh: 'Neu',

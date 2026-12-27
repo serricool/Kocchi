@@ -1,3 +1,4 @@
+/* © 2026 Léo Fournier - serricool. All rights reserved. */
 /* La boussole de la première page : la flèche cherche, et les graduations qu'elle désigne se lèvent puis redescendent derrière elle. */
 const Boussole = (() => {
   const NS = 'http://www.w3.org/2000/svg', N = 72, STEP = 360 / N, TURN = 9000;

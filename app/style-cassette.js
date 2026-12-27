@@ -1,3 +1,4 @@
+/* © 2026 Léo Fournier - serricool. All rights reserved. */
 /* Cassette : une cassette vidéo posée sur une table en bois, sa fiche derrière, tout écrit au feutre.
    Trois images seulement, sans couleur : le relief de la cassette, le grain du bois, l'ombre de la fenêtre (rendus par notre propre moteur). Les teintes viennent de la distance. */
 (() => {

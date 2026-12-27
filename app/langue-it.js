@@ -1,3 +1,4 @@
+/* © 2026 Léo Fournier - serricool. All rights reserved. */
 Langues.add('it', {
   locale: 'it-IT', flag: '🇮🇹', name: 'Italiano', comma: ',',
   install: 'Aggiungi Kocchi! alla schermata Home',
@@ -10,7 +11,7 @@ Langues.add('it', {
   endTest: 'Termina la prova', threeTests: '3 missioni di prova qui intorno', offer: 'Posti da mostrare', offers: { 1: ['Uno', 'Il più vicino'], 3: ['Tre', 'I più vicini'], 5: ['Cinque', 'Scorri per gli altri'], all: ['Tutti', 'La lista completa'] },
   style: 'Stile', colour: 'Colore dei menu', sounds: 'Suoni', yes: 'Sì', no: 'No',
   erase: 'Cancella i miei posti e il punteggio', eraseAsk: 'Cancellare tutto?', eraseYes: 'Sì, cancella', eraseNo: 'No',
-  keepIcon: 'Se elimini l’icona perdi tutto: prima salva un backup.', about: 'Versione {v}. Niente esce dal tuo iPhone, a meno che tu non cerchi un posto o non apra Google Maps.',
+  keepIcon: 'Se elimini l’icona perdi tutto: prima salva un backup.', about: 'Versione {v}. Niente esce dal tuo iPhone, a meno che tu non cerchi un posto o non apra Google Maps.', author: 'Creato da Léo Fournier - serricool', rights: '© 2026, tutti i diritti riservati',
   whereTo: 'Dove vuoi andare?', typeName: 'Scrivi il nome di un posto', haveCsv: 'Ho già un file .csv', csvReady: 'La mia lista di posti è pronta', addPlace: 'Aggiungi un posto', placeName: 'Nome del posto', nameOrLink: 'Nome o link del posto',
   typeHint: 'Un nome, o un link di Google Maps o di Mappe.', shortLink: 'Questo link non dice dove si trova il posto. Scrivi il suo nome.', notFound: 'Nessun risultato. Aggiungi la città o incolla le coordinate del posto da Google Maps.', searchDown: 'La ricerca non risponde. Riprova tra un attimo.', credit: 'Ricerca: © i contributori di OpenStreetMap',
   yourPlace: 'Il tuo posto', changeEmoji: 'Cambia emoji', change: 'Cambia', nameField: 'Nome', about2: 'Descrizione', noteField: 'Nota', optional: 'Facoltativo', addIt: 'Aggiungi', myPlace: 'Il mio posto', unseen: '{n} da vedere', fresh: 'Nuovo',

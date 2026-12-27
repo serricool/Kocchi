@@ -1,3 +1,4 @@
+/* © 2026 Léo Fournier - serricool. All rights reserved. */
 /* Là-haut : des tours au-dessus d'une mer de nuages, calculées par notre propre moteur (volumes, nuages, relief lunaire).
    Les images ne contiennent pas de couleurs mais trois lumières : rouge = soleil, vert = ambiance, bleu = brume.
    Chaque humeur (froid, tiède, chaud) leur donne ses teintes, une seule fois, au chargement. */

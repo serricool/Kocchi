@@ -1,4 +1,5 @@
-const VERSION = '3.4.2';
+/* © 2026 Léo Fournier - serricool. All rights reserved. */
+const VERSION = '3.4.2.1';
 const KEY = 'kocchi';
 const $ = id => document.getElementById(id);
 const note = $('note');
@@ -529,7 +530,8 @@ const pages = {
     item(T('sounds'), T(look.son ? 'yes' : 'no'), () => { dress({ son: !look.son }); sound('pick'); draw(true); }, 'own'),
     state.places.length ? item(T('erase'), '', askErase) : null,
     el('p', { class: 'fine' }, T('keepIcon')),
-    el('p', { class: 'fine' }, T('about', { v: VERSION }))
+    el('p', { class: 'fine' }, T('about', { v: VERSION })),
+    el('p', { class: 'fine' }, T('author'), el('br'), T('rights'))
   ].filter(Boolean),
   style: () => {
     Lahaut.pret();

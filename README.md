@@ -120,14 +120,18 @@ python3 -m http.server
 | `app/fete.js` | Stamp book |
 | `sw.js`, `app/version.js` | Offline support, new version banner |
 
-To fix a translation, edit its `app/langue-xx.js`. For each update, bump `VERSION` in `app/app.js` and `CACHE` in `sw.js`: the update banner then shows up by itself.
+Each translation is in its `app/langue-xx.js`. For each update, bump `VERSION` in `app/app.js` and `CACHE` in `sw.js`: the update banner then shows up by itself.
 
 </details>
 
 ## How it's made
 
-The idea, the design choices and the testing are human. The code, the artwork and this page were made with Claude. Kocchi! is a personal project, not affiliated with Anthropic.
+Kocchi! was created by **Léo Fournier - serricool**, who came up with the idea, directs the design and tests every version. The code, the artwork and this page were made with the help of Claude. Kocchi! is a personal project, not affiliated with Anthropic.
 
-## Credits
+## Credits and copyright
 
 The fonts are open source, their licences are in [FONT-LICENSES.txt](app/FONT-LICENSES.txt). The places in the pictures are made up.
+
+You can look at the code and try the app, but not reuse, modify, redistribute or sell it without written permission: see [LICENSE](LICENSE).
+
+<p align="center"><b>Created by Léo Fournier - serricool</b><br>© 2026 Léo Fournier - serricool. All rights reserved.</p>

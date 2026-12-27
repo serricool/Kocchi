@@ -1,3 +1,4 @@
+/* © 2026 Léo Fournier - serricool. All rights reserved. */
 /* Compteur : le tableau de bord d'une vieille voiture. Le nombre tourne sur de vrais rouleaux, l'aiguille montre la direction, le voyant porte l'emoji du lieu.
    Le chrome, les vitres et l'émail sont des images à nous (calculées), sans couleur ni chiffre ; tout le reste est dessiné ici. */
 const Compteur = (() => {

@@ -1,3 +1,4 @@
+/* © 2026 Léo Fournier - serricool. All rights reserved. */
 /* Trois lieux terminés : le carnet de tampons plein écran, puis les trois suivants. */
 const Fete = (() => {
   let NAVY = '#07263f', ICE = '#cbe9f5', style = 'chiffre';

@@ -1,3 +1,4 @@
+/* © 2026 Léo Fournier - serricool. All rights reserved. */
 /* Caméscope : la rue filmée sur une bande Hi8. Deux plans du même quartier (large et rapproché), rangés en couleurs neutres ;
    le code leur donne la teinte de la distance, le grain, les lignes et la bavure de couleur, une fois par cran de zoom. */
 const Hi8 = (() => {

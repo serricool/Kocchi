@@ -1,3 +1,4 @@
+/* © 2026 Léo Fournier - serricool. All rights reserved. */
 /* Petits sons fabriqués par l'appli : aucun fichier, aucune licence, marche hors connexion. Un jeu de sons par style. */
 const Son = (() => {
   let ctx = null, bus = null;

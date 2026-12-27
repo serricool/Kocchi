@@ -1,3 +1,4 @@
+/* © 2026 Léo Fournier - serricool. All rights reserved. */
 Langues.add('nl', {
   locale: 'nl-NL', flag: '🇳🇱', name: 'Nederlands', comma: ',',
   install: 'Zet Kocchi! op je beginscherm',
@@ -10,7 +11,7 @@ Langues.add('nl', {
   endTest: 'Test stoppen', threeTests: '3 testquests in de buurt', offer: 'Aantal plekken', offers: { 1: ['Eén', 'De dichtstbijzijnde'], 3: ['Drie', 'De drie dichtstbij'], 5: ['Vijf', 'Veeg omhoog voor meer'], all: ['Allemaal', 'De hele lijst'] },
   style: 'Stijl', colour: 'Menukleur', sounds: 'Geluid', yes: 'Aan', no: 'Uit',
   erase: 'Mijn plekken en score wissen', eraseAsk: 'Alles wissen?', eraseYes: 'Ja, wissen', eraseNo: 'Nee',
-  keepIcon: 'Verwijder je het icoon, dan ben je alles kwijt. Maak dus eerst een back-up.', about: 'Versie {v}. Alles blijft op je iPhone, tenzij je een plek zoekt of Google Maps opent.',
+  keepIcon: 'Verwijder je het icoon, dan ben je alles kwijt. Maak dus eerst een back-up.', about: 'Versie {v}. Alles blijft op je iPhone, tenzij je een plek zoekt of Google Maps opent.', author: 'Gemaakt door Léo Fournier - serricool', rights: '© 2026, alle rechten voorbehouden',
   whereTo: 'Waar wil je heen?', typeName: 'Typ de naam van een plek', haveCsv: 'Ik heb al een .csv-bestand', csvReady: 'Mijn lijst met plekken is klaar', addPlace: 'Plek toevoegen', placeName: 'Naam van de plek', nameOrLink: 'Naam of link van de plek',
   typeHint: 'Een naam, of een link van Google Maps of Apple Kaarten.', shortLink: 'Deze link zegt niet waar de plek is. Typ in plaats daarvan de naam.', notFound: 'Niets gevonden. Voeg de stad toe, of plak de coördinaten van de plek uit Google Maps.', searchDown: 'De zoekfunctie reageert niet. Probeer het zo nog eens.', credit: 'Zoeken: © OpenStreetMap-bijdragers',
   yourPlace: 'Jouw plek', changeEmoji: 'Emoji wijzigen', change: 'Wijzigen', nameField: 'Naam', about2: 'Beschrijving', noteField: 'Notitie', optional: 'Optioneel', addIt: 'Toevoegen', myPlace: 'Mijn plek', unseen: '{n} te bekijken', fresh: 'Nieuw',

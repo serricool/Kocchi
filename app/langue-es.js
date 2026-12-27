@@ -1,3 +1,4 @@
+/* © 2026 Léo Fournier - serricool. All rights reserved. */
 Langues.add('es', {
   locale: 'es-ES', flag: '🇪🇸', name: 'Español', comma: ',',
   install: 'Añade Kocchi! a tu pantalla de inicio',
@@ -10,7 +11,7 @@ Langues.add('es', {
   endTest: 'Terminar prueba', threeTests: '3 misiones de prueba cerca de mí', offer: 'Lugares a la vista', offers: { 1: ['Uno', 'El más cercano'], 3: ['Tres', 'Los más cercanos'], 5: ['Cinco', 'Desliza para ver más'], all: ['Todos', 'La lista completa'] },
   style: 'Estilo', colour: 'Color de los menús', sounds: 'Sonidos', yes: 'Sí', no: 'No',
   erase: 'Borrar mis lugares y mi puntuación', eraseAsk: '¿Borrarlo todo?', eraseYes: 'Sí, borrar', eraseNo: 'No',
-  keepIcon: 'Si eliminas el icono, se borra todo: guarda antes una copia.', about: 'Versión {v}. Nada sale de tu iPhone, salvo si buscas un lugar o abres Google Maps.',
+  keepIcon: 'Si eliminas el icono, se borra todo: guarda antes una copia.', about: 'Versión {v}. Nada sale de tu iPhone, salvo si buscas un lugar o abres Google Maps.', author: 'Creado por Léo Fournier - serricool', rights: '© 2026, todos los derechos reservados',
   whereTo: '¿Adónde quieres ir?', typeName: 'Escribe el nombre de un lugar', haveCsv: 'Ya tengo un archivo .csv', csvReady: 'Mi lista de lugares está lista', addPlace: 'Añadir un lugar', placeName: 'Nombre del lugar', nameOrLink: 'Nombre o enlace del lugar',
   typeHint: 'Un nombre, o un enlace de Google Maps o de Mapas.', shortLink: 'Este enlace no dice dónde está el lugar. Escribe su nombre.', notFound: 'No hay resultados. Añade la ciudad o pega las coordenadas del lugar desde Google Maps.', searchDown: 'La búsqueda no responde. Vuelve a intentarlo en un momento.', credit: 'Búsqueda: © colaboradores de OpenStreetMap',
   yourPlace: 'Tu lugar', changeEmoji: 'Cambiar el emoji', change: 'Cambiar', nameField: 'Nombre', about2: 'Descripción', noteField: 'Nota', optional: 'Opcional', addIt: 'Añadir', myPlace: 'Mi lugar', unseen: '{n} por ver', fresh: 'Nuevo',

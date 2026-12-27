@@ -1,3 +1,4 @@
+/* © 2026 Léo Fournier - serricool. All rights reserved. */
 /* Estampe : une gravure sur bois tirée en couleurs. Les planches (mer, vague, Fuji, barque, cerisier) sont imprimées d'avance dans
    estampe-planche.webp par notre propre atelier ; tous les dessins sont originaux. Une unité --u vaut un point sur un écran de 390 x 844. */
 const Estampe = (() => {

@@ -1,3 +1,4 @@
+/* © 2026 Léo Fournier - serricool. All rights reserved. */
 Langues.add('en', {
   locale: 'en-GB', flag: '🇬🇧', name: 'English', comma: '.',
   install: 'Put Kocchi! on your Home Screen',
@@ -10,7 +11,7 @@ Langues.add('en', {
   endTest: 'End the test', threeTests: '3 test quests around me', offer: 'Places shown', offers: { 1: ['Just one', 'The nearest one'], 3: ['Three', 'The nearest ones'], 5: ['Five', 'Swipe up for more'], all: ['All', 'The whole list'] },
   style: 'Style', colour: 'Menu colour', sounds: 'Sounds', yes: 'On', no: 'Off',
   erase: 'Erase my places and score', eraseAsk: 'Erase everything?', eraseYes: 'Yes, erase', eraseNo: 'No',
-  keepIcon: 'Deleting the icon erases everything, so save a backup first.', about: 'Version {v}. Nothing leaves your iPhone unless you search for a place or open Google Maps.',
+  keepIcon: 'Deleting the icon erases everything, so save a backup first.', about: 'Version {v}. Nothing leaves your iPhone unless you search for a place or open Google Maps.', author: 'Created by Léo Fournier - serricool', rights: '© 2026, all rights reserved',
   whereTo: 'Where to?', typeName: 'Type the name of a place', haveCsv: 'I already have a .csv file', csvReady: 'My list of places is ready', addPlace: 'Add a place', placeName: 'Name of the place', nameOrLink: 'Name or link of the place',
   typeHint: 'A name, or a Google Maps or Apple Maps link.', shortLink: 'This link doesn’t say where the place is. Type its name instead.', notFound: 'Nothing found. Add the city, or paste the place’s coordinates from Google Maps.', searchDown: 'Search isn’t responding. Try again in a moment.', credit: 'Search: © OpenStreetMap contributors',
   yourPlace: 'Your place', changeEmoji: 'Change emoji', change: 'Change', nameField: 'Name', about2: 'Description', noteField: 'Note', optional: 'Optional', addIt: 'Add', myPlace: 'My place', unseen: '{n} to see', fresh: 'New',

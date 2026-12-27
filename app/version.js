@@ -1,3 +1,4 @@
+/* © 2026 Léo Fournier - serricool. All rights reserved. */
 // Chargé en premier : une nouvelle version peut prendre la main avant même que app.js soit lu.
 'use strict';
 const Releve = { prete: false, dire: null }; // `dire` : appelé quand une nouvelle version est prête (voir app.js)
