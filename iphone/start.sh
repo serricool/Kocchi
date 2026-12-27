@@ -12,10 +12,11 @@ echo "UDID=$UDID" >> "$GITHUB_ENV"; echo "$UDID" > "$OUT/logs/udid.txt"
   npm i --no-fund --no-audit appium@4.1.0 > "$OUT/logs/npm.txt" 2>&1
   npx appium driver install --source=npm appium-xcuitest-driver@13.16.0 >> "$OUT/logs/npm.txt" 2>&1 ) &
 NPM=$!
-time xcrun simctl bootstatus "$UDID" -b | tail -2
-xcrun simctl spawn "$UDID" defaults write "Apple Global Domain" AppleLanguages -array fr-FR
-xcrun simctl spawn "$UDID" defaults write "Apple Global Domain" AppleLocale -string fr_FR
-xcrun simctl shutdown "$UDID"
+# French from the very first start: written before the phone boots, which saves a second one.
+P=$HOME/Library/Developer/CoreSimulator/Devices/$UDID/data/Library/Preferences; mkdir -p "$P"
+plutil -create xml1 "$P/.GlobalPreferences.plist"
+plutil -insert AppleLanguages -json '["fr-FR"]' "$P/.GlobalPreferences.plist"
+plutil -insert AppleLocale -string fr_FR "$P/.GlobalPreferences.plist"
 time xcrun simctl bootstatus "$UDID" -b | tail -2
 xcrun simctl status_bar "$UDID" override --time 9:41 --batteryState discharging --batteryLevel 80 --wifiBars 3 --cellularBars 4
 xcrun simctl location "$UDID" set 48.8566,2.3522
