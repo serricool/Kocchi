@@ -6,15 +6,15 @@
   <a href="https://serricool.github.io/Kocchi/"><b>Open the app</b></a> ·
   <a href="#install">Install</a> ·
   <a href="#your-list-of-places">Your list of places</a> ·
-  <a href="#twelve-styles">Styles</a>
+  <a href="#twelve-styles">Styles</a> ·
+  <a href="#seven-languages-eleven-colours">Languages</a>
 </p>
 
 **こっち** is pronounced "kotchi" and means "this way". Kocchi! is an iPhone web app that walks you to the places on your own list, with a single arrow and a countdown in metres. There is no map: you look up and walk.
 
 Made by a French maker, with the help of [Claude](https://claude.com), Anthropic's AI assistant.
 
-> [!NOTE]
-> The app is currently in French only. More languages will be added in future versions.
+It speaks English, French, Dutch, Spanish, German, Italian and Portuguese (from Portugal).
 
 ## How it works
 
@@ -24,26 +24,34 @@ Made by a French maker, with the help of [Claude](https://claude.com), Anthropic
 
 1. **Pick a place.** Kocchi! shows the three closest to you. Tap the one you like.
 2. **Follow the arrow.** The screen is blue when you are far away, orange as you get closer and red when you are almost there.
-3. **Tap "Terminé" (done).** Every three places, you fill a page of your stamp book.
+3. **Tap "Done".** Every three places, you fill a page of your stamp book.
 
 ## Twelve styles
 
-Each style has its own artwork, transitions and sounds. Change it in Menu, then Style. For now, the app lists them under their French names.
+Each style has its own artwork, transitions and sounds. Change it in Menu, then Style.
 
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset=".github/assets/styles-dark.webp">
-    <img src=".github/assets/styles-light.webp" width="100%" alt="The twelve styles: The Number, Pixel, Manga, Up High, Jersey, Woodblock, Camcorder, Cassette, Neon, Due South, Odometer and Pool.">
+    <img src=".github/assets/styles-light.webp" width="100%" alt="The twelve styles: The number, Pixel, Manga, Up high, Football shirt, Woodblock, Camcorder, Cassette, Neon, Due south, Dashboard and Pool.">
   </picture>
 </p>
+
+## Seven languages, eleven colours
+
+<p align="center">
+  <img src=".github/assets/languages.webp" width="100%" alt="The start page in seven languages, each in a different menu colour, with a big arrow inside a ring of marks.">
+</p>
+
+Kocchi! starts in the language of your phone. To change it, tap the flag at the top left of the start page, or go to Menu, then Language. The menus come in eleven bright colours.
 
 ## Install
 
 1. On your iPhone, open [serricool.github.io/Kocchi](https://serricool.github.io/Kocchi/) in Safari.
 2. Tap Share, then "Add to Home Screen".
-3. Open Kocchi! from its new icon and import your list ("Importer mes lieux").
+3. Open Kocchi! from its new icon and tap "Import my places".
 
-No list yet? Tap "Essayer autour de moi" and the app drops three random points near you.
+No list yet? Tap "Try it around me" and the app drops three random points near you.
 
 ## Your list of places
 
@@ -62,7 +70,7 @@ The app shows the emoji, the name and the short line after the "·" dot. If you 
 Your places, your progress and your position stay on your iPhone. There is no account, no server and no analytics. Once installed, the app also opens offline.
 
 > [!IMPORTANT]
-> Deleting the icon also deletes your places and your progress. Use "Enregistrer une sauvegarde" (save a backup) in the menu first.
+> Deleting the icon also deletes your places and your progress. Use "Save a backup" in the menu first.
 
 <details>
 <summary><b>For the curious: the code</b></summary>
@@ -81,6 +89,7 @@ python3 -m http.server
 | --- | --- |
 | `app/app.js` | Screens, position, compass, menu |
 | `app/geo.js` | Distances, directions, CSV reading |
+| `app/langues.js`, `app/langue-*.js` | Languages, one file each |
 | `app/skin.js`, `app/styles.js` | Choosing and plugging in styles |
 | `app/decor-*.js`, `app/style-*.js`, `app/style-*.css` | The artwork of each style |
 | `app/passage.js` | Transitions |
@@ -88,7 +97,7 @@ python3 -m http.server
 | `app/fete.js` | Stamp book |
 | `sw.js` | Offline support |
 
-For each update, bump `VERSION` in `app/app.js` and `CACHE` in `sw.js`.
+To fix a translation, edit its `app/langue-xx.js`. For each update, bump `VERSION` in `app/app.js` and `CACHE` in `sw.js`.
 
 </details>
 

@@ -107,7 +107,8 @@ button.item, a.item { font-weight: 600; }
 /* Vraie confirmation : la question, puis deux réponses éloignées. */
 .ask { display: flex; align-items: center; justify-content: space-between; min-height: 58px; border-top: 1px solid rgba(7, 38, 63, .22); }
 .ask button { min-height: 58px; padding: 0 0 0 26px; font-weight: 700; }
-.ask .danger { color: #b3150a; }
+.ask > :last-child { flex: none; white-space: nowrap; }
+.ask .danger { color: var(--alerte); }
 .segments { display: flex; gap: 22px; margin: 6px 0 8px; }
 .segments button { min-height: 44px; font-size: 17px; opacity: .6; }
 .segments button[aria-pressed=true] { font-weight: 700; opacity: 1; }
@@ -117,7 +118,7 @@ input::placeholder { color: var(--navy); opacity: .6; }
 /* Message : une bande de plus, en haut. */
 #note { position: fixed; z-index: 5; top: 0; left: 0; right: 0; width: 100%; padding: calc(env(safe-area-inset-top) + 14px) var(--side) 16px; background: #fff; color: var(--navy); font-size: 17px; font-weight: 600; }
 @media (max-height: 600px) { :root { font-size: 17px; } .go, .second { padding-block: 18px; font-size: 20px; } .mid { padding-bottom: 20px; } .row { margin-bottom: 8px; } .in { bottom: 14px; } }
-@media (orientation: landscape) and (max-height: 450px) { body::after { content: 'Remets ton iPhone droit'; position: fixed; inset: 0; z-index: 9; background: var(--ice); display: grid; place-items: center; font-size: 22px; font-weight: 700; } }
+@media (orientation: landscape) and (max-height: 450px) { body::after { content: attr(data-upright); position: fixed; inset: 0; z-index: 9; background: var(--ice); display: grid; place-items: center; font-size: 22px; font-weight: 700; } }
 @media (max-width: 340px) { :root { --side: 20px; } }
 
 /* Effet au toucher */
@@ -145,14 +146,25 @@ input::placeholder { color: var(--navy); opacity: .6; }
 .sheet > :last-child.choix { padding-block: 0 calc(var(--low) - 14px); min-height: calc(92px + var(--low) - 14px); }
 .boussole { position: absolute; left: 50%; top: calc(var(--high) + 27vh); width: min(300px, 36vh); aspect-ratio: 1; translate: -50% -50%; }
 .boussole svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
-.boussole > svg:last-child { inset: 26%; width: 48%; height: 48%; fill: currentColor; animation: cherche 9s cubic-bezier(.5, 0, .2, 1) infinite; }
-.boussole .pr { animation: cherche 9s cubic-bezier(.5, 0, .2, 1) infinite; }
-@keyframes cherche { 0%, 12% { transform: rotate(-38deg); } 26%, 42% { transform: rotate(52deg); } 56%, 70% { transform: rotate(18deg); } 84%, 100% { transform: rotate(-38deg); } }
-.sheet > .rouge { position: absolute !important; z-index: 0; inset: 0; background: #d9140b; color: #fff; }
+.boussole path { fill: none; stroke: currentColor; stroke-linecap: round; }
+.boussole .aiguille { fill: currentColor; stroke: none; }
+.sheet > :is(.rouge, .fondmenu) { position: absolute !important; z-index: 0; inset: 0; }
+.sheet > .rouge { background: #d9140b; color: #fff; --accent: #ffc62e; }
+.fondmenu ~ .mid, .fondmenu ~ .go { position: relative; }
+.sheet .lang { right: auto; left: var(--side); display: flex; align-items: center; gap: 7px; }
+/* Une ombre détache le drapeau : le rouge du français reste visible sur le rouge du fond. */
+.flag { font-size: 1.3em; line-height: 1; filter: drop-shadow(0 0 .5px rgba(255, 255, 255, .9)) drop-shadow(0 1.5px 2.5px rgba(0, 0, 0, .55)); } .langue { display: flex; align-items: center; gap: 9px; } .flag:empty { display: none; }
+.langues { position: fixed; inset: 0; z-index: 6; color: #fff; }
+.dehors { position: absolute; inset: 0; width: 100%; background: rgba(40, 4, 2, .42); }
+.choixlangue { position: relative; background: #a90e07; padding: calc(env(safe-area-inset-top) + 8px) 0 8px; animation: descend .32s cubic-bezier(.3, .7, .1, 1); }
+.choixlangue button { display: flex; align-items: center; gap: 14px; width: 100%; min-height: 60px; padding: 0 var(--side); font-size: 20px; }
+.choixlangue button + button { border-top: 1px solid rgba(255, 255, 255, .28); } .choixlangue b { flex: 1; }
+.choixlangue .on { width: 24px; height: 24px; fill: none; stroke: #ffc62e; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+@keyframes descend { from { transform: translateY(-100%); } }
 .rouge ~ * { color: #fff; } .rouge ~ .mid { position: relative; }
 .rouge ~ .go { position: relative; background: #fff; color: #d9140b; }
 .rouge ~ .second { background: #ffc62e; color: #07263f; }
-.rouge .pr path { stroke: #ffc62e !important; }
-@media (max-height: 700px) { .boussole { top: calc(var(--high) + 23vh); width: 30vh; } }
+.petit .boussole { top: calc(var(--high) + 15vh); width: min(190px, 21vh); }
+@media (max-height: 700px) { .boussole { top: calc(var(--high) + 23vh); width: 30vh; } .petit .boussole { top: calc(var(--high) + 12vh); width: 17vh; } }
+@media (max-height: 640px) { .petit .boussole { display: none; } }
 .rouge ~ .go.hit::after { background: #d9140b; opacity: .18; }
-@media (prefers-reduced-motion: reduce) { .boussole > svg:last-child, .boussole .pr { animation: none; } }

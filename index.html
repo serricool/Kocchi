@@ -10,7 +10,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Kocchi!">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="theme-color" content="#cbe9f5">
+<meta name="theme-color" content="#d9140b">
 <meta name="format-detection" content="telephone=no">
 <title>Kocchi!</title>
 <link rel="manifest" href="manifest.webmanifest">
@@ -29,7 +29,7 @@
 <section id="choose" class="layer" hidden><div id="bands"></div><nav id="top"></nav></section>
 <section id="quest" class="layer" hidden>
   <div id="qbg" class="qbg"></div>
-  <button id="more" class="corner more" type="button" aria-label="Plus">···</button>
+  <button id="more" class="corner more" type="button" data-aria="more">···</button>
   <div id="arrow" class="arrow" aria-hidden="true"><svg viewBox="0 0 100 100"><path d="M50 4 88 94 50 74 12 94Z"/></svg></div>
   <p id="num" class="num"></p>
   <p id="unit" class="unit"></p>
@@ -37,15 +37,24 @@
   <p id="qemo" class="emo" aria-hidden="true"></p>
   <p id="way" class="sr"></p>
   <p id="qname" class="label qname"></p>
-  <button id="back" type="button" aria-label="Revenir au choix"><svg viewBox="0 0 28 20" aria-hidden="true"><path d="M7 17.5H18.5A5.75 5.75 0 0 0 18.5 6H4M8.5 1.5 4 6 8.5 10.5"/></svg></button>
-  <button id="done" type="button">Terminé</button>
+  <button id="back" type="button" data-aria="toChoice"><svg viewBox="0 0 28 20" aria-hidden="true"><path d="M7 17.5H18.5A5.75 5.75 0 0 0 18.5 6H4M8.5 1.5 4 6 8.5 10.5"/></svg></button>
+  <button id="done" type="button" data-t="done"></button>
 </section>
 <section id="sheet" class="layer sheet" hidden></section>
 <section id="page" class="layer page" hidden></section>
 <button id="note" type="button" hidden></button>
-<input id="file" type="file" accept=".csv,.json,text/csv,application/json" hidden aria-label="Fichier de lieux">
+<input id="file" type="file" accept=".csv,.json,text/csv,application/json" hidden data-aria="placeFile">
 <div id="live" class="sr" role="status"></div>
-<noscript>Cette page a besoin de JavaScript.</noscript>
+<noscript>Kocchi! needs JavaScript.</noscript>
+<script src="app/langues.js"></script>
+<script src="app/langue-fr.js"></script>
+<script src="app/langue-en.js"></script>
+<script src="app/langue-nl.js"></script>
+<script src="app/langue-es.js"></script>
+<script src="app/langue-de.js"></script>
+<script src="app/langue-it.js"></script>
+<script src="app/langue-pt.js"></script>
+<script src="app/langue.js"></script>
 <script src="app/geo.js"></script>
 <script src="app/styles.js"></script>
 <script src="app/style-hi8.js"></script>
@@ -59,6 +68,7 @@
 <script src="app/fete.js"></script>
 <script src="app/walker.js"></script>
 <script src="app/decor-chiffre.js"></script>
+<script src="app/boussole.js"></script>
 <script src="app/decor-manga.js"></script>
 <script src="app/decor-lahaut.js"></script>
 <script src="app/decor-maillot.js"></script>

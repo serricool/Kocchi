@@ -1,20 +1,29 @@
 @font-face { font-family: KPixel; src: url(pixel.woff2); }
 @font-face { font-family: KEstampe; src: url(estampe.woff2); }
+@font-face { font-family: KEstampe; src: url(estampe-plus.woff2); unicode-range: U+A1,U+AA,U+BA,U+BF,U+C1,U+C3-C6,U+CC-CD,U+D0-D3,U+D5-D6,U+D8,U+DA,U+DD-DF,U+E1,U+E3,U+E5-E6,U+EC-ED,U+F0-F3,U+F5,U+F8,U+FA,U+FD-FE,U+201A,U+201E; }
 @font-face { font-family: KManga; src: url(manga.woff2); }
+@font-face { font-family: KManga; src: url(manga-plus.woff2); unicode-range: U+A1,U+AA,U+BA,U+BF,U+C1,U+C3-C6,U+CC-CD,U+D0-D3,U+D5-D6,U+D8,U+DA,U+DD-DF,U+E1,U+E3,U+E5-E6,U+EC-ED,U+F0-F3,U+F5,U+F8,U+FA,U+FD-FE,U+178,U+201A,U+201E; }
 @font-face { font-family: KPixelText; src: url(pixeltexte.woff2); size-adjust: 132%; }
+@font-face { font-family: KPixelText; src: url(pixeltexte-plus.woff2); unicode-range: U+A1,U+AA,U+BA,U+BF,U+C1,U+C3-C6,U+CC-CD,U+D0-D3,U+D5-D6,U+D8,U+DA,U+DD-DF,U+E1,U+E3,U+E5-E6,U+EC-ED,U+F0-F3,U+F5,U+F8,U+FA,U+FD-FE,U+178,U+201A,U+201E; size-adjust: 132%; }
 @font-face { font-family: KHaut; src: url(haut.woff2); }
 @font-face { font-family: KMaillot; src: url(maillot.woff2); }
 @font-face { font-family: KMaillotTrait; src: url(maillot-trait.woff2); }
 @font-face { font-family: KMaillotText; src: url(maillot-texte.woff2); size-adjust: 116%; }
+@font-face { font-family: KMaillotText; src: url(barlow-plus.woff2); unicode-range: U+A1,U+AA,U+BA,U+BF,U+C1,U+C3-C6,U+CC-CD,U+D0-D3,U+D5-D6,U+D8,U+DA,U+DD-DF,U+E1,U+E3,U+E5-E6,U+EC-ED,U+F0-F3,U+F5,U+F8,U+FA,U+FD-FF,U+178,U+201A,U+201E,U+20AC; size-adjust: 116%; }
 /* Menus : une couleur à eux, jamais sur l'échelle chaud / froid. */
-:root { --menu: #cbe9f5; --menuink: #07263f; --go: #ff8b1e; --goink: #07263f; --second: #ffc583; --secondink: #07263f; --line: rgba(7,38,63,.22); }
-[data-menu=glycine] { --menu: #e6dbf7; --menuink: #2c1a52; --go: #5b3aa8; --goink: #fff; --second: #cbb6ef; --secondink: #2c1a52; --line: rgba(44,26,82,.24); }
-[data-menu=pervenche] { --menu: #cdd1fb; --menuink: #1c2160; --go: #3f47b5; --goink: #fff; --second: #aeb4f6; --secondink: #1c2160; --line: rgba(28,33,96,.24); }
-[data-menu=menthe] { --menu: #b8ecd3; --menuink: #0d3a2c; --go: #0f6b52; --goink: #fff; --second: #8bdcb8; --secondink: #0d3a2c; --line: rgba(13,58,44,.24); }
-[data-menu=matcha] { --menu: #d3e6b4; --menuink: #17351f; --go: #2f6b3a; --goink: #fff; --second: #b0d083; --secondink: #17351f; --line: rgba(23,53,31,.24); }
-[data-menu=citron] { --menu: #f6f0a2; --menuink: #3d3505; --go: #3f5a1e; --goink: #fff; --second: #e6dc6a; --secondink: #3d3505; --line: rgba(61,53,5,.24); }
-[data-menu=sakura] { --menu: #fbd9e8; --menuink: #4d1233; --go: #6f1350; --goink: #fff; --second: #f3b0cf; --secondink: #4d1233; --line: rgba(77,18,51,.24); }
-[data-menu=barbe] { --menu: #f0c8f1; --menuink: #45124a; --go: #7a2484; --goink: #fff; --second: #e2a3e5; --secondink: #45124a; --line: rgba(69,18,74,.24); }
+:root, [data-menu=kocchi] { --menu: #d9140b; --menuink: #fff; --go: #fff; --goink: #d9140b; --second: #ffc62e; --secondink: #07263f; --line: rgba(255,255,255,.32); --accent: #ffc62e; --alerte: #ffc62e; }
+[data-menu=cobalt] { --menu: #1d4ed8; --menuink: #fff; --go: #fff; --goink: #1d4ed8; --second: #ffd34d; --secondink: #0b1f5c; --line: rgba(255,255,255,.32); --accent: #ffd34d; --alerte: #ffd34d; }
+[data-menu=foret] { --menu: #0f6b43; --menuink: #fff; --go: #fff; --goink: #0f6b43; --second: #ffb38a; --secondink: #0a3322; --line: rgba(255,255,255,.32); --accent: #ffb38a; --alerte: #ffb38a; }
+[data-menu=prune] { --menu: #6d1f8f; --menuink: #fff; --go: #fff; --goink: #6d1f8f; --second: #ffc247; --secondink: #340b47; --line: rgba(255,255,255,.32); --accent: #ffc247; --alerte: #ffc247; }
+[data-menu=lagon] { --menu: #19c7c2; --menuink: #04302f; --go: #04302f; --goink: #fff; --second: #ffe27a; --secondink: #04302f; --line: rgba(4,48,47,.28); --accent: #fff; --alerte: #8a0f06; }
+[data-menu=soleil] { --menu: #ffc62e; --menuink: #3b2600; --go: #d9140b; --goink: #fff; --second: #fff; --secondink: #3b2600; --line: rgba(59,38,0,.26); --accent: #d9140b; --alerte: #a81008; }
+[data-menu=mandarine] { --menu: #ff7a1a; --menuink: #35102c; --go: #4b1fa8; --goink: #fff; --second: #fff; --secondink: #35102c; --line: rgba(53,16,44,.28); --accent: #4b1fa8; --alerte: #7a0528; }
+[data-menu=flamant] { --menu: #ff5fa2; --menuink: #3d0626; --go: #1b2a8f; --goink: #fff; --second: #ffe14a; --secondink: #3d0626; --line: rgba(61,6,38,.28); --accent: #1b2a8f; --alerte: #7a0010; }
+[data-menu=pomme] { --menu: #8fd128; --menuink: #12331a; --go: #c9175f; --goink: #fff; --second: #fff; --secondink: #12331a; --line: rgba(18,51,26,.28); --accent: #c9175f; --alerte: #8f0a3c; }
+[data-menu=azur] { --menu: #2ea8ff; --menuink: #0a2350; --go: #c93200; --goink: #fff; --second: #fff; --secondink: #0a2350; --line: rgba(10,35,80,.28); --accent: #d23a00; --alerte: #8f1a00; }
+[data-menu=violette] { --menu: #9c55ff; --menuink: #1c0640; --go: #ffe14a; --goink: #220a4a; --second: #fff; --secondink: #220a4a; --line: rgba(34,10,74,.3); --accent: #ffe14a; --alerte: #4a0020; }
+/* iOS teinte le haut de l'écran avec la couleur du fond : elle suit l'écran affiché. */
+body { background: var(--menu); } body:has(#sheet:not([hidden]) > .rouge) { background: #d9140b; }
 .sheet, .page, .page::before { background: var(--menu); color: var(--menuink); }
 .go { background: var(--go); color: var(--goink); } .second { background: var(--second); color: var(--secondink); }
 .item, .ask, .page .fine { border-top-color: var(--line); }
@@ -118,6 +127,7 @@ body[data-skin=pixel] [data-here=true] #hint:not(.long):not(:empty) { top: 24vh;
 
 /* Là-haut */
 @font-face { font-family: KHautText; src: url(haut-texte.woff2); size-adjust: 82%; }
+@font-face { font-family: KHautText; src: url(haut-texte-plus.woff2); unicode-range: U+A1,U+AA,U+BA,U+BF,U+C1,U+C3-C6,U+CC-CD,U+D0-D3,U+D5-D6,U+D8,U+DA,U+DD-DF,U+E1,U+E3,U+E5-E6,U+EC-ED,U+F0-F3,U+F5,U+F8,U+FA,U+FD-FE,U+178,U+201A,U+201E; size-adjust: 82%; }
 [data-skin=lahaut] { --digit: 41vh; }
 .chip.lahaut, [data-skin=lahaut] :is(#num, .num, .big:not(.word)) { font-family: KHaut; font-weight: 400; letter-spacing: 0; font-variant-numeric: normal; }
 [data-skin=lahaut] :is(.page h1, .mid h1, .label, .dir, .km, #unit, .unit, #hint, .hint, #top, #done, .item, .go, .second, .menu, .page, .mid, #note) { font-family: KHautText, -apple-system, system-ui, sans-serif; }
@@ -192,14 +202,7 @@ body[data-skin=maillot] #num { top: 50.8vh; } body[data-skin=maillot] #unit { to
 [data-skin=manga] :is(#hint, .hint):not(:empty) { font-size: 15px; max-width: 94vw; padding: 2px 8px; }
 
 .pick .drop { flex: none; width: 88px; height: 56px; display: grid; place-items: end stretch; border: 1px solid rgba(7,38,63,.22); } .pick .drop i { height: 18px; }
-.drop.glycine { background: #e6dbf7; } .drop.glycine i { background: #5b3aa8; }
-.drop.pervenche { background: #cdd1fb; } .drop.pervenche i { background: #3f47b5; }
-.drop.menthe { background: #b8ecd3; } .drop.menthe i { background: #0f6b52; }
-.drop.matcha { background: #d3e6b4; } .drop.matcha i { background: #2f6b3a; }
-.drop.citron { background: #f6f0a2; } .drop.citron i { background: #3f5a1e; }
-.drop.sakura { background: #fbd9e8; } .drop.sakura i { background: #6f1350; }
-.drop.barbe { background: #f0c8f1; } .drop.barbe i { background: #7a2484; }
-.drop.glace { background: #cbe9f5; } .drop.glace i { background: #ff8b1e; }
+.pick .drop { background: var(--menu); } .drop i { background: var(--second); box-shadow: 44px 0 var(--go); width: 44px; }
 [data-skin=estampe] :is(.label b, #qname b) { line-height: 1.35; font-size: 20px; }
 /* Fiche d'un lieu et écran de départ : la matière du style, sous le texte. */
 .sheet { isolation: isolate; } .sheet::before { position: absolute; inset: 0; z-index: -1; pointer-events: none; }
@@ -283,7 +286,8 @@ body[data-skin=lahaut] #hint:not(.long):not(:empty) { left: 50%; right: auto; tr
 [data-skin=pixel] :is(.item, .page .fine) { border-top: 4px solid transparent; border-image: conic-gradient(var(--line) 25%, transparent 0) 1; border-image: repeating-linear-gradient(90deg, var(--line) 0 4px, transparent 4px 8px) 4; }
 [data-skin=manga] .page { background: radial-gradient(circle, rgba(20,16,26,.2) 1.9px, transparent 2.4px) 0 0 / 9px 9px, radial-gradient(circle, rgba(20,16,26,.2) 1.9px, transparent 2.4px) 4.5px 4.5px / 9px 9px, var(--menu); background: linear-gradient(200deg, transparent, var(--menu) 34%), radial-gradient(circle, rgba(20,16,26,.42) 1.9px, transparent 2.4px) 0 0 / 9px 9px, radial-gradient(circle, rgba(20,16,26,.42) 1.9px, transparent 2.4px) 4.5px 4.5px / 9px 9px, var(--menu); }
 [data-skin=manga] :is(.item, .page .fine) { border-top: 2.5px solid #14101a; } [data-skin=manga] .page h1 { width: fit-content; max-width: 100%; padding: 8px 16px 9px; margin-left: -6px; font-size: 34px; color: #14101a; background: #fff; border: 5px solid #14101a; border-image: url(manga-cadre.svg) 5 / 5px; box-shadow: 5px 6px 0 #14101a; rotate: -1.4deg; } [data-skin=manga] .page h1 { flex: 0 1 auto; padding: 4px 14px 5px; font-size: 27px; } [data-skin=manga] .tete { padding-left: 16px; gap: 6px; }
-[data-skin=lahaut] .page { background: url(haut-bulle.webp) 60% calc(100% + 74px) / 620px 210px no-repeat, url(haut-bulle.webp) 0 calc(100% + 40px) / 460px 170px no-repeat, linear-gradient(color-mix(in srgb, #5a3fb8 46%, var(--menu)), color-mix(in srgb, #ff8fb0 30%, var(--menu)) 30%, var(--menu) 62%); }
+/* Les nuages prennent la teinte du menu : le texte qui passe dessus reste lisible. */
+[data-skin=lahaut] .page { background: linear-gradient(color-mix(in srgb, var(--menu) 74%, transparent) 0 0) 0 100% / 100% 215px no-repeat, url(haut-bulle.webp) 60% calc(100% + 74px) / 620px 210px no-repeat, url(haut-bulle.webp) 0 calc(100% + 40px) / 460px 170px no-repeat, linear-gradient(color-mix(in srgb, #5a3fb8 46%, var(--menu)), color-mix(in srgb, #ff8fb0 30%, var(--menu)) 30%, var(--menu) 62%); }
 [data-skin=lahaut] .page::before, [data-skin=pixel] .page::before, [data-skin=manga] .page::before { background: none; }
 [data-skin=maillot] .page { background: url(tissu.webp) 0 -70vh / 100vw 170vh, url(maille.webp) 0 0 / 12px, var(--menu); } [data-skin=maillot] .page::before { background: none; }
 [data-skin=maillot] :is(.item, .page .fine) { border-top: 0; background: repeating-linear-gradient(90deg, color-mix(in srgb, var(--menuink) 62%, transparent) 0 7px, transparent 7px 12px) 0 0 / 100% 1.6px no-repeat; }
@@ -293,3 +297,7 @@ body[data-skin=lahaut] #hint:not(.long):not(:empty) { left: 50%; right: auto; tr
 [data-skin=lahaut] .dessus.notched .under, [data-skin=lahaut] .dessus.notched::before { -webkit-mask: linear-gradient(#000 calc(100% - 30px), transparent); mask: linear-gradient(#000 calc(100% - 30px), transparent); }
 [data-skin=lahaut] .dessus + .open::before { top: -30px; -webkit-mask: linear-gradient(transparent, #000 60px); mask: linear-gradient(transparent, #000 60px); }
 [data-skin=lahaut] .dessus + .band.open .cut { background: linear-gradient(transparent, var(--sol) 30px, color-mix(in srgb, var(--sol) 45%, transparent) 61px, transparent) 0 -7px / 100% 107px no-repeat; }
+
+/* « un peu à gauche » est plus long dans ces langues : il passe sur deux lignes au lieu de sortir de l'écran. */
+html:is([lang^=es], [lang^=it], [lang^=pt]) :is([data-skin=chiffre], [data-skin=manga], [data-skin=neon], [data-skin=piscine]) .band .dir { white-space: normal; max-width: 112px; text-wrap: balance; }
+html:is([lang^=es], [lang^=it], [lang^=pt]) [data-skin=compteur] .band .dir { width: max-content; }

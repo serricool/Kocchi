@@ -29,21 +29,18 @@ const Geo = (() => {
   const declination = p => p.lat > 30 && p.lat < 40 && p.lng > 129 && p.lng < 142 ? -8
     : p.lat > 41 && p.lat < 52 && p.lng > -5 && p.lng < 11 ? 2 : 0;
 
-  // En mots, de -180 (gauche) à 180 (droite).
+  // En mots (langue-xx.js), de -180 (gauche) à 180 (droite).
   function side(t) {
-    const a = Math.abs(t), s = t < 0 ? 'gauche' : 'droite';
-    if (a <= 20) return 'tout droit';
-    if (a <= 60) return 'un peu à ' + s;
-    if (a <= 130) return 'à ' + s;
-    return 'derrière toi';
+    const a = Math.abs(t), way = t < 0 ? 'Left' : 'Right';
+    return T('sides')[a <= 20 ? 'ahead' : a <= 60 ? 'bit' + way : a <= 130 ? way.toLowerCase() : 'behind'];
   }
-  const cardinal = b => ['au nord', 'au nord-est', "à l'est", 'au sud-est', 'au sud', 'au sud-ouest', "à l'ouest", 'au nord-ouest'][Math.round(b / 45) % 8];
+  const cardinal = b => T('winds')[Math.round(b / 45) % 8];
 
   function metres(d) {
     if (d < 100) return [String(Math.round(d)), 'm'];
     if (d < 995) return [String(Math.round(d / 10) * 10), 'm'];
     const km = d / 1000;
-    return [km < 10 ? km.toFixed(1).replace('.', ',') : Math.round(km).toLocaleString('fr-FR'), 'km'];
+    return [km < 10 ? Langues.decimal(km) : Math.round(km).toLocaleString('fr-FR'), 'km'];
   }
 
   function rows(text) {

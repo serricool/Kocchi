@@ -169,7 +169,7 @@ const Hi8 = (() => {
   const step = (n, k, v) => { if (n[k] !== v) n[k] = v; };
   function quest(box, { d, e, here, q }) {
     const num = document.getElementById('num'), t = num.textContent, bar = box.querySelector('.zoom i'), x = clamp(Math.log(LOIN / d) / Math.log(LOIN / 20));
-    step(q.dataset, 'len', /,/.test(t) ? 'v' : String(t.length));
+    step(q.dataset, 'len', /[.,]/.test(t) ? 'v' : String(t.length));
     step(q.dataset, 'km', String(d >= 999.5));
     step(bar.style, 'left', (x * 100).toFixed(1) + '%');
     const em = box.querySelector('.cible'); if (em.dataset.e !== e) { em.dataset.e = e; em.replaceChildren(copie(emoji(e))); }
@@ -335,7 +335,7 @@ const Hi8 = (() => {
   return { make, quest, turn, band, fin, passage, flair, kit };
 })();
 Styles.add('hi8', {
-  label: 'Caméscope', about: 'La rue sur bande Hi8', fonts: ['KHi8', 'KHi8Text'], long: 5.4,
+  fonts: ['KHi8', 'KHi8Text'], long: 5.4,
   make: Hi8.make, quest: Hi8.quest, turn: Hi8.turn, band: Hi8.band, fin: Hi8.fin, passage: Hi8.passage, flair: Hi8.flair, kit: Hi8.kit,
   fly: [600, 'cubic-bezier(.45, .1, .2, 1)'],
 });

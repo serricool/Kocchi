@@ -1,6 +1,5 @@
 /* Styles : la disposition et les couleurs chaud / froid ne changent pas, seul l'habillage change. */
 const Skin = (() => {
-  const NAMES = { chiffre: 'Le chiffre', pixel: 'Pixel', manga: 'Manga', lahaut: 'Là-haut', maillot: 'Maillot', estampe: 'Estampe', ...Styles.each('label') };
   const NS = 'http://www.w3.org/2000/svg';
   const S = (tag, props = {}, ...kids) => { const n = document.createElementNS(NS, tag); for (const k in props) n.setAttribute(k, props[k]); n.append(...kids); return n; };
   const mix = (a, b, x) => a.map((v, i) => v + (b[i] - v) * x), css = c => `rgb(${c.map(Math.round).join(',')})`;
@@ -100,10 +99,10 @@ const Skin = (() => {
   addEventListener('resize', () => { if (name === 'pixel') measure(); });
   const step = (n, k, v) => { if (n[k] !== v) n[k] = v; };
   function set(n) {
-    name = NAMES[n] ? n : 'chiffre'; document.body.dataset.skin = name; seenKey = lastKey = arrowKey = '';
+    name = T('styles')[n] ? n : 'chiffre'; document.body.dataset.skin = name; seenKey = lastKey = arrowKey = '';
     // La police du style est prête avant le premier nombre.
     const font = { pixel: ['KPixel', 'KPixelText'], manga: ['KManga'], lahaut: ['KHaut', 'KHautText'], maillot: ['KMaillot', 'KMaillotTrait', 'KMaillotText'], estampe: ['KEstampe'], ...Styles.each('fonts') }[name] || [];
-    if (document.fonts) font.forEach(f => document.fonts.load(`40px ${f}`, '0123é').catch(() => {}));
+    if (document.fonts) font.forEach(f => document.fonts.load(`40px ${f}`, Langues.signs()).catch(() => {}));
     if (deco) deco.remove(); deco = null;
     const make = { chiffre: Chiffre.make, estampe: Estampe.decor, manga: Manga.make, lahaut: Lahaut.decor, maillot: Maillot.deco, ...Styles.each('make'), pixel: () => document.createElement('canvas') }[name];
     if (make) { deco = make(); deco.id = 'deco'; deco.setAttribute('aria-hidden', 'true'); $('qbg').after(deco); if (name === 'pixel') measure(); }
@@ -150,9 +149,9 @@ const Skin = (() => {
     }
   }
   // Là-haut : chiffres toujours aussi hauts, leur largeur s'ajuste à l'écran (largeurs de la police).
-  const WIDE = { 1: 0.287, 2: 0.386, 3: 0.37, 4: 0.393, 5: 0.386, 6: 0.389, 7: 0.362, 8: 0.402, 9: 0.389, ',': 0.243, '…': 0.729, '\u00a0': 0.14 };
+  const WIDE = { 1: 0.287, 2: 0.386, 3: 0.37, 4: 0.393, 5: 0.386, 6: 0.389, 7: 0.362, 8: 0.402, 9: 0.389, ',': 0.243, '.': 0.243, '…': 0.729, '\u00a0': 0.14 };
   const fit = t => Styles.all[name] && Styles.all[name].fit ? Styles.all[name].fit(t, parseFloat(getComputedStyle($('num')).fontSize)) : name !== 'lahaut' ? 0 : Math.min(1.25, (innerWidth - 44) / (parseFloat(getComputedStyle($('num')).fontSize) * [...t].reduce((a, c) => a + (WIDE[c] || 0.396), 0)));
   // Éclats et étoiles : ils apparaissent à leur distance, avec une petite marge pour ne pas clignoter.
   function stick(d) { deco.querySelectorAll('.stick').forEach(n => { const at = +n.dataset.at, on = n.classList.contains('on'); if (on ? d > at * 1.12 : d <= at) n.classList.toggle('on'); }); }
-  return { set, band, quest, fit, item: pickup, NAMES, get name() { return name; } };
+  return { set, band, quest, fit, item: pickup, get name() { return name; } };
 })();

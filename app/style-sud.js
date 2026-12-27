@@ -228,8 +228,8 @@
     // Le titre tombe avec le début, le compte avance d'un cran à chaque planche.
     const hit = HIT.filter(x => t >= x).length, last = hit ? t - HIT[hit - 1] : 9, a = out(clamp((t - .12) / .42)), pop = hit === 3 && last < .4 ? 1 + .07 * Math.sin(last / .4 * Math.PI) : 1, enc = TON.encre[2];
     g.save(); g.textAlign = 'center'; g.textBaseline = 'alphabetic'; g.lineJoin = 'round'; g.globalAlpha = clamp(t / .25);
-    const T = Math.min(88 * w / 390, h * .115), y0 = h * .212; g.translate(w / 2, y0 - (1 - a) * h * .12); g.scale(pop, pop); g.font = `400 ${T}px KSud, ${SYS}`; g.strokeStyle = enc; g.lineWidth = T * .1; g.strokeText('BIEN JOUÉ', 0, 0); g.fillStyle = enc; g.fillText('BIEN JOUÉ', T * .03, T * .05); g.fillStyle = '#fff'; g.fillText('BIEN JOUÉ', 0, 0); g.restore();
-    g.save(); g.textAlign = 'center'; g.globalAlpha = hit ? clamp((t - HIT[0]) / .12) : 0; const hop = hit && last < .22 ? 1 + .12 * Math.sin(last / .22 * Math.PI) : 1; g.translate(w / 2, y0 + T * .4); g.scale(hop, hop); g.font = `400 ${Math.max(19, T * .25)}px KSudTexte, ${SYS}`; g.fillStyle = '#fff'; g.shadowColor = 'rgba(92,14,72,.5)'; g.shadowBlur = 8; g.fillText(`${hit} ${hit > 1 ? 'lieux trouvés' : 'lieu trouvé'}, ${o.score - 3 + hit} sur ${o.total}`, 0, 0); g.restore();
+    const bravo = Langues.t('endWell'), T = Math.min(88 * w / 390, h * .115), y0 = h * .212; g.translate(w / 2, y0 - (1 - a) * h * .12); g.scale(pop, pop); g.font = `400 ${T}px KSud, ${SYS}`; Langues.fit(g, bravo, w - 40); g.strokeStyle = enc; g.lineWidth = T * .1; g.strokeText(bravo, 0, 0); g.fillStyle = enc; g.fillText(bravo, T * .03, T * .05); g.fillStyle = '#fff'; g.fillText(bravo, 0, 0); g.restore();
+    g.save(); g.textAlign = 'center'; g.globalAlpha = hit ? clamp((t - HIT[0]) / .12) : 0; const hop = hit && last < .22 ? 1 + .12 * Math.sin(last / .22 * Math.PI) : 1; g.translate(w / 2, y0 + T * .4); g.scale(hop, hop); g.font = `400 ${Math.max(19, T * .25)}px KSudTexte, ${SYS}`; g.fillStyle = '#fff'; g.shadowColor = 'rgba(92,14,72,.5)'; g.shadowBlur = 8; const compte = Langues.t('endCount', { n: hit, score: o.score - 3 + hit, total: o.total }); Langues.fit(g, compte, w - 40); g.fillText(compte, 0, 0); g.restore();
     g.globalAlpha = 1;
   }
 
@@ -286,7 +286,7 @@
 
   const WIDE = { 1: .331, ',': .236, '.': .236, '…': .708, '\u00a0': .234 };
   Styles.add('sud', {
-    label: 'Plein sud', about: 'La plage au soleil couchant', fonts: ['KSud', 'KSudTitre', 'KSudTexte'], long: 5.6, make, quest, turn, band, fin, passage, flair, kit,
+    fonts: ['KSud', 'KSudTitre', 'KSudTexte'], long: 5.6, make, quest, turn, band, fin, passage, flair, kit,
     cut: i => ['0 0 390 34', vague(390, 34, 5 + i * 6)],
     // Chiffres toujours aussi hauts : seule leur largeur s'ajuste à l'écran.
     fit: (t, size) => Math.min(1.16, (innerWidth - 44) / (size * [...t].reduce((a, c) => a + (WIDE[c] || .494), 0))),

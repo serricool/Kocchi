@@ -80,11 +80,12 @@ const Piscine = (() => {
   }
 
   /* ---------- Les lettres et la bouée-flèche, rangées en images que la carte graphique sait lire ---------- */
-  const SIGNES = '0123456789,/…', AV = { 0: .507, 1: .29, 2: .49, 3: .504, 4: .511, 5: .515, 6: .4985, 7: .485, 8: .5005, 9: .499, ',': .251, '/': .41, '…': .7, '\u00a0': .16, '\u202f': .16 }, CASE = 256, EM = 236, RAMPE = 14, MOTS = { 'mètres': ['MÈTRES', 2.951], 'kilomètres': ['KILOMÈTRES', 4.576] }, EMM = 104;
+  const SIGNES = '0123456789,/….', AV = { 0: .507, 1: .29, 2: .49, 3: .504, 4: .511, 5: .515, 6: .4985, 7: .485, 8: .5005, 9: .499, ',': .251, '.': .25, '/': .41, '…': .7, '\u00a0': .16, '\u202f': .16 }, CASE = 256, EM = 236, RAMPE = 14, MOTS = { [Langues.t('metres')]: [Langues.t('metres').toUpperCase(), 0], [Langues.t('kilometres')]: [Langues.t('kilometres').toUpperCase(), 0] }, EMM = 104;
   let lettres = null, prete = false;
   function planche() { // chaque trait porte sa distance au bord : on en tire un contour net et un joint régulier
     const W = 1024, H = CASE * 4 + 320, c = mk(W, H), g = c.getContext('2d', { willReadFrequently: true }), dd = mk(W, H), i = dd.getContext('2d'); g.fillStyle = '#000'; g.fillRect(0, 0, W, H);
     const tout = f => { [...SIGNES].forEach((s, k) => f(s, (k % 4 + .5) * CASE, ((k >> 2) + .5) * CASE + EM * .4, EM)); Object.values(MOTS).forEach(([m], k) => f(m, W / 2, CASE * 4 + 160 * k + 80 + EMM * .4, EMM)); };
+    g.font = `400 100px ${FACE}`; Object.values(MOTS).forEach(m => { m[1] = g.measureText(m[0]).width / 100; }); // largeur du mot, en corps
     [g, i].forEach(q => { q.textAlign = 'center'; q.textBaseline = 'alphabetic'; q.lineJoin = 'round'; });
     const N = 28, gris = v => { const k = Math.round(v * 255); return `rgb(${k},${k},${k})`; };
     tout((s, x, y, em) => {
@@ -190,7 +191,7 @@ void main(){
 
   let G = null, essai = false, Q = 2, lumiere = null;
   const attente = new Promise(r => { const i = new Image(); i.onload = () => { lumiere = i; r(); }; i.onerror = r; i.src = 'app/piscine-lumiere.webp'; });
-  const polices = () => document.fonts ? Promise.all([`400 40px ${FACE}`, '400 20px KPiscineTitre', '400 20px KPiscineTexte'].map(f => document.fonts.load(f, '0123é').catch(() => {}))) : Promise.resolve();
+  const polices = () => document.fonts ? Promise.all([`400 40px ${FACE}`, '400 20px KPiscineTitre', '400 20px KPiscineTexte'].map(f => document.fonts.load(f, 'Uu' + Langues.signs()).catch(() => {}))) : Promise.resolve();
   let demarre = null;
   // Tout se prépare au premier usage du style, jamais avant : les autres styles n'en paient rien.
   const charge = () => demarre = demarre || Promise.all([attente, polices()]).then(() => { lettres = planche(); carte(); prete = true; reveille(); redessine(); });
@@ -235,7 +236,7 @@ void main(){
     gl.uniform2f(U.uE, o.y0, o.h); gl.uniform1f(U.uZ, Q); gl.uniform1f(U.uT, o.temps || temps()); gl.uniform1f(U.uHb, o.hb === undefined ? 9999 : o.hb); gl.uniform1f(U.uW, o.w);
     gl.uniform3fv(U.uEau, T.eau); gl.uniform3fv(U.uCiel, T.ciel); gl.uniform3f(U.uC0, ...T.c.slice(0, 3)); gl.uniform3f(U.uC1, ...T.c.slice(3, 6)); gl.uniform3f(U.uC2, ...T.c.slice(6)); gl.uniform3fv(U.uN, T.n.map(v => v * T.force)); gl.uniform3fv(U.uFr, T.frise); gl.uniform3fv(U.uB, T.f); gl.uniform1f(U.uClair, T.clair);
     gl.uniform4fv(U.uG, plat3(n ? signes(n) : [], 7)); gl.uniform1f(U.uEm, n ? n.em : 1); gl.uniform4f(U.uNum, n ? n.x : 0, n ? n.y : 0, n ? large(n.t) * n.em / 2 : -999, n ? n.em * .4 : -999);
-    const M = m && MOTS[m.t]; gl.uniform4f(U.uMot, M ? m.x : 0, M ? m.y : 0, M ? M[1] * m.em / 2 : -999, M ? m.em * .4 : -999); gl.uniform4f(U.uMotUv, M ? m.em : 1, CASE * 4 + 80 + (m && m.t === 'kilomètres' ? 160 : 0), m && m.a !== undefined ? m.a : 1, 0);
+    const M = m && MOTS[m.t]; gl.uniform4f(U.uMot, M ? m.x : 0, M ? m.y : 0, M ? M[1] * m.em / 2 : -999, M ? m.em * .4 : -999); gl.uniform4f(U.uMotUv, M ? m.em : 1, CASE * 4 + 80 + (m && m.t === Langues.t('kilometres') ? 160 : 0), m && m.a !== undefined ? m.a : 1, 0);
     gl.uniform4f(U.uF, f ? f.x : 0, f ? f.y : 0, f ? f.t : 0, f ? f.a : 0); gl.uniform4fv(U.uO, plat3(o.ondes || [], 4)); gl.uniform4fv(U.uK, plat3((o.calme || []).map(([a, b, x, y]) => [(a + x) / 2, (b + y) / 2, (x - a) / 2, (y - b) / 2]).concat([[-9999, 0, 0, 0], [-9999, 0, 0, 0], [-9999, 0, 0, 0]]), 3));
     gl.drawArrays(gl.TRIANGLES, 0, 3); return [c, 0, c.height - h, w, h];
   }
@@ -342,7 +343,7 @@ void main(){
       ombre(g, x(i) + r * (.12 + chute * .7), y(i) + r * (.22 + chute * 1.3), r * (1 + chute * .2), .32 * (1 - chute * .6)); g.save(); g.globalAlpha = clamp(q * 4); g.translate(X, Y); g.scale(z2, z2); g.save(); g.drawImage(c, -c.t / 2, -c.t / 2, c.t, c.t); g.restore(); g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = '#000'; g.font = `${r * .82}px ${SYS}`; g.fillText(p.emoji, 0, r * .05); g.restore();
       if (k > 0 && k < .75) { const j = dice(31 + i * 7); for (let e = 0; e < 26; e++) { const an = j() * TAU, v = 70 + j() * 130, R = r * .9 + v * k * (1.4 - k), y2 = -190 * k * (.4 + j()) + 420 * k * k, f = (1 - k / .75), d = (1.6 + j() * 3.4) * f; const u = x(i) + Math.cos(an) * R, m = y(i) + Math.sin(an) * R * .8 + y2 * .5; g.fillStyle = 'rgba(8,80,120,.22)'; g.beginPath(); g.arc(u + 1.5, m + 2.5, d, 0, TAU); g.fill(); g.fillStyle = e % 3 ? '#fff' : '#c9f6fb'; g.beginPath(); g.arc(u, m, d, 0, TAU); g.fill(); } }
     });
-    const a = out((t - 2.15) / .4); if (a > 0) { g.globalAlpha = a; g.textAlign = 'center'; g.textBaseline = 'alphabetic'; g.fillStyle = css(B.encre); g.font = `400 ${petit ? 24 : 28}px ${TITRE}`; g.fillText('Belle journée !', w / 2, h - (petit ? 44 : 66) + (1 - a) * 14); g.globalAlpha = 1; }
+    const a = out((t - 2.15) / .4); if (a > 0) { g.globalAlpha = a; g.textAlign = 'center'; g.textBaseline = 'alphabetic'; g.fillStyle = css(B.encre); g.font = `400 ${petit ? 24 : 28}px ${TITRE}`; Langues.fit(g, Langues.t('endDay'), w - 40); g.fillText(Langues.t('endDay'), w / 2, h - (petit ? 44 : 66) + (1 - a) * 14); g.globalAlpha = 1; }
   }
 
   /* ---------- Passages : une ligne d'eau traverse l'écran, la page suivante se découvre derrière elle ---------- */
@@ -380,7 +381,7 @@ void main(){
   return { make, quest, turn, band, fin, passage, kit };
 })();
 Styles.add('piscine', {
-  label: 'Piscine', about: 'Mosaïque et bouées', fonts: ['KPiscineChiffres', 'KPiscineTitre', 'KPiscineTexte'], long: 5, pane: true,
+  fonts: ['KPiscineChiffres', 'KPiscineTitre', 'KPiscineTexte'], long: 5, pane: true,
   make: Piscine.make, quest: Piscine.quest, turn: Piscine.turn, band: Piscine.band, fin: Piscine.fin, passage: Piscine.passage, kit: Piscine.kit,
   fly: [720, 'cubic-bezier(.4, .2, .15, 1)'],
 });

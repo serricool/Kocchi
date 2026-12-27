@@ -1,7 +1,10 @@
 /* Compteur : tôle émaillée, chrome, rouleaux crème */
 @font-face { font-family: KCompteur; src: url(compteur-chiffres.woff2); font-weight: 900; }
+@font-face { font-family: KCompteur; src: url(big-plus.woff2); unicode-range: U+21,U+2E,U+41-44,U+46-48,U+4A,U+4E,U+50-51,U+56-5A,U+A1,U+C0-C4,U+C7,U+C9-CF,U+D1-D6,U+D9-DC,U+DF; font-weight: 900; }
 @font-face { font-family: KCompteurTitre; src: url(compteur-titre.woff2); font-weight: 700; }
+@font-face { font-family: KCompteurTitre; src: url(unbounded-plus.woff2); unicode-range: U+A1,U+AA,U+BA,U+BF,U+C1,U+C3,U+C5,U+CC-CD,U+D0,U+D2-D3,U+D5,U+D8,U+DA,U+DD-DE,U+EC,U+F0,U+F2,U+F5,U+FD-FF,U+178,U+201A,U+201E,U+20AC; font-weight: 700; }
 @font-face { font-family: KCompteurTexte; src: url(compteur-texte.woff2); font-weight: 600; }
+@font-face { font-family: KCompteurTexte; src: url(barlow-plus.woff2); unicode-range: U+A1,U+AA,U+BA,U+BF,U+C1,U+C3-C6,U+CC-CD,U+D0-D3,U+D5-D6,U+D8,U+DA,U+DD-DF,U+E1,U+E3,U+E5-E6,U+EC-ED,U+F0-F3,U+F5,U+F8,U+FA,U+FD-FF,U+178,U+201A,U+201E,U+20AC; font-weight: 600; }
 [data-skin=compteur] {
   --u: min(calc(100vw / 390), calc((100vh - var(--high) - var(--low) - 143px) / 580)); --haut: calc(var(--high) + 43px); --roul: calc(174 * var(--u)); --creme: #fff8ea; --fw: min(60.5vw, calc(44.9vh - 142px));
   --mou: 0 1px 2px rgba(30, 12, 0, .42); font-family: KCompteurTexte, -apple-system, system-ui, sans-serif; font-weight: 600;

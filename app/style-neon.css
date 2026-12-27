@@ -1,9 +1,13 @@
 /* Néon : l'enseigne sous la pluie. Tout se mesure en points de l'image (--u) pour que le nombre tombe toujours dans sa charpente. */
 @font-face { font-family: KNeon; src: url(neon-nombre.woff2); }
 @font-face { font-family: KNeonTexte; src: url(neon-texte.woff2); }
+@font-face { font-family: KNeonTexte; src: url(barlow-plus.woff2); unicode-range: U+A1,U+AA,U+BA,U+BF,U+C1,U+C3-C6,U+CC-CD,U+D0-D3,U+D5-D6,U+D8,U+DA,U+DD-DF,U+E1,U+E3,U+E5-E6,U+EC-ED,U+F0-F3,U+F5,U+F8,U+FA,U+FD-FF,U+178,U+201A,U+201E,U+20AC; }
 @font-face { font-family: KNeonNom; src: url(neon-texte.woff2); size-adjust: 144%; }
+@font-face { font-family: KNeonNom; src: url(barlow-plus.woff2); unicode-range: U+A1,U+AA,U+BA,U+BF,U+C1,U+C3-C6,U+CC-CD,U+D0-D3,U+D5-D6,U+D8,U+DA,U+DD-DF,U+E1,U+E3,U+E5-E6,U+EC-ED,U+F0-F3,U+F5,U+F8,U+FA,U+FD-FF,U+178,U+201A,U+201E,U+20AC; size-adjust: 144%; }
 @font-face { font-family: KNeonLed; src: url(neon-led.woff2); }
+@font-face { font-family: KNeonLed; src: url(neon-led-plus.woff2); unicode-range: U+A1,U+AA,U+BA,U+BF,U+C1-C6,U+CB-CD,U+CF-D3,U+D5-D6,U+D8-DF,U+E1,U+E3-E6,U+EC-ED,U+F0-F3,U+F5-F6,U+F8,U+FA,U+FC-FF,U+152,U+178,U+2018,U+201A,U+201C-201E,U+20AC; }
 @font-face { font-family: KNeonUnite; src: url(neon-unite.woff2); }
+@font-face { font-family: KNeonUnite; src: url(neon-unite-plus.woff2); unicode-range: U+61-64,U+66-68,U+6A,U+6E,U+70-71,U+75-7A,U+F3,U+FA; }
 [data-skin=neon] { --u: max(100vw / 390, 100vh / 844); --oy: calc((100vh - 844 * var(--u)) * .42); --digit: calc(290 * var(--u)); --side: 18px; font-family: KNeonTexte, -apple-system, system-ui, sans-serif; }
 [data-skin=neon] :is(b, h1, .item, .go, .second, #done, .menu, #top, #top button, .dir, .km, .segments button, .ask button, #note) { font-weight: 400; }
 [data-skin=neon] canvas { image-rendering: auto !important; }

@@ -373,5 +373,5 @@
     };
   }
 
-  Styles.add('cassette', { label: 'Cassette', about: 'Étiquetée au feutre', fonts: ['KFeutre', 'KFeutreBord', 'KFeutreStrie', 'KCassette'], long: 5, make, quest, band, cut: () => ['0 0 1 1', ''], fin, passage, flair, fly: FLY, leave, kit });
+  Styles.add('cassette', { fonts: ['KFeutre', 'KFeutreBord', 'KFeutreStrie', 'KCassette'], long: 5, make, quest, band, cut: () => ['0 0 1 1', ''], fin, passage, flair, fly: FLY, leave, kit });
 })();

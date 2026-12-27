@@ -1,0 +1,46 @@
+Langues.add('fr', {
+  locale: 'fr-FR', flag: '🇫🇷', name: 'Français', comma: ',',
+  // Installation and first screens
+  install: 'Mets Kocchi! sur ton écran d’accueil',
+  steps: ['Touche Partager (carré avec une flèche vers le haut, parfois rangé sous « … »).', 'Choisis « Sur l’écran d’accueil » et laisse « Ouvrir comme app web » activé.', 'Ouvre Kocchi! depuis son icône, puis importe tes lieux là-bas.'],
+  stay: 'Continuer dans Safari',
+  tagline: 'Suis la flèche jusqu’à tes lieux.',
+  load: 'Importer mes lieux', loadAbout: 'Fichier CSV ou sauvegarde',
+  tryIt: 'Essayer autour de moi', tryAbout: '3 quêtes, à 80, 150 et 250 mètres',
+  toFind: ['lieu à découvrir', 'lieux à découvrir'], start: 'Démarrer', resume: 'Reprendre',
+  language: 'Langue', close: 'Fermer', back: 'Retour', more: 'Plus', toChoice: 'Revenir au choix', done: 'Terminé', placeFile: 'Fichier de lieux', upright: 'Remets ton iPhone droit',
+  // Menu
+  menu: 'Menu', tests: 'Quêtes d’essai', places: 'Lieux', loadFile: 'Importer un fichier', backup: 'Enregistrer une sauvegarde', backupFile: 'kocchi-sauvegarde',
+  endTest: 'Finir l’essai', threeTests: '3 quêtes d’essai autour de moi', style: 'Style', colour: 'Couleur des menus', sounds: 'Sons', yes: 'Oui', no: 'Non',
+  erase: 'Effacer mes lieux et mon score', eraseAsk: 'Tout effacer ?', eraseYes: 'Oui, effacer', eraseNo: 'Non',
+  keepIcon: 'Supprimer l’icône efface tout : pense à la sauvegarde.', about: 'Version {v}. Rien ne quitte ton iPhone, sauf si tu ouvres Google Maps.',
+  // Places
+  test: 'Essai', testName: 'Essai {n}', testNote: 'Point au hasard. S’il tombe dans un bâtiment ou un jardin, arrête-toi devant.',
+  tabTodo: 'À faire', tabDone: 'Faites', tabSkip: 'Passées', search: 'Rechercher', searchPlace: 'Rechercher un lieu', noMatch: 'Aucun lieu trouvé', nothing: 'Rien ici',
+  goThere: 'Y aller', reopen: 'Remettre à faire', already: 'Déjà faite', skip: 'Passer ce lieu', maps: 'Ouvrir dans Google Maps',
+  others: '3 autres', nearest: 'Au plus près', cancel: 'Annuler', undo: 'Annuler', undoLast: 'Annuler la dernière',
+  found: ['lieu découvert', 'lieux découverts'], skippedAre: 'Les quêtes passées sont dans Lieux.', allDone: 'Tu les as tous faits.',
+  kmAway: 'kilomètres jusqu’à ton lieu le plus proche', meanwhile: 'En attendant, essaie la flèche là où tu es.', testsShort: '3 quêtes d’essai',
+  saidThree: 'Trois lieux découverts', saidDone: 'Quête terminée', saidSkip: 'Quête passée', saidHere: 'Tu y es',
+  // Files
+  noSave: 'Ton téléphone refuse d’enregistrer (navigation privée ou stockage plein). Lieux et score disparaîtront à la fermeture.',
+  badFile: 'Aucun lieu dans ce fichier. Il faut le CSV de tes lieux, ou une sauvegarde de l’appli.',
+  added: ['{n} lieu ajouté, {total} au total.', '{n} lieux ajoutés, {total} au total.'], updated: ['{n} lieu à jour, score gardé.', '{n} lieux à jour, score gardé.'],
+  removed: ['{n} lieu retiré.', '{n} lieux retirés.'], ignored: ['{n} ligne sans position ignorée.', '{n} lignes sans position ignorées.'],
+  // Position and compass
+  gpsDenied: 'Position refusée. Autorise-la : Réglages, Confidentialité et sécurité, Service de localisation, Sites web Safari. Puis rouvre Kocchi!',
+  gpsNone: 'Position introuvable. Sors à ciel ouvert, je continue d’essayer.', gpsSearch: 'Je cherche ta position…', gpsNoneShort: 'Pas de position', gpsLost: 'Signal GPS perdu depuis {n} s.',
+  gpsRough: 'Position approximative. Active « Position exacte » dans Réglages, Confidentialité et sécurité, Service de localisation, Sites web Safari.', gpsWide: 'GPS précis à {n} m seulement.',
+  waiting: 'J’attends une position précise', waitNow: '{n} m pour l’instant. Sors à ciel ouvert.', waitOut: 'Sors à ciel ouvert.',
+  here: 'Tu y es, regarde autour', compassNo: 'Boussole refusée : rouvre l’appli pour l’accepter, ou marche.', compassWalk: 'Marche quelques mètres, la flèche arrive.',
+  flat: 'Tiens ton iPhone plus à plat.', eight: 'Boussole imprécise : dessine un 8 avec ton iPhone.', train: 'Prends un train, je te guide à l’arrivée.',
+  sides: { ahead: 'tout droit', bitLeft: 'un peu à gauche', bitRight: 'un peu à droite', left: 'à gauche', right: 'à droite', behind: 'derrière toi' },
+  winds: ['au nord', 'au nord-est', 'à l’est', 'au sud-est', 'au sud', 'au sud-ouest', 'à l’ouest', 'au nord-ouest'],
+  metres: 'mètres', kilometres: 'kilomètres',
+  // Styles: [name, one line]
+  styles: { chiffre: ['Le chiffre', 'L’original'], pixel: ['Pixel', 'Un voyageur en chemin'], manga: ['Manga', 'La ville à l’encre'], lahaut: ['Là-haut', 'Tours et nuages'], maillot: ['Maillot', 'Floqué dans le dos'], estampe: ['Estampe', 'Soleil, Fuji et mer'],
+    hi8: ['Caméscope', 'La rue sur bande Hi8'], cassette: ['Cassette', 'Étiquetée au feutre'], neon: ['Néon', 'Une enseigne sous la pluie'], sud: ['Plein sud', 'La plage au soleil couchant'], compteur: ['Compteur', 'Un vieux tableau de bord'], piscine: ['Piscine', 'Mosaïque et bouées'] },
+  colours: { kocchi: ['Kocchi!', 'Rouge, blanc, jaune'], soleil: ['Soleil', 'Jaune, pruneau, rouge'], mandarine: ['Mandarine', 'Orange, aubergine, violet'], flamant: ['Flamant', 'Rose vif, bordeaux, bleu'], pomme: ['Pomme', 'Vert vif, sapin, fuchsia'], lagon: ['Lagon', 'Turquoise et bleu nuit'], azur: ['Azur', 'Bleu ciel, marine, orange'], cobalt: ['Cobalt', 'Bleu franc et jaune'], violette: ['Violette', 'Violet vif et citron'], prune: ['Prune', 'Violet intense et or'], foret: ['Forêt', 'Vert profond et pêche'] },
+  // Last page of some styles
+  endPlaces: 'LIEUX TROUVÉS', endOf: 'sur {n}', endRoad: 'Belle route !', endLights: 'Tous les voyants sont allumés', endDay: 'Belle journée !', endWell: 'BIEN JOUÉ', endCount: ['{n} lieu trouvé, {score} sur {total}', '{n} lieux trouvés, {score} sur {total}']
+});

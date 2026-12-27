@@ -50,7 +50,7 @@ const Compteur = (() => {
         g.globalAlpha = pale && !q ? .2 : 1; g.drawImage(G, 0, sy, G.width, sh, X, y0 + y, w * z, pas);
       }
       g.globalAlpha = 1;
-      if (virgule && i === n - 2) { g.fillStyle = '#fff'; g.beginPath(); g.arc(X + (w - 9) * z, y0 + 150 * z, 6 * z, 0, 7); g.fill(); g.beginPath(); g.moveTo(X + (w - 3) * z, y0 + 150 * z); g.quadraticCurveTo(X + (w - 3) * z, y0 + 163 * z, X + (w - 13) * z, y0 + 167 * z); g.lineTo(X + (w - 9) * z, y0 + 152 * z); g.fill(); }
+      if (virgule && i === n - 2) { g.fillStyle = '#fff'; g.beginPath(); g.arc(X + (w - 9) * z, y0 + 150 * z, 6 * z, 0, 7); g.fill(); if (Langues.decimal(0)[1] === ',') { g.beginPath(); g.moveTo(X + (w - 3) * z, y0 + 150 * z); g.quadraticCurveTo(X + (w - 3) * z, y0 + 163 * z, X + (w - 13) * z, y0 + 167 * z); g.lineTo(X + (w - 9) * z, y0 + 152 * z); g.fill(); } }
       g.globalCompositeOperation = 'source-atop'; g.fillStyle = vif ? CREME : t.encre; g.fillRect(X - 6 * z, y0, (w + 12) * z, h);
       g.globalCompositeOperation = 'destination-over'; g.fillStyle = vif ? t.vif : '#f7efdc'; g.fillRect(X - 6 * z, y0, (w + 12) * z, h); g.restore();
     });
@@ -89,7 +89,7 @@ const Compteur = (() => {
     if (fenetres.size) image = requestAnimationFrame(tourne);
   }
   // La police arrive après le premier dessin : on repeint alors tous les rouleaux.
-  const pret = document.fonts ? Promise.all([`900 40px ${CHIFFRES}`, `700 20px ${TITRE}`, `600 20px ${TEXTE}`].map(f => document.fonts.load(f, '0é'))).catch(() => {}) : Promise.resolve();
+  const pret = document.fonts ? Promise.all([`900 40px ${CHIFFRES}`, `700 20px ${TITRE}`, `600 20px ${TEXTE}`].map(f => document.fonts.load(f, Langues.signs()))).catch(() => {}) : Promise.resolve();
   const repeint = () => { police++; Object.keys(glyphes).forEach(k => delete glyphes[k]); document.querySelectorAll('.cp-fen').forEach(f => { if (f.t) pose(f); }); nomme(); };
 
   /* ---------- L'écran de la flèche ---------- */
@@ -156,8 +156,8 @@ const Compteur = (() => {
     const z = Math.min(3, devicePixelRatio || 1), c = mk(w * z, h * z), g = c.getContext('2d'), k = Math.min(w / 390, (h - 47) / 720), haut = h * .125 + (h < 740 ? 12 : 0);
     g.scale(z, z); g.fillStyle = VERT.fond; g.fillRect(0, 0, w, h); if (pic.tole) g.drawImage(pic.tole, 0, 0, w, h);
     const F = { w: 268 * k, h: 268 * k * H / W, x: (w - 268 * k) / 2, y: haut }; const r = 41 * k, pas = Math.min(122 * k, (w - 34) / 3), y = F.y + F.h + 154 * k;
-    g.fillStyle = CREME; g.textAlign = 'center'; g.textBaseline = 'alphabetic'; g.font = `900 ${35 * k}px ${CHIFFRES}, ${SYS}`; g.shadowColor = 'rgba(0,30,24,.35)'; g.shadowOffsetY = 1.500 * z; g.fillText('LIEUX TROUVÉS', w / 2, F.y + F.h + 53 * k);
-    g.font = `600 ${17 * k}px ${TEXTE}, ${SYS}`; g.fillText(`sur ${o.total}`, w / 2, F.y + F.h + 76 * k);
+    g.fillStyle = CREME; g.textAlign = 'center'; g.textBaseline = 'alphabetic'; g.font = `900 ${35 * k}px ${CHIFFRES}, ${SYS}`; g.shadowColor = 'rgba(0,30,24,.35)'; g.shadowOffsetY = 1.500 * z; Langues.fit(g, Langues.t('endPlaces'), w - 44); g.fillText(Langues.t('endPlaces'), w / 2, F.y + F.h + 53 * k);
+    g.font = `600 ${17 * k}px ${TEXTE}, ${SYS}`; g.fillText(Langues.t('endOf', { n: o.total }), w / 2, F.y + F.h + 76 * k);
     o.trio.forEach((p, i) => { // le nom de chaque lieu sous son voyant
       const x = w / 2 + (i - 1) * pas; let s = 15 * k, l; do { g.font = `700 ${s}px ${TITRE}, ${SYS}`; l = outils.wrap(g, p.name, pas - 8); } while ((l.length > 3 || l.some(t => g.measureText(t).width > pas - 8)) && (s -= .5) > 8.500);
       l.slice(0, 3).forEach((t, j) => g.fillText(t, x, y + r + 32 * k + j * s * 1.2));
@@ -182,7 +182,7 @@ const Compteur = (() => {
       outils.emoji(g, p.emoji, 0, 2 * k, r * 1.06, .34 + .66 * a); if (!a) { rond(g, 0, 0, r); g.fillStyle = 'rgba(28,74,66,.45)'; g.fill(); }
       const e = r / 44 * 62; if (pic.voyant) g.drawImage(pic.voyant, -e, -e, 2 * e, 2 * e); g.restore();
     });
-    const u = outils.out((t - 2.05) / .4); if (u > 0) { g.globalAlpha = u; g.fillStyle = CREME; g.textAlign = 'center'; g.textBaseline = 'alphabetic'; const b = Math.min(h - 62, y + r + 172 * k); g.font = `700 ${30 * k}px ${TITRE}, ${SYS}`; g.fillText('Belle route !', w / 2, b + 10 * (1 - u)); g.font = `600 ${18 * k}px ${TEXTE}, ${SYS}`; g.fillText('Tous les voyants sont allumés', w / 2, b + 29 * k + 10 * (1 - u)); g.globalAlpha = 1; }
+    const u = outils.out((t - 2.05) / .4); if (u > 0) { g.globalAlpha = u; g.fillStyle = CREME; g.textAlign = 'center'; g.textBaseline = 'alphabetic'; const b = Math.min(h - 62, y + r + 172 * k); g.font = `700 ${30 * k}px ${TITRE}, ${SYS}`; Langues.fit(g, Langues.t('endRoad'), w - 44); g.fillText(Langues.t('endRoad'), w / 2, b + 10 * (1 - u)); g.font = `600 ${18 * k}px ${TEXTE}, ${SYS}`; Langues.fit(g, Langues.t('endLights'), w - 44); g.fillText(Langues.t('endLights'), w / 2, b + 29 * k + 10 * (1 - u)); g.globalAlpha = 1; }
   }
 
   /* ---------- Passages ---------- */
@@ -240,6 +240,6 @@ const Compteur = (() => {
   return { make, quest, turn, band, fin, passage, flair, kit, FLY };
 })();
 Styles.add('compteur', {
-  label: 'Compteur', about: 'Un vieux tableau de bord', fonts: ['KCompteur', 'KCompteurTitre', 'KCompteurTexte'], long: 5.2, pane: true, fit: () => 1,
+  fonts: ['KCompteur', 'KCompteurTitre', 'KCompteurTexte'], long: 5.2, pane: true, fit: () => 1,
   make: Compteur.make, quest: Compteur.quest, turn: Compteur.turn, band: Compteur.band, fin: Compteur.fin, passage: Compteur.passage, flair: Compteur.flair, kit: Compteur.kit, fly: Compteur.FLY,
 });

@@ -1,7 +1,10 @@
 /* Piscine */
 @font-face { font-family: KPiscineChiffres; src: url(piscine-chiffres.woff2); }
+@font-face { font-family: KPiscineChiffres; src: url(big-plus.woff2); unicode-range: U+21,U+2E,U+41-44,U+46-48,U+4A,U+4E,U+50-51,U+56-5A,U+A1,U+C0-C4,U+C7,U+C9-CF,U+D1-D6,U+D9-DC,U+DF; }
 @font-face { font-family: KPiscineTitre; src: url(sud-titre.woff2); }
+@font-face { font-family: KPiscineTitre; src: url(unbounded-plus.woff2); unicode-range: U+A1,U+AA,U+BA,U+BF,U+C1,U+C3,U+C5,U+CC-CD,U+D0,U+D2-D3,U+D5,U+D8,U+DA,U+DD-DE,U+EC,U+F0,U+F2,U+F5,U+FD-FF,U+178,U+201A,U+201E,U+20AC; }
 @font-face { font-family: KPiscineTexte; src: url(sud-texte.woff2); size-adjust: 112%; }
+@font-face { font-family: KPiscineTexte; src: url(barlow-plus.woff2); unicode-range: U+A1,U+AA,U+BA,U+BF,U+C1,U+C3-C6,U+CC-CD,U+D0-D3,U+D5-D6,U+D8,U+DA,U+DD-DF,U+E1,U+E3,U+E5-E6,U+EC-ED,U+F0-F3,U+F5,U+F8,U+FA,U+FD-FF,U+178,U+201A,U+201E,U+20AC; size-adjust: 112%; }
 [data-skin=piscine] { --carreau: linear-gradient(color-mix(in srgb, #fff 34%, transparent) 1px, transparent 1px) 50% 0 / 23px 23px, linear-gradient(90deg, color-mix(in srgb, #fff 34%, transparent) 1px, transparent 1px) 50% 0 / 23px 23px; font-family: KPiscineTexte, -apple-system, system-ui, sans-serif; }
 [data-skin=piscine] :is(b, #done, .go, .second, h1, .mid h1, .item .value) { font-family: KPiscineTitre, -apple-system, system-ui, sans-serif; font-weight: 400; letter-spacing: -.01em; }
 [data-skin=piscine] :is(#num, .big:not(.word)) { font-family: KPiscineChiffres, sans-serif; font-weight: 400; letter-spacing: 0; line-height: .8; text-indent: 0; font-variant-numeric: normal; }

@@ -1,6 +1,7 @@
 /* Caméscope */
 @font-face { font-family: KHi8; src: url(hi8.woff2); }
 @font-face { font-family: KHi8Text; src: url(hi8-texte.woff2); }
+@font-face { font-family: KHi8Text; src: url(hi8-texte-plus.woff2); unicode-range: U+A1,U+AA,U+BA,U+BF,U+C3,U+CC,U+D0,U+D2,U+D5,U+DD-DE,U+EC,U+F0,U+F2,U+FD-FE,U+201A,U+201E; }
 /* L'incrustation : lettres blanches, contour noir net, liseré rouge et cyan d'une vidéo analogique. */
 [data-skin=hi8] {
   --digit: min(70vw, 34vh); --encre: #08080c; --blanc: #fbfbf6; --t: calc(var(--high) + 21.2vh);
@@ -79,3 +80,4 @@ body[data-skin=hi8] #hint.long:not(:empty) { font-size: 21.34px; line-height: 1.
   body[data-skin=hi8] #hint { top: calc(var(--t) + var(--digit) * .924 + 46px); } body[data-skin=hi8] #hint:not(:empty) { font-size: 21.34px; padding-block: 8px; } body[data-skin=hi8] #hint.long:not(:empty) { font-size: 18.67px; }
   [data-skin=hi8] #qname b { font-size: 26.67px !important; } [data-skin=hi8] #qname[data-long="1"] b { font-size: 21.34px !important; } [data-skin=hi8] #qname span { font-size: 20px !important; } [data-skin=hi8] .emo canvas { width: 46px; height: 46px; } [data-skin=hi8] .band .in { bottom: 14px; }
 }
+html[lang^=pt] #quest[data-km=true] .hi8 .zoom { left: 218px; } /* « quilómetros » */

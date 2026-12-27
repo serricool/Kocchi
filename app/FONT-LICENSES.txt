@@ -1,4 +1,4 @@
-Open fonts, trimmed to the characters the app uses. Pixel digits (pixel.woff2): made from scratch.
+Open fonts, trimmed to the characters the app uses. Pixel digits (pixel.woff2): made from scratch. Files named *-plus.woff2 hold the extra accented letters of the same fonts (barlow-plus: Barlow Condensed, unbounded-plus: Unbounded, big-plus: Big Shoulders Display); each is under the licence of its font below.
 
 ===== pixeltexte.woff2 : Jersey =====
 Copyright 2023 The Soft Type Project Authors (https://github.com/scfried/soft-type-jersey)
