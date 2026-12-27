@@ -47,7 +47,7 @@
     const t = mk(c.width, c.height); t.getContext('2d').putImageData(s, 0, 0); return [c, t];
   }
   function charge() {
-    return pret = pret || Promise.all(['cassette-coque.webp', 'cassette-bois.webp', 'cassette-ombre.webp'].map(image)).then(([a, b, c]) => {
+    return pret = pret || Promise.all(['app/cassette-coque.webp', 'app/cassette-bois.webp', 'app/cassette-ombre.webp'].map(image)).then(([a, b, c]) => {
       if (!a || !b || !c) { pret = null; return; }
       [pic.relief, pic.sol] = calque(a, 188.7, true); pic.grain = calque(b, 150); pic.fenetre = c;
       const n = mk(128, 128), g = n.getContext('2d'), im = g.createImageData(128, 128); let s = 7; const r = () => (s = s * 16807 % 2147483647) / 2147483647;

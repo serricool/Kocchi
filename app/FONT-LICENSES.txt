@@ -1,4 +1,4 @@
-Polices libres, réduites aux caractères utiles à l'appli. Chiffres pixel (pixel.woff2) : faits maison.
+Open fonts, trimmed to the characters the app uses. Pixel digits (pixel.woff2): made from scratch.
 
 ===== pixeltexte.woff2 : Jersey =====
 Copyright 2023 The Soft Type Project Authors (https://github.com/scfried/soft-type-jersey)

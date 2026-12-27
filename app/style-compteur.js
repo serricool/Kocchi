@@ -24,7 +24,7 @@ const Compteur = (() => {
 
   /* ---------- Images ---------- */
   const pic = {}, wait = {};
-  const load = k => wait[k] = wait[k] || new Promise(r => { const i = new Image(); i.onload = () => { pic[k] = i; r(i); }; i.onerror = () => { delete wait[k]; r(null); }; i.src = `compteur-${k}.webp`; });
+  const load = k => wait[k] = wait[k] || new Promise(r => { const i = new Image(); i.onload = () => { pic[k] = i; r(i); }; i.onerror = () => { delete wait[k]; r(null); }; i.src = `app/compteur-${k}.webp`; });
 
   /* ---------- Les rouleaux ---------- */
   // La fenêtre fait 348 × 186 points, vitre comprise ; les rouleaux en occupent 338. Un chiffre s'écrase vers le haut et le bas, comme sur un cylindre.

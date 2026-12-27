@@ -42,7 +42,7 @@ function make() {
     for (let i = 0; i < 11; i++) { const y = 33 + i * 5.6, x = 50 + (y - 4) * .4222 - 1; d += plume(r, x, y, mix(x, 51, .5 + r() * .38), y + 6 + r() * 3, 2.5, .3, 4, .25); }
     g.innerHTML = `<path d="${d}M49.3 14L50.7 14 50.5 72 49.5 72Z"/>`; ar.append(g);
   }
-  return div('manga', div('vue', div('planche', div('case', img('manga-rue.webp'), speed), marge, div('panneau', img('manga-panneau.webp'), emo))), say);
+  return div('manga', div('vue', div('planche', div('case', img('app/manga-rue.webp'), speed), marge, div('panneau', img('app/manga-panneau.webp'), emo))), say);
 }
 const mot = (k, pad = 6) => { const { l, b } = MOTS[k], w = b[2] - b[0] + pad * 2, h = b[3] - b[1] + pad * 2; return svg({ viewBox: `${b[0] - pad} ${b[1] - pad} ${w} ${h}`, class: 'mot ' + k }, ['bord', 'papier', 'trait'].map(c => `<g class="${c}">${l.map(d => `<path d="${d}"/>`).join('')}</g>`).join('')); };
 function quest(deco, d, e, here) {

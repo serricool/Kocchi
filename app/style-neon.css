@@ -79,12 +79,12 @@ body[data-skin=neon] #done { right: 18px; width: 150px; text-align: center; font
 [data-skin=neon] .landed .pluie { animation: neon-chute .42s linear 2; }
 
 /* ---------- Menus : le panneau d'affichage de l'immeuble ---------- */
-[data-skin=neon] :is(.page, .sheet) { --side: 26px; }
+[data-skin=neon] .sheet { --side: 26px; } [data-skin=neon] .page { --side: 28px; } [data-skin=neon] .corps { padding-top: 0; -webkit-mask: none; mask: none; }
 [data-skin=neon] .page { background: linear-gradient(90deg, rgba(10,30,40,.34) 0 7px, rgba(255,255,255,.65) 7px 8.5px, transparent 8.5px calc(100% - 8.5px), rgba(10,30,40,.2) calc(100% - 8.5px) calc(100% - 7px), rgba(10,30,40,.34) calc(100% - 7px)) fixed, repeating-linear-gradient(transparent 0 30px, rgba(255,255,255,.34) 66px, transparent 102px 132px) fixed, var(--menu); }
 [data-skin=neon] .page::before { background: linear-gradient(rgba(10,30,40,.42), rgba(10,30,40,.42)) 0 100% / 100% 5px no-repeat, var(--menu); }
-[data-skin=neon] .page h1 { font-size: 52px; letter-spacing: -.01em; padding-bottom: 10px; margin-bottom: 0; border-bottom: 5px solid var(--menuink); }
-[data-skin=neon] .page h1::after { content: '案内'; float: right; margin: 8px 0 0 10px; padding: 5px 10px 8px; font: 400 24px/1 KNeonUnite, sans-serif; letter-spacing: 0; color: var(--goink); background: linear-gradient(rgba(255,255,255,.28), transparent 60%), var(--go); box-shadow: 0 3px 0 color-mix(in srgb, var(--menuink) 80%, #000); } /* « renseignements », comme au pied des immeubles */
-[data-skin=neon] .page > p { font-size: 20px; margin-top: 14px; }
+[data-skin=neon] .page h1 { font-size: 40px; letter-spacing: -.01em; } [data-skin=neon] .tete::after { content: ''; position: absolute; left: 7px; right: 7px; bottom: 0; height: 5px; background: var(--menuink); }
+[data-skin=neon] .page h1::after { content: '案内'; position: absolute; right: 24px; top: 50%; translate: 0 -56%; margin: 0; padding: 5px 10px 8px; font: 400 24px/1 KNeonUnite, sans-serif; letter-spacing: 0; color: var(--goink); background: linear-gradient(rgba(255,255,255,.28), transparent 60%), var(--go); box-shadow: 0 3px 0 color-mix(in srgb, var(--menuink) 80%, #000); } /* « renseignements », comme au pied des immeubles */
+[data-skin=neon] h1:is(.long, .plein)::after { display: none; } [data-skin=neon] .corps > p { font-size: 20px; margin-top: 14px; }
 [data-skin=neon] .item { min-height: 60px; font-size: 24px; line-height: 1.1; border-top: 0; border-bottom: 3px solid color-mix(in srgb, var(--menuink) 78%, var(--menu)); }
 [data-skin=neon] .item .value { font-size: 22px; } [data-skin=neon] .pick b small { font-size: 18px; }
 [data-skin=neon] .page .fine { font-size: 18px; border-top: 0; padding-top: 0; }

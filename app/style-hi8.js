@@ -10,7 +10,7 @@ const Hi8 = (() => {
 
   /* ---------- Images ---------- */
   const pic = {}, wait = {};
-  const load = k => wait[k] = wait[k] || new Promise(r => { const i = new Image(); i.onload = () => { pic[k] = i; r(i); }; i.onerror = () => { delete wait[k]; r(null); }; i.src = `hi8-${k}.webp`; });
+  const load = k => wait[k] = wait[k] || new Promise(r => { const i = new Image(); i.onload = () => { pic[k] = i; r(i); }; i.onerror = () => { delete wait[k]; r(null); }; i.src = `app/hi8-${k}.webp`; });
 
   /* ---------- Le caméscope : une image neutre entre, une image de bande sort ---------- */
   // Teintes de l'ombre à la lumière, par distance. Elles suivent les couleurs chaud / froid de l'appli.
@@ -284,7 +284,7 @@ const Hi8 = (() => {
   /* ---------- Passages ---------- */
   const VITE = ['##......##......', '####....####....', '######..######..', '################', '################', '######..######..', '####....####....', '##......##......'];
   function barre(P, W, n, i, h) { const c = copie(neige(n, i)); c.style.width = '100%'; c.style.height = '100%'; c.style.display = 'block'; return P.edge(W, h, c); }
-  function passage({ to, from, W, H, back, big }, P) {
+  function passage({ to, from, W, H, back, big, change }, P) {
     if (!big) { // petit saut de piste : l'image décroche d'un cran vers le haut
       const d = { duration: 260, easing: 'cubic-bezier(.5, 0, .3, 1)', fill: 'both' }, s = back ? -1 : 1, e = barre(P, W, 12, 1, 44), y = v => `translateY(${v}px)`;
       return { parts: [e], list: [[to, { transform: [y(s * H), y(-s * 14), 'none'], offset: [0, .82, 1] }, d], from && [from, { transform: ['none', y(-s * H)] }, d], [e, { transform: [y((back ? 0 : H) - 22), y((back ? H : 0) - 22)] }, d]] };
@@ -293,8 +293,8 @@ const Hi8 = (() => {
     const ms = 480, d = { duration: ms, easing: 'linear', fill: 'both' }, A = barre(P, W, 26, 0, 104), B = barre(P, W, 26, 2, 76), a = back ? -60 : H + 60, b = back ? H + 60 : -60, y = (v, h) => `translateY(${v - h / 2}px)`, far = back ? -2 * H : 3 * H, poly = v => `polygon(-60px ${v}px, ${W + 60}px ${v}px, ${W + 60}px ${far}px, -60px ${far}px)`, g = mk(130, 60), c = g.getContext('2d'), s = back ? -1 : 1;
     c.scale(2, 2); blocs(c, back ? VITE.map(r => [...r].reverse().join('')) : VITE, 3, 4, 3.4, 2.6, 2, BLANC, 0); const icone = P.edge(65, 30, g); g.style.width = '65px'; icone.style.left = '24px'; icone.style.top = '64px'; g.style.display = 'block';
     return { parts: [A, B, icone], list: [
-      [to, { clipPath: [poly(a), poly(b), poly(b)], offset: [0, .7, 1] }, d], [to, { transform: ['scaleX(1.16) skewX(-4deg)', 'scaleX(1.13) skewX(3deg)', 'scaleX(1.1) skewX(-2deg)', 'scaleX(1.05) skewX(1deg)', 'none'] }, { ...d, easing: 'steps(12)' }],
-      from && [from, { transform: ['none', 'scaleX(1.13) skewX(3deg)', 'scaleX(1.16) skewX(-4deg)', 'scaleX(1.18) skewX(5deg)'], offset: [0, .2, .5, 1] }, { ...d, easing: 'steps(12)' }],
+      [to, { clipPath: [poly(a), poly(b), poly(b)], offset: [0, .7, 1] }, d], !change && [to, { transform: ['scaleX(1.16) skewX(-4deg)', 'scaleX(1.13) skewX(3deg)', 'scaleX(1.1) skewX(-2deg)', 'scaleX(1.05) skewX(1deg)', 'none'] }, { ...d, easing: 'steps(12)' }],
+      !change && from && [from, { transform: ['none', 'scaleX(1.13) skewX(3deg)', 'scaleX(1.16) skewX(-4deg)', 'scaleX(1.18) skewX(5deg)'], offset: [0, .2, .5, 1] }, { ...d, easing: 'steps(12)' }],
       [A, { transform: [y(a, 104), y(b, 104), y(b - s * 90, 104)], offset: [0, .7, 1] }, d], [B, { transform: [y(a + s * H * .42, 76), y(b, 76)] }, d], [icone, { opacity: [1, 1, 0], offset: [0, .85, 1] }, { ...d, easing: 'steps(1, end)' }]] };
   }
   // Du choix à la flèche : la mire de mise au point se resserre sur le nombre.

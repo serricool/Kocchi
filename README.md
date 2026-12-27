@@ -77,19 +77,19 @@ python3 -m http.server
 
 | File | Role |
 | --- | --- |
-| `app.js` | Screens, position, compass, menu |
-| `geo.js` | Distances, directions, CSV reading |
-| `skin.js`, `styles.js` | Choosing and plugging in styles |
-| `decor-*.js`, `style-*.js`, `style-*.css` | The artwork of each style |
-| `passage.js` | Transitions |
-| `son.js` | Sounds |
-| `fete.js` | Stamp book |
+| `app/app.js` | Screens, position, compass, menu |
+| `app/geo.js` | Distances, directions, CSV reading |
+| `app/skin.js`, `app/styles.js` | Choosing and plugging in styles |
+| `app/decor-*.js`, `app/style-*.js`, `app/style-*.css` | The artwork of each style |
+| `app/passage.js` | Transitions |
+| `app/son.js` | Sounds |
+| `app/fete.js` | Stamp book |
 | `sw.js` | Offline support |
 
-For each update, bump `VERSION` in `app.js` and `CACHE` in `sw.js`.
+For each update, bump `VERSION` in `app/app.js` and `CACHE` in `sw.js`.
 
 </details>
 
 ## Credits
 
-The fonts are open source, their licences are in [LICENCES-polices.txt](LICENCES-polices.txt). The places in the pictures are made up.
+The fonts are open source, their licences are in [FONT-LICENSES.txt](app/FONT-LICENSES.txt). The places in the pictures are made up.

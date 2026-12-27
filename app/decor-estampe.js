@@ -8,7 +8,7 @@ const Estampe = (() => {
   const svg = (box, inner, more = {}) => { const s = document.createElementNS(NS, 'svg'); s.setAttribute('viewBox', box); for (const k in more) s.setAttribute(k, more[k]); s.innerHTML = inner; return s; };
   const image = src => { const i = new Image(); i.src = src; return i; };
   let planche, sceaux, papier, voile = null, encre = null;
-  const charger = () => { if (!planche) { planche = image('estampe-planche.webp'); sceaux = image('estampe-sceaux.webp'); papier = image('estampe-papier.webp'); } };
+  const charger = () => { if (!planche) { planche = image('app/estampe-planche.webp'); sceaux = image('app/estampe-sceaux.webp'); papier = image('app/estampe-papier.webp'); } };
 
   /* ---------- Le trait : un coup de pinceau, plein au milieu, pointu aux bouts ---------- */
   function trait(P, w, seed = 1) {

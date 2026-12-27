@@ -72,7 +72,7 @@ body:not([data-skin=sud]) .band > :is(.ciel, .vue) { display: none; }
 
 /* Menus : la toile rayée d'un transat dans la couleur choisie, ourlée d'une vague. */
 [data-skin=sud] .page { --pli: color-mix(in srgb, var(--menuink) 4.5%, transparent); background: linear-gradient(90deg, rgba(255,255,255,.2) 0 1.500px, transparent 0) 0 0 / 25% 100%, repeating-linear-gradient(90deg, var(--pli) 0 12.5%, transparent 0 25%), var(--menu); }
-[data-skin=sud] .page::before { background: none; } [data-skin=sud] .page h1 { font-size: 33px; line-height: 1.08; }
+[data-skin=sud] .page::before { background: none; } [data-skin=sud] .page h1 { font-size: 28px; line-height: 1.08; }
 [data-skin=sud] :is(.item, .page .fine, .ask) { position: relative; border-top: 0; } [data-skin=sud] :is(.item, .page .fine, .ask)::before { content: ''; position: absolute; left: 0; right: 0; top: -3px; height: 6px; background: currentColor; opacity: .5; -webkit-mask: url(sud-onde.svg) 0 0 / 40px 6px repeat-x; mask: url(sud-onde.svg) 0 0 / 40px 6px repeat-x; }
 [data-skin=sud] .item { font-size: 19px; } [data-skin=sud] .page .pick b { font-size: 16px; } [data-skin=sud] .pick b small { font-family: KSudTexte, sans-serif; }
 [data-skin=sud] :is(.go, .second) { font-size: 19px; }

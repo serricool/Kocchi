@@ -189,7 +189,7 @@ void main(){
   const NOMS = ['uE', 'uZ', 'uT', 'uHb', 'uW', 'uEau', 'uCiel', 'uC0', 'uC1', 'uC2', 'uN', 'uFr', 'uB', 'uClair', 'uEm', 'uG', 'uNum', 'uMot', 'uMotUv', 'uF', 'uO', 'uK', 'sL', 'sV', 'sM', 'sF'];
 
   let G = null, essai = false, Q = 2, lumiere = null;
-  const attente = new Promise(r => { const i = new Image(); i.onload = () => { lumiere = i; r(); }; i.onerror = r; i.src = 'piscine-lumiere.webp'; });
+  const attente = new Promise(r => { const i = new Image(); i.onload = () => { lumiere = i; r(); }; i.onerror = r; i.src = 'app/piscine-lumiere.webp'; });
   const polices = () => document.fonts ? Promise.all([`400 40px ${FACE}`, '400 20px KPiscineTitre', '400 20px KPiscineTexte'].map(f => document.fonts.load(f, '0123é').catch(() => {}))) : Promise.resolve();
   let demarre = null;
   // Tout se prépare au premier usage du style, jamais avant : les autres styles n'en paient rien.

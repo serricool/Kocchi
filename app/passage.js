@@ -78,7 +78,7 @@ const Passage = (() => {
       return { parts: [veil], list: [[veil, { opacity: [0, 1, 1, 0], offset: [0, .42, .58, 1] }, d], [to, { opacity: [0, 0, 1, 1], offset: [0, .49, .51, 1] }, d], [to, { transform: [`scale(${z[2]})`, 'none'] }, { ...d, easing: SOFT }], from && [from, { transform: ['none', `scale(${z[1]})`] }, d]] };
     },
     // Maillot : le volet d'une retransmission, écharpe et écusson ; dans les menus, une couture.
-    maillot: o => o.big ? slash(o, 150, 150, `url(tissu.webp) 50% 20% / cover, url(maille.webp) 0 0 / 12px, linear-gradient(90deg, ${NAVY} 44px, #fff 0, #fff 54px, #ffd21f 0, #ffd21f 96px, #fff 0, #fff 106px, ${NAVY} 0)`, 620, 'cubic-bezier(.45, .1, .3, 1)', () => edge(120, 120, Maillot.badge()))
+    maillot: o => o.big ? slash(o, 150, 150, `url(app/tissu.webp) 50% 20% / cover, url(app/maille.webp) 0 0 / 12px, linear-gradient(90deg, ${NAVY} 44px, #fff 0, #fff 54px, #ffd21f 0, #ffd21f 96px, #fff 0, #fff 106px, ${NAVY} 0)`, 620, 'cubic-bezier(.45, .1, .3, 1)', () => edge(120, 120, Maillot.badge()))
       : slash(o, 0, 30, `repeating-linear-gradient(transparent 0 7px, ${NAVY} 7px 9px, transparent 9px) , linear-gradient(90deg, ${NAVY} 5px, #fff 0, #fff 12px, transparent 0, transparent 18px, #fff 0, #fff 25px, ${NAVY} 0)`, 380, EVEN),
     // Estampe : la vague recouvre et se retire ; dans les menus, une cloison de papier coulisse.
     estampe(o) {
@@ -95,10 +95,25 @@ const Passage = (() => {
 
   Object.entries(Styles.each('passage')).forEach(([n, f]) => { MOVES[n] = o => f(o, { svg, edge, slash, slide, puffs, dice, SOFT, EVEN }); });
 
+  /* ---------- D'un style à l'autre : la liste ne bouge pas d'un pixel, seul l'habillage change ---------- */
+  // Une couture droite, de bas en haut, avec le dessin du style sur elle.
+  function couture({ to, W, H }, e, h, ms, ease = 'cubic-bezier(.45, .1, .25, 1)', sur = 0) {
+    const a = H + h / 2, b = -h / 2, poly = y => `polygon(0px ${y}px, ${W}px ${y}px, ${W}px ${3 * H}px, 0px ${3 * H}px)`, at = y => `translateY(${y - h / 2 + sur}px)`, d = { duration: ms, easing: ease, fill: 'both' };
+    return { parts: [e], list: [[to, { clipPath: [poly(a), poly(b)] }, d], [e, { transform: [at(a), at(b)] }, d]] };
+  }
+  // Chaque style arrive avec sa propre matière.
+  const change = o => {
+    const { W, H } = o;
+    if (o.style === 'chiffre') return couture(o, edge(W, 14, '#ff8b1e'), 14, 520, SOFT);
+    if (o.style === 'lahaut') return couture(o, edge(W, 300, clouds(W)), 300, 900, 'cubic-bezier(.4, .2, .4, 1)');
+    if (o.style === 'cassette') return slash(o, 0, 74, 'linear-gradient(90deg, rgba(20,8,4,0), rgba(20,8,4,.35) 12px, #1c0f0a 12px, #4a2a1c 26px, #7a4c34 40px, #3a2015 56px, #1c0f0a 66px, transparent 66px)', 520, EVEN);
+    return MOVES[o.style]({ ...o, change: true });
+  };
+
   // to : écran d'arrivée ; from : écran de départ, encore en place dessous. Rend une promesse, tenue à la fin.
-  function run(style, { to, from = null, back = false, big = true, over = 6 }) {
+  function run(style, { to, from = null, back = false, big = true, over = 6, habit = false }) {
     if (stop) stop();
-    const m = MOVES[style]({ to, from, back, big, over, W: innerWidth, H: Math.max(innerHeight, to.offsetHeight) }), box = document.createDocumentFragment();
+    const m = (habit ? change : MOVES[style])({ style, to, from, back, big, over, W: innerWidth, H: Math.max(innerHeight, to.offsetHeight) }), box = document.createDocumentFragment();
     to.style.zIndex = over;
     m.parts.forEach(p => { p.style.zIndex = over + 1; box.append(p); });
     document.body.append(box);

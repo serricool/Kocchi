@@ -12,7 +12,7 @@ const Lahaut = (() => {
     lune: { froid: ['ffffff', '86a6dc', 'd6eaf6'], tiede: ['ffeabc', 'f5985a', 'ffb765'], chaud: ['f0683a', '8e1238', 'ff6a3c'], fin: ['fff0c8', '9a4bb0', 'ff9a9a'] },
     voile: { froid: ['ffffff', '8fb4e6', 'dcebf5'], tiede: ['ffe2b4', 'd8508c', 'ffb27a'], chaud: ['ff8a4a', '8a1470', 'f2503c'], fin: ['ffb0a0', '7a3fc0', 'e8669a'] }
   };
-  const FILE = { fond: 'haut-fond.webp', devant: 'haut-devant.webp', fen: 'haut-fenetres.webp', lune: 'haut-lune.webp', objets: 'haut-objets.webp', lum: 'haut-objets-lum.webp' };
+  const FILE = { fond: 'app/haut-fond.webp', devant: 'app/haut-devant.webp', fen: 'app/haut-fenetres.webp', lune: 'app/haut-lune.webp', objets: 'app/haut-objets.webp', lum: 'app/haut-objets-lum.webp' };
   const pic = {}, wait = {}, done = {};
   const load = k => wait[k] = wait[k] || new Promise(r => { const i = new Image(); i.onload = () => { pic[k] = i; r(i); }; i.onerror = () => { delete wait[k]; r(null); }; i.src = FILE[k]; });
   // Colorie une image de lumières dans une humeur ; le résultat est gardé.
@@ -149,5 +149,7 @@ const Lahaut = (() => {
     });
     g.globalAlpha = 1;
   }
-  return { decor, paint, cut, band, bank, fin };
+  // Les nuages du passage, prêts avant qu'on choisisse ce style.
+  const pret = () => load('devant').then(() => tint('devant', 'fin'));
+  return { decor, paint, cut, band, bank, fin, pret };
 })();

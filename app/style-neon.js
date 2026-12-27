@@ -25,7 +25,7 @@ const Neon = (() => {
   function blend([t, c], put) { if (c < 1) { if (t < 1) put('froid', 1); if (t > 0) put('tiede', t); } if (c > 0) put('chaud', c); }
 
   /* ---------- Images et couleurs ---------- */
-  const FILE = { rue: 'neon-rue.webp', lum: 'neon-lumieres.webp', cadre: 'neon-cadre.webp', tour: 'neon-tour.webp' };
+  const FILE = { rue: 'app/neon-rue.webp', lum: 'app/neon-lumieres.webp', cadre: 'app/neon-cadre.webp', tour: 'app/neon-tour.webp' };
   const pic = {}, wait = {};
   const load = k => wait[k] = wait[k] || new Promise(r => { const i = new Image(); i.onload = () => { pic[k] = i; r(i); }; i.onerror = () => { delete wait[k]; r(null); }; i.src = FILE[k]; });
   // Courbe de film, et son inverse : les images sont rangées déjà développées, on les remet en lumière avant d'ajouter la nôtre.

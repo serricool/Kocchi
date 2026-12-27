@@ -76,6 +76,7 @@ i { font-style: normal; }
 /* Écrans de départ, d'attente et fiche d'un lieu. */
 .sheet { background: var(--ice); display: flex; flex-direction: column; overflow-y: auto; }
 .sheet .corner { position: absolute; left: 16px; }
+.sheet :is(.menu, .corner) { z-index: 3 !important; }
 .sheet .menu { position: absolute; top: var(--high); right: var(--side); min-height: 44px; font-size: 17px; font-weight: 600; }
 .mid { flex: 1; display: flex; flex-direction: column; justify-content: flex-end; gap: 12px; padding: calc(var(--high) + 60px) var(--side) 32px; }
 .mid .big { font-size: min(28.7vw, 15vh); margin: 0 0 12px -.05em; }
@@ -87,10 +88,18 @@ i { font-style: normal; }
 .sheet > :last-child:is(.go, .second) { padding-bottom: calc(var(--low) + 14px); }
 
 /* Menu et lieux : du texte et des filets, sans cadres. */
-.page { background: var(--ice); overflow-y: auto; padding: calc(var(--high) + 54px) var(--side) calc(var(--low) + 20px); -webkit-overflow-scrolling: touch; }
-.page .corner { position: absolute; left: 16px; }
-.page h1 { font-size: 44px; line-height: 1; font-weight: 800; letter-spacing: -.04em; margin: 6px 0 20px; overflow-wrap: anywhere; }
-.page > p { font-size: 17px; margin: 0 0 18px; }
+.page { background: var(--ice); display: flex; flex-direction: column; overflow: hidden; padding: var(--high) var(--side) 0; }
+/* La barre du haut ne bouge pas : retour et titre sur une ligne. Dessous, la liste défile et s'efface sous elle. */
+.tete { flex: none; position: relative; z-index: 2; display: flex; align-items: center; gap: 4px; min-height: 64px; margin: 0 calc(-1 * var(--side)); padding: 0 var(--side) 0 12px; }
+.tete .corner { position: relative; top: 0; flex: none; }
+.corps { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; margin: 0 calc(-1 * var(--side)); padding: 8px var(--side) calc(var(--low) + 20px); -webkit-overflow-scrolling: touch; -webkit-mask: linear-gradient(transparent, #000 10px); mask: linear-gradient(transparent, #000 10px); }
+.page h1 { flex: 1; font-size: 32px; line-height: 1.05; font-weight: 800; letter-spacing: -.035em; overflow-wrap: anywhere; }
+.page h1.long { font-size: 19px !important; line-height: 1.12; }
+.tete:has(h1.long) { padding-block: 8px 12px; }
+/* La liste des styles tombe au même endroit dans chaque style : pendant le rideau, elle ne bouge pas. */
+.corps:has(> .pick) { padding-top: 8px !important; }
+.mid .big { white-space: nowrap; }
+.corps > p { font-size: 17px; margin: 0 0 18px; }
 .item { width: 100%; min-height: 58px; padding: 14px 0; display: flex; justify-content: space-between; align-items: center; gap: 16px; border-top: 1px solid rgba(7, 38, 63, .22); text-decoration: none; overflow-wrap: anywhere; }
 button.item, a.item { font-weight: 600; }
 .item .value { flex: none; font-weight: 400; font-variant-numeric: tabular-nums; }
@@ -126,8 +135,24 @@ input::placeholder { color: var(--navy); opacity: .6; }
 #done::after { right: 12px; bottom: calc(var(--low) + 1.875em - 24px); width: calc(100% - 16px); height: 48px; border-radius: 24px; }
 .hit::after { transition: none; }
 .hit::after { opacity: .5; }
-.in, .go, .second, .item, #done, #back svg, #more, .corner svg, .menu, #top button, .segments button, .ask button { transition: scale .25s ease-out; }
+.in, #done, #back svg, #more, .corner svg, .menu, #top button, .segments button, .ask button { transition: scale .25s ease-out; }
 .in { transform-origin: 0 100%; }
-.go, .second, .item { transform-origin: 28px 50%; }
 :is(#done, #more, .menu, #top button, .segments button, .ask button).hit, .hit :is(.in, svg) { scale: .88; transition: scale .07s; }
-.hit:is(.item, .go, .second) { scale: .96; transition: scale .07s; }
+
+/* Première ouverture */
+.choix { padding-block: 0; min-height: 92px; display: flex; align-items: center; justify-content: space-between; }
+.choix small { display: block; margin-top: 3px; font-size: min(16px, 3.9vw); font-weight: 400; letter-spacing: 0; opacity: .85; }
+.sheet > :last-child.choix { padding-block: 0 calc(var(--low) - 14px); min-height: calc(92px + var(--low) - 14px); }
+.boussole { position: absolute; left: 50%; top: calc(var(--high) + 27vh); width: min(300px, 36vh); aspect-ratio: 1; translate: -50% -50%; }
+.boussole svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.boussole > svg:last-child { inset: 26%; width: 48%; height: 48%; fill: currentColor; animation: cherche 9s cubic-bezier(.5, 0, .2, 1) infinite; }
+.boussole .pr { animation: cherche 9s cubic-bezier(.5, 0, .2, 1) infinite; }
+@keyframes cherche { 0%, 12% { transform: rotate(-38deg); } 26%, 42% { transform: rotate(52deg); } 56%, 70% { transform: rotate(18deg); } 84%, 100% { transform: rotate(-38deg); } }
+.sheet > .rouge { position: absolute !important; z-index: 0; inset: 0; background: #d9140b; color: #fff; }
+.rouge ~ * { color: #fff; } .rouge ~ .mid { position: relative; }
+.rouge ~ .go { position: relative; background: #fff; color: #d9140b; }
+.rouge ~ .second { background: #ffc62e; color: #07263f; }
+.rouge .pr path { stroke: #ffc62e !important; }
+@media (max-height: 700px) { .boussole { top: calc(var(--high) + 23vh); width: 30vh; } }
+.rouge ~ .go.hit::after { background: #d9140b; opacity: .18; }
+@media (prefers-reduced-motion: reduce) { .boussole > svg:last-child, .boussole .pr { animation: none; } }

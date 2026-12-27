@@ -30,8 +30,8 @@
   const degrade = (i, y) => `linear-gradient(${PART.map((p, j) => `${TON.ciel[i][j]} ${(p * y).toFixed(1)}px`).join()})`;
 
   /* ---------- Images ---------- */
-  const FILE = { nuages: 'sud-nuages.webp', fin: 'plage-fin.webp', planches: 'plage-planches.webp' };
-  HEURES.forEach(k => { FILE['mer-' + k] = `plage-mer-${k}.webp`; FILE['objets-' + k] = `plage-objets-${k}.webp`; });
+  const FILE = { nuages: 'app/sud-nuages.webp', fin: 'app/plage-fin.webp', planches: 'app/plage-planches.webp' };
+  HEURES.forEach(k => { FILE['mer-' + k] = `app/plage-mer-${k}.webp`; FILE['objets-' + k] = `app/plage-objets-${k}.webp`; });
   const pic = {}, wait = {}, done = {}, SCENE = ['nuages', ...HEURES.flatMap(k => ['mer-' + k, 'objets-' + k])];
   const load = k => wait[k] = wait[k] || new Promise(r => { const i = new Image(); i.onload = () => { pic[k] = i; r(i); }; i.onerror = () => { delete wait[k]; r(null); }; i.src = FILE[k]; });
   // Dans chaque planche d'objets : ce qui est devant, le voilier, le palmier (place dans l'image, puis place dans le décor).

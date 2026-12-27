@@ -14,7 +14,7 @@ const Maillot = (() => {
   }
   const image = src => { const i = new Image(); i.src = src; return i; }, ready = i => i && i.complete && i.naturalWidth;
   let cloth = null, knit = null;
-  const load = () => { if (cloth) return; cloth = image('tissu.webp'); knit = image('maille.webp'); cloth.addEventListener('load', () => { last = ''; }); };
+  const load = () => { if (cloth) return; cloth = image('app/tissu.webp'); knit = image('app/maille.webp'); cloth.addEventListener('load', () => { last = ''; }); };
 
   /* ---------- Broderie ---------- */
   const rgb = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));

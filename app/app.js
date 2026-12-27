@@ -1,4 +1,4 @@
-const VERSION = '3.0';
+const VERSION = '3.1';
 const KEY = 'kocchi';
 const $ = id => document.getElementById(id);
 const note = $('note');
@@ -109,7 +109,7 @@ function heading() {
 
 /* ---------- Petits outils d'affichage ---------- */
 // Espace insécable devant la ponctuation double, pour ne pas la renvoyer à la ligne.
-const nb = t => typeof t === 'string' ? t.replace(/ ([:;?!»])/g, '\u00a0$1').replace(/« /g, '«\u00a0') : t;
+const nb = t => typeof t === 'string' ? t.replace(/ ([:;?!»])/g, '\u00a0$1').replace(/« /g, '«\u00a0').replace(/(\d) (?=h\b|€|¥|km\b|m\b|min\b)/g, '$1\u00a0') : t;
 function el(tag, props = {}, ...kids) {
   const n = document.createElement(tag);
   for (const [k, v] of Object.entries(props)) {
@@ -224,7 +224,7 @@ function ghost() {
   copy.inert = true;
   copy.setAttribute('aria-hidden', 'true');
   copy.classList.add('ghost');
-  return { layer: from, copy, top: from.scrollTop };
+  return { layer: from, copy, top: from.scrollTop, in: corps(from) ? corps(from).scrollTop : 0, skin: document.body.dataset.skin, menu: document.body.dataset.menu };
 }
 const KEEP = ['position', 'top', 'left', 'right', 'bottom', 'width', 'height', 'margin', 'padding', 'display', 'flexDirection', 'justifyContent', 'alignItems', 'gap', 'background', 'color', 'fontSize', 'fontWeight', 'fontFamily', 'letterSpacing', 'lineHeight', 'fontVariantNumeric', 'textAlign', 'textIndent', 'transform', 'opacity', 'overflow', 'fill', 'stroke', 'strokeWidth', 'strokeLinecap', 'strokeLinejoin', 'whiteSpace', 'visibility'];
 function freeze(from, to) {
@@ -244,11 +244,13 @@ function melt(g, how = {}) {
   if (settled) settled(); // jamais deux passages à la fois : le premier laisserait sa copie à l'écran
   const from = g.copy && g.layer === to ? g.copy : g.layer;
   if (from === to) return;
-  if (from === g.copy) document.body.append(from);
+  // D'un style à l'autre, la copie garde l'habillage du style quitté : elle vit hors de la page, avec ses propres réglages.
+  const hote = from === g.copy && g.skin !== document.body.dataset.skin ? el('div', { class: 'hote', 'data-skin': g.skin, 'data-menu': g.menu }) : null;
+  if (hote) { hote.append(from); document.documentElement.append(hote); } else if (from === g.copy) document.body.append(from);
   const done = () => {
     if (settled !== done) return;
     settled = null;
-    if (from === g.copy) return from.remove();
+    if (from === g.copy) return (hote || from).remove();
     from.hidden = true;
     from.classList.remove('ghost');
     from.inert = false;
@@ -258,6 +260,7 @@ function melt(g, how = {}) {
   from.inert = true;
   from.hidden = false;
   from.scrollTop = g.top;
+  if (g.in && corps(from)) corps(from).scrollTop = g.in;
   if (calm.matches) { hush(); return play(from, { opacity: [1, 0], zIndex: [7, 7] }, 1).finished.then(done, done); }
   // Un double toucher ne doit pas agir sur l'écran suivant.
   hush(700);
@@ -273,9 +276,10 @@ function route(a, b) {
 let was = '', drawing = false;
 function draw(plain) {
   const m = mode(), key = page || m, g = plain === true || (was === key && key !== 'choose' && key !== 'place') ? null : ghost(), how = route(was, key);
+  const was0 = was;
   was = key;
   if (page) {
-    $('page').replaceChildren(...pages[page]());
+    fillPage(pages[page](), was0 === page);
     show('page');
   } else if (m === 'quest') {
     show('quest');
@@ -313,12 +317,54 @@ function fillSheet(kids) {
   $('sheet').replaceChildren(...kids.filter(Boolean));
   show('sheet');
   $('sheet').scrollTop = 0;
+  fitBig();
+  if (document.fonts) document.fonts.ready.then(refit);
+}
+// Un grand nombre (« 9 650 ») tient toujours dans la largeur, quelle que soit la police du style.
+function fitBig() {
+  const n = $('sheet').querySelector('.mid .big');
+  if (!n || $('sheet').hidden) return;
+  n.style.fontSize = '';
+  const r = document.createRange(), bord = document.body.dataset.skin === 'compteur' ? 56 : 24; // le cadre du compteur dépasse
+  r.selectNodeContents(n);
+  // L'unité (« km ») garde sa taille : on s'approche en trois pas au plus.
+  for (let i = 0; i < 3; i++) {
+    const w = r.getBoundingClientRect().width, room = innerWidth - n.getBoundingClientRect().left - bord;
+    if (w <= room + 1) break;
+    n.style.fontSize = parseFloat(getComputedStyle(n).fontSize) * room / w + 'px';
+  }
+}
+if (document.fonts) document.fonts.addEventListener('loadingdone', () => refit());
+// Pendant un passage, l'écran est déformé : on mesure une fois qu'il est posé.
+function refit() { requestAnimationFrame(() => { if (document.body.classList.contains('settling')) return setTimeout(refit, 250); fitBig(); fitTitle(); }); }
+addEventListener('resize', refit);
+// Le retour et le titre restent en haut ; seule la suite défile. `stay` : même page redessinée, on garde sa place.
+const corps = (n = $('page')) => n.querySelector('.corps');
+function fillPage([back, title, ...rest], stay) {
+  const at = stay && corps() ? corps().scrollTop : 0;
+  $('page').replaceChildren(el('div', { class: 'tete' }, back, title), el('div', { class: 'corps' }, ...rest.filter(Boolean)));
+  $('page').hidden = false;
+  fitTitle();
+  corps().scrollTop = at;
+}
+// Le titre tient sur une ligne ; un nom vraiment long en prend deux, plus petites.
+function fitTitle() {
+  const h = $('page').querySelector('h1');
+  if (!h || $('page').hidden) return;
+  h.style.fontSize = '';
+  h.classList.remove('long', 'plein');
+  const r = document.createRange();
+  r.selectNodeContents(h);
+  let size = parseFloat(getComputedStyle(h).fontSize);
+  const lines = () => new Set([...r.getClientRects()].map(b => Math.round(b.top))).size;
+  while (size > 21 && lines() > 1) h.style.fontSize = (size -= 1) + 'px';
+  h.classList.toggle('long', lines() > 1);
+  h.classList.toggle('plein', r.getBoundingClientRect().right > innerWidth - 104);
 }
 function open(p) {
   page = p;
   sel = null;
   draw();
-  $('page').scrollTop = 0;
 }
 function tell(text) { told = { text, until: Date.now() + 3000 }; tick(); setTimeout(tick, 3100); }
 addEventListener('pointerdown', () => { if (told) { told = null; tick(); } }, true);
@@ -333,10 +379,21 @@ const sheets = {
       el('ol', {}, ...['Touche Partager (carré avec une flèche vers le haut, parfois rangé sous « … »).', "Choisis « Sur l'écran d'accueil ». Si une option pour l'ouvrir comme app web apparaît, laisse-la activée.", "Ouvre Kocchi! depuis son icône, puis importe tes lieux là-bas."].map(t => el('li', {}, t)))),
     btn('Continuer dans Safari', () => { inSafari = true; draw(); }, 'second')],
 
-  setup: () => [
-    mid(el('h1', { class: 'big word' }, 'Kocchi!'), el('p', {}, 'こっち, « par ici »')),
-    btn('Importer mes lieux', () => $('file').click(), 'go'),
-    btn('Essayer autour de moi', startTest, 'second')],
+  // Première ouverture : à quoi sert l'appli, puis les deux façons de commencer.
+  setup: () => {
+    const choix = (label, about, fn, cls) => el('button', { type: 'button', class: cls + ' choix', onclick: fn }, el('span', {}, label, el('small', {}, about)));
+    const cadran = Chiffre.make(), fleche = $('arrow').querySelector('svg').cloneNode(true);
+    fleche.removeAttribute('style');
+    fleche.replaceChildren(fleche.querySelector('path')); // sans les ajouts propres à chaque style
+    cadran.className = 'boussole';
+    cadran.append(fleche);
+    return [
+      el('div', { class: 'rouge', 'aria-hidden': 'true' }, cadran),
+      menuBtn(),
+      mid(el('h1', { class: 'big word' }, 'Kocchi!'), el('p', {}, 'Suis la flèche jusqu’à tes lieux.')),
+      choix('Importer mes lieux', 'Fichier CSV ou sauvegarde', () => $('file').click(), 'go'),
+      choix('Essayer autour de moi', '3 quêtes, à 80, 150 et 250 mètres', startTest, 'second')];
+  },
 
   ready: () => {
     const p = state.current && byId(state.current);
@@ -350,7 +407,7 @@ const sheets = {
   place: () => {
     const p = byId(sel), done = !!status()[p.id];
     return [
-      chevron(() => { open('list'); $('page').scrollTop = scrolled; }),
+      chevron(() => { open('list'); corps().scrollTop = scrolled; }),
       mid(el('p', { class: 'big', id: 'pnum' }), el('p', { id: 'pdir' }), el('p', { class: 'label' }, ...label(p)), p.note && el('p', {}, p.note)),
       btn('Y aller', () => take(p), 'go'),
       btn(done ? 'Remettre à faire' : 'Déjà faite', () => {
@@ -384,11 +441,12 @@ const pages = {
     el('p', { class: 'fine' }, `Version ${VERSION}. Rien ne quitte ton iPhone, sauf si tu ouvres Google Maps.`)
   ].filter(Boolean),
   style: () => {
+    Lahaut.pret();
     const about = { chiffre: "L'actuel", pixel: 'Un voyageur en chemin', manga: 'La ville à l’encre', lahaut: 'Tours et nuages', maillot: 'Floqué dans le dos', estampe: 'Soleil, Fuji et mer', ...Styles.each('about') };
     return [
       chevron(() => open('menu')),
       el('h1', {}, 'Style'),
-      ...Object.keys(about).map(k => el('button', { type: 'button', class: 'item pick', 'aria-pressed': String(look.style === k), 'data-own': '', onclick: () => { if (k === look.style) return; const g = ghost(); dress({ style: k }); sound('pick'); draw(true); melt(g); } },
+      ...Object.keys(about).map(k => el('button', { type: 'button', class: 'item pick', 'aria-pressed': String(look.style === k), 'data-own': '', onclick: () => { if (k === look.style || document.body.classList.contains('settling')) return; const g = ghost(); dress({ style: k }); sound('pick'); draw(true); melt(g, { habit: true }); } },
         el('span', { class: 'chip ' + k, 'aria-hidden': 'true' }, '120'), el('b', {}, Skin.NAMES[k], el('small', {}, about[k])), look.style === k && check()))];
   },
   tint: () => [
@@ -404,7 +462,7 @@ const pages = {
       const q = fold(query.trim());
       const list = pool().filter(p => (status()[p.id] || 'todo') === tab && fold(`${p.name} ${p.desc} ${p.emoji} ${p.note}`).includes(q));
       if (me) list.sort((a, b) => Geo.distance(me, a) - Geo.distance(me, b));
-      rows.replaceChildren(...list.map(p => item(`${p.emoji} ${p.name}`, me && far(Geo.distance(me, p)), () => { page = null; sel = p.id; scrolled = $('page').scrollTop; draw(); })));
+      rows.replaceChildren(...list.map(p => item(`${p.emoji} ${p.name}`, me && far(Geo.distance(me, p)), () => { page = null; sel = p.id; scrolled = corps().scrollTop; draw(); })));
       if (!list.length) rows.append(item(q ? 'Aucun lieu trouvé' : 'Rien ici'));
     };
     fill();
@@ -888,9 +946,11 @@ function paint(dt) {
   });
   if (m === 'place' && !page && $('pnum')) {
     const d = seen(byId(sel)), [n, u] = digits(d);
+    $('pnum').hidden = d === null;
     if (!$('pnum').firstChild) $('pnum').append(el('span'), el('small'));
     put($('pnum').firstChild, d === null ? '' : n);
     put($('pnum').lastChild, d === null ? '' : u === 'mètres' ? 'm' : 'km');
+    if ($('pnum').dataset.tient !== $('pnum').textContent) { $('pnum').dataset.tient = $('pnum').textContent; fitBig(); }
     if (d !== null) { $('sheet').style.background = rgb(heat(d)); $('sheet').style.color = ink(d); }
   }
   if (m === 'quest' && !$('quest').hidden) {

@@ -38,7 +38,7 @@ const Son = (() => {
   const echo = (f, t, gap, n = 3) => { for (let i = 0; i < n; i++) f(t + i * gap, .42 ** i); };
   const ball = (c, o, t, p) => { osc(c, o, t, 'sine', 210, 78, p, .002, .11); osc(c, o, t, 'triangle', 520, 240, p * .3, .001, .035); noise(c, o, t, 'lowpass', 2200, .7, p * .6, .025); };
 // Sifflet d'arbitre : la bille fait trembler la note 45 fois par seconde, sommets ronds et creux secs. Trajet relevé sur un vrai enregistrement
-  // (SpliceSound, domaine public CC0, voir LICENCES-polices.txt), puis entièrement refabriqué ici.
+  // (SpliceSound, domaine public CC0, voir FONT-LICENSES.txt), puis entièrement refabriqué ici.
   const whistle = (c, o, t, p, d) => {
     const dt = .002, n = Math.ceil(d / dt), f = new Float32Array(n), v = new Float32Array(n); let q = 7, ph = 0, per = .022;
     const r = () => (q = q * 16807 % 2147483647) / 2147483647;
