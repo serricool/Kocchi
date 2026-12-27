@@ -16,5 +16,12 @@ export async function prepare({ look = {}, state = {}, lang = 'fr', app } = {}) 
 }
 // The simulator has no compass: the page is given one, pointing at `deg`.
 export const compass = (deg, app) => k.js(`clearInterval(window.__c);window.__c=setInterval(()=>{const e=new Event('deviceorientation');Object.assign(e,{webkitCompassHeading:${deg},webkitCompassAccuracy:5,beta:25});dispatchEvent(e)},100)`, app);
-export async function start(app) { await k.touch('#sheet .go', { app }); await k.allow(); await k.sleep(1500); }
+export async function start(app) { // answers the questions of iOS (position, then compass), also one left from before
+  for (let i = 0; i < 3; i++) {
+    if (await k.js("return document.querySelector('#sheet:not([hidden]) .go')!==null", app)) await k.touch('#sheet .go', { app });
+    await k.allow(1800);
+    if (await k.js("return !document.getElementById('choose').hidden||!document.getElementById('page').hidden", app)) return;
+  }
+  throw new Error('the choice of places never came');
+}
 export const quiet = (app, ms = 400) => k.js(`const t=Date.now();while(Date.now()-t<9000&&(document.body.matches('.busy,.settling')||document.querySelector('.ghost')))await new Promise(o=>setTimeout(o,60));await new Promise(o=>setTimeout(o,${ms}));return 1`, app);
