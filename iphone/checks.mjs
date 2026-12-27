@@ -11,7 +11,7 @@ await step('offline', async () => {
   await z.icon(); await k.sleep(5000); k.shot('hors-1-ouverture'); await k.tap(80, 770); await k.allow(3000); await k.sleep(2500); k.shot('hors-2-choix'); await k.tap(120, 420); await k.sleep(4000); k.shot('hors-3-fleche');
 });
 const s = spawn('node', [path.join(W, 'tests/iphone/server.mjs'), path.join(W, 'app')], { detached: true, stdio: 'ignore' }); s.unref(); await k.sleep(2500);
-await step('back online', async () => { console.log(JSON.stringify(await k.js('return [document.getElementById("num").textContent,[...document.fonts].filter(f=>f.status==="loaded").length,__errors]', app, 20000))); });
+await step('back online', async () => { await z.fresh(); console.log(JSON.stringify(await k.js('return [document.getElementById("num").textContent,[...document.fonts].filter(f=>f.status==="loaded").length,__errors]', app, 20000))); });
 await step('words', async () => {
   k.sim('launch', 'com.apple.Preferences'); await k.sleep(4000); k.shot('mots-1');
   for (const [i, w] of [['2', ['Confidentialité et sécurité']], ['3', ['Service de localisation']], ['4', ['Sites web Safari', 'Sites Web Safari', 'Safari Websites', 'Safari']]]) { let ok = false; for (let n = 0; n < 6 && !ok; n++) { ok = await k.press(w, 900); if (!ok) { await k.drag([195, 640], [195, 300]); await k.sleep(700); } } console.log(w[0], ok); await k.sleep(1800); k.shot('mots-' + i); await k.source('mots-' + i); }
