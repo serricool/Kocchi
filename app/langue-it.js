@@ -20,6 +20,7 @@ Langues.add('it', {
   found: ['posto scoperto', 'posti scoperti'], skippedAre: 'Le missioni saltate sono in Posti.', allDone: 'Li hai fatti tutti.',
   kmAway: 'chilometri dal tuo posto più vicino', meanwhile: 'Intanto prova la freccia dove sei ora.', testsShort: '3 missioni di prova',
   saidThree: 'Tre posti scoperti', saidDone: 'Missione compiuta', saidSkip: 'Missione saltata', saidHere: 'Ci sei',
+  newVersion: 'Nuova versione disponibile', update: 'Aggiorna', updating: 'Aggiornamento…',
   noSave: 'Il telefono non riesce a salvare (navigazione privata o memoria piena). Se chiudi, perdi posti e punteggio.',
   badFile: 'In questo file non ci sono posti. Serve il CSV dei tuoi posti o un backup dell’app.',
   added: ['{n} posto aggiunto, {total} in tutto.', '{n} posti aggiunti, {total} in tutto.'], updated: ['{n} posto aggiornato, punteggio salvo.', '{n} posti aggiornati, punteggio salvo.'],

@@ -125,6 +125,14 @@ input::placeholder { color: var(--navy); opacity: .6; }
 
 /* Message : une bande de plus, en haut. */
 #note { position: fixed; z-index: 5; top: 0; left: 0; right: 0; width: 100%; padding: calc(env(safe-area-inset-top) + 14px) var(--side) 16px; background: #fff; color: var(--navy); font-size: 17px; font-weight: 600; }
+/* Nouvelle version : la même bande dans tous les styles, aux couleurs du menu (--second, --go) : une nouvelle couleur de menu la colore toute seule. Un bouton et une croix. Elle couvre la ligne du haut sans rien déplacer. */
+html body #note.maj { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: calc(var(--high) + 60px); padding-right: 50px; padding-bottom: 12px; background: var(--second); color: var(--secondink); box-shadow: none; font: 600 17px/1.2 -apple-system, system-ui, sans-serif; letter-spacing: 0; text-transform: none; }
+#note.maj::after { content: attr(data-go); flex: none; padding: 9px 13px; border-radius: 22px; background: var(--go); color: var(--goink); }
+#note.maj[data-go='']::after { visibility: hidden; content: '·'; }
+#note.maj.hit::after { opacity: .7; }
+#later { display: none; position: fixed; z-index: 5; right: 3px; top: calc(env(safe-area-inset-top) + 11px); width: 44px; height: 44px; color: var(--secondink); }
+#note.maj:not([hidden], [data-go='']) + #later { display: block; }
+#later svg { display: block; width: 20px; height: 20px; margin: auto; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; }
 @media (max-height: 600px) { :root { font-size: 17px; } .go, .second { padding-block: 18px; font-size: 20px; } .mid { padding-bottom: 20px; } .row { margin-bottom: 8px; } .in { bottom: 14px; } }
 @media (orientation: landscape) and (max-height: 450px) { body::after { content: attr(data-upright); position: fixed; inset: 0; z-index: 9; background: var(--ice); display: grid; place-items: center; font-size: 22px; font-weight: 700; } }
 @media (max-width: 340px) { :root { --side: 20px; } }

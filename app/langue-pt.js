@@ -20,6 +20,7 @@ Langues.add('pt', {
   found: ['sítio descoberto', 'sítios descobertos'], skippedAre: 'As missões saltadas estão em Sítios.', allDone: 'Já os fizeste todos.',
   kmAway: 'quilómetros até ao teu sítio mais próximo', meanwhile: 'Entretanto, experimenta a seta aí onde estás.', testsShort: '3 missões de teste',
   saidThree: 'Três sítios descobertos', saidDone: 'Missão cumprida', saidSkip: 'Missão saltada', saidHere: 'Chegaste',
+  newVersion: 'Nova versão disponível', update: 'Atualizar', updating: 'A atualizar…',
   noSave: 'O teu telemóvel não deixa guardar (navegação privada ou armazenamento cheio). Ao fechares a app, perdes os sítios e a pontuação.',
   badFile: 'Não há sítios neste ficheiro. Tem de ser o CSV dos teus sítios ou uma cópia de segurança da app.',
   added: ['{n} sítio adicionado, {total} no total.', '{n} sítios adicionados, {total} no total.'], updated: ['{n} sítio atualizado, pontuação mantida.', '{n} sítios atualizados, pontuação mantida.'],

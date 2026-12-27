@@ -20,6 +20,7 @@ Langues.add('es', {
   found: ['lugar descubierto', 'lugares descubiertos'], skippedAre: 'Las misiones saltadas están en Lugares.', allDone: 'Ya los tienes todos.',
   kmAway: 'kilómetros hasta tu lugar más cercano', meanwhile: 'Mientras tanto, prueba la flecha donde estás.', testsShort: '3 misiones de prueba',
   saidThree: 'Tres lugares descubiertos', saidDone: 'Misión cumplida', saidSkip: 'Misión saltada', saidHere: 'Has llegado',
+  newVersion: 'Nueva versión disponible', update: 'Actualizar', updating: 'Actualizando…',
   noSave: 'Tu teléfono no deja guardar (navegación privada o almacenamiento lleno). Perderás los lugares y la puntuación al cerrar.',
   badFile: 'No hay lugares en este archivo. Tiene que ser el CSV de tus lugares o una copia de seguridad de la app.',
   added: ['{n} lugar añadido, {total} en total.', '{n} lugares añadidos, {total} en total.'], updated: ['{n} lugar actualizado, puntuación conservada.', '{n} lugares actualizados, puntuación conservada.'],

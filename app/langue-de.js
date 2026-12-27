@@ -20,6 +20,7 @@ Langues.add('de', {
   found: ['Ort entdeckt', 'Orte entdeckt'], skippedAre: 'Übersprungene Quests findest du unter „Orte“.', allDone: 'Du hast alle geschafft.',
   kmAway: 'Kilometer bis zu deinem nächsten Ort', meanwhile: 'Probier den Pfeil solange da aus, wo du gerade bist.', testsShort: '3 Testquests',
   saidThree: 'Drei Orte entdeckt', saidDone: 'Quest geschafft', saidSkip: 'Quest übersprungen', saidHere: 'Du bist da',
+  newVersion: 'Neue Version verfügbar', update: 'Aktualisieren', updating: 'Wird aktualisiert…',
   noSave: 'Dein Handy speichert nichts (privates Surfen oder Speicher voll). Wenn du die App schließt, sind Orte und Punkte weg.',
   badFile: 'In dieser Datei sind keine Orte. Nimm die CSV mit deinen Orten oder ein Backup aus der App.',
   added: ['{n} Ort hinzugefügt, {total} insgesamt.', '{n} Orte hinzugefügt, {total} insgesamt.'], updated: ['{n} Ort aktualisiert, Punkte bleiben erhalten.', '{n} Orte aktualisiert, Punkte bleiben erhalten.'],

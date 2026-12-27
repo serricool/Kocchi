@@ -20,6 +20,7 @@ Langues.add('nl', {
   found: ['plek ontdekt', 'plekken ontdekt'], skippedAre: 'Overgeslagen quests vind je bij Plekken.', allDone: 'Je hebt ze allemaal gehad.',
   kmAway: 'kilometer tot je dichtstbijzijnde plek', meanwhile: 'Probeer de pijl ondertussen uit waar je nu bent.', testsShort: '3 testquests',
   saidThree: 'Drie plekken ontdekt', saidDone: 'Quest voltooid', saidSkip: 'Quest overgeslagen', saidHere: 'Je bent er',
+  newVersion: 'Nieuwe versie beschikbaar', update: 'Bijwerken', updating: 'Bezig met bijwerken…',
   noSave: 'Je telefoon slaat niets op (privénavigatie of opslag vol). Als je afsluit, ben je je plekken en score kwijt.',
   badFile: 'Geen plekken in dit bestand. Kies de CSV met je plekken of een back-up van de app.',
   added: ['{n} plek toegevoegd, {total} in totaal.', '{n} plekken toegevoegd, {total} in totaal.'], updated: ['{n} plek bijgewerkt, score behouden.', '{n} plekken bijgewerkt, score behouden.'],

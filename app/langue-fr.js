@@ -24,6 +24,7 @@ Langues.add('fr', {
   kmAway: 'kilomètres jusqu’à ton lieu le plus proche', meanwhile: 'En attendant, essaie la flèche là où tu es.', testsShort: '3 quêtes d’essai',
   saidThree: 'Trois lieux découverts', saidDone: 'Quête terminée', saidSkip: 'Quête passée', saidHere: 'Tu y es',
   // Files
+  newVersion: 'Nouvelle version disponible', update: 'Mettre à jour', updating: 'Mise à jour…',
   noSave: 'Ton téléphone refuse d’enregistrer (navigation privée ou stockage plein). Lieux et score disparaîtront à la fermeture.',
   badFile: 'Aucun lieu dans ce fichier. Il faut le CSV de tes lieux, ou une sauvegarde de l’appli.',
   added: ['{n} lieu ajouté, {total} au total.', '{n} lieux ajoutés, {total} au total.'], updated: ['{n} lieu à jour, score gardé.', '{n} lieux à jour, score gardé.'],

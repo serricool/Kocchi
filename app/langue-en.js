@@ -20,6 +20,7 @@ Langues.add('en', {
   found: ['place discovered', 'places discovered'], skippedAre: 'Skipped quests are under Places.', allDone: 'You’ve done them all.',
   kmAway: 'kilometres to your nearest place', meanwhile: 'In the meantime, try the arrow where you are.', testsShort: '3 test quests',
   saidThree: 'Three places discovered', saidDone: 'Quest complete', saidSkip: 'Quest skipped', saidHere: 'You’re here',
+  newVersion: 'New version available', update: 'Update', updating: 'Updating…',
   noSave: 'Your phone won’t save anything (private browsing or storage full). Your places and score will be gone once you close Kocchi!',
   badFile: 'No places in this file. It needs to be a CSV of your places, or a backup from the app.',
   added: ['{n} place added, {total} in total.', '{n} places added, {total} in total.'], updated: ['{n} place updated, score kept.', '{n} places updated, score kept.'],

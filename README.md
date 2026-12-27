@@ -32,7 +32,7 @@ It speaks English, French, Dutch, Spanish, German, Italian and Portuguese (from 
   <img src=".github/assets/how-many.webp" width="100%" alt="The choice screen with one place, three places, five places to scroll through, and the full list sorted by distance.">
 </p>
 
-New in 3.2: choose how many places you see at once in Menu, then "Places shown". One keeps it simple, three is the default, five scrolls, and "All" lists every place from nearest to farthest.
+Choose how many places you see at once in Menu, then "Places shown". One keeps it simple, three is the default, five scrolls, and "All" lists every place from nearest to farthest.
 
 ## Twelve styles
 
@@ -60,6 +60,8 @@ Kocchi! starts in the language of your phone. To change it, tap the flag at the 
 3. Open Kocchi! from its new icon and tap "Import my places".
 
 No list yet? Tap "Try it around me" and the app drops three random points near you.
+
+**Updates:** new in 3.3, a banner tells you when a new version is ready. Tap "Update" and you get the latest one, with your places, progress and settings untouched. It waits until your current walk is over. On an older version, there is no banner yet: open Kocchi! online, wait a minute, close it completely, then open it again.
 
 ## Your list of places
 
@@ -103,9 +105,9 @@ python3 -m http.server
 | `app/passage.js` | Transitions |
 | `app/son.js` | Sounds |
 | `app/fete.js` | Stamp book |
-| `sw.js` | Offline support |
+| `sw.js`, `app/version.js` | Offline support, new version banner |
 
-To fix a translation, edit its `app/langue-xx.js`. For each update, bump `VERSION` in `app/app.js` and `CACHE` in `sw.js`.
+To fix a translation, edit its `app/langue-xx.js`. For each update, bump `VERSION` in `app/app.js` and `CACHE` in `sw.js`: the update banner then shows up by itself.
 
 </details>
 

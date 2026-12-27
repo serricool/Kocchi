@@ -1,4 +1,4 @@
-const VERSION = '3.2';
+const VERSION = '3.3';
 const KEY = 'kocchi';
 const $ = id => document.getElementById(id);
 const note = $('note');
@@ -20,6 +20,15 @@ const byId = id => pool().find(p => p.id === id);
 const count = s => pool().filter(p => status()[p.id] === s).length;
 const todo = () => pool().filter(p => !status()[p.id]);
 load();
+// Appli fermée pendant un essai : on rouvre sur l'écran de départ, avec la vraie quête mise de côté s'il y en avait une.
+let stays = false; // simple changement de langue : l'essai continue
+try { stays = !!sessionStorage.getItem('kocchi-reste'); sessionStorage.removeItem('kocchi-reste'); } catch { /* tant pis */ }
+if (state.test && !stays) {
+  const real = state.test.held;
+  state.test = null;
+  state.current = real && byId(real) ? real : null;
+  save();
+}
 // Réglages d'apparence : à part, pour ne jamais toucher aux lieux ni au score.
 const MENUS = ['kocchi', 'soleil', 'mandarine', 'flamant', 'pomme', 'lagon', 'azur', 'cobalt', 'violette', 'prune', 'foret'];
 const NOMBRES = ['1', '3', '5', 'all']; // lieux proposés à la fois
@@ -197,6 +206,7 @@ let told = null;          // { text, until } : message passager
 let scrolled = 0;         // place dans la liste, pour y revenir
 let keep = null;          // lieu que l'on vient de quitter : il reste parmi les trois
 let settle = 0;
+let neuve = false, vue = false, renews = false; // une nouvelle version est prête ; déjà annoncée ; on est en train d'y passer
 
 const mode = () => sel && byId(sel) ? 'place'
   : state.current && running ? 'quest'
@@ -370,7 +380,8 @@ function open(p) {
   draw();
 }
 function tell(text) { told = { text, until: Date.now() + 3000 }; tick(); setTimeout(tick, 3100); }
-addEventListener('pointerdown', () => { if (told) { told = null; tick(); } }, true);
+// Si la bande de la nouvelle version attend derrière le message, elle laisse d'abord passer ce toucher.
+addEventListener('pointerdown', () => { if (told) { told = null; if (neuve) setTimeout(tick, 350); else tick(); } }, true);
 
 /* ---------- Écrans de départ et fiche d'un lieu ---------- */
 const mid = (...kids) => el('div', { class: 'mid' }, ...kids);
@@ -385,6 +396,7 @@ function langues() {
     if (c === Langues.code) return shut();
     if (saveFailed && state.places.length) { shut(); return tell(T('noSave')); } // recharger perdrait les lieux
     Langues.keep(c);
+    try { sessionStorage.setItem('kocchi-reste', 1); } catch { /* l'essai s'arrêtera */ }
     location.reload(); // les textes se lisent au démarrage
   };
   const box = el('div', { class: 'langues', role: 'dialog', 'aria-modal': 'true', 'aria-label': T('language') }, el('button', { type: 'button', class: 'dehors', 'aria-label': T('close'), onclick: shut }),
@@ -648,8 +660,7 @@ function pick(p, band) {
   begin(p);
   was = 'quest';
   counts.forEach((c, id) => { if (id !== p.id) counts.delete(id); });
-  tickQuest();
-  guide();
+  tick(); // la bande de la nouvelle version s'en va avant l'envol
   keepAwake();
   stretch(band, false);
 }
@@ -995,11 +1006,17 @@ function tick() {
     put($('pdir'), me && Geo.distance(me, p) < 50000 ? whereTo(p) : '');
   }
   if (told && Date.now() > told.until) told = null;
-  const t = nb(saveFailed ? T('noSave') : told ? told.text : running && !page && (m === 'choose' || m === 'place') ? gpsText().replace(T('gpsSearch'), '') : '');
+  const mot = saveFailed ? T('noSave') : told ? told.text : running && !page && (m === 'choose' || m === 'place') ? gpsText().replace(T('gpsSearch'), '') : '';
+  // La nouvelle version attend son tour : jamais pendant une quête, ni à la place d'un autre message.
+  const maj = !mot && neuve && navigator.onLine && !wantTest && !state.test && !(running && state.current), t = nb(maj ? T(renews ? 'updating' : 'newVersion') : mot);
+  // Un toucher déjà parti vers le menu ne doit pas tomber sur la bande qui arrive.
+  if (maj && !vue) { vue = true; hush(); say(T('newVersion')); }
+  $('note').classList.toggle('maj', maj);
+  $('note').dataset.go = maj && !renews ? T('update') : '';
   $('note').hidden = !t;
   put($('note'), t);
-  // Un message passager passe par-dessus ; un problème qui dure pousse l'écran, pour ne cacher aucun bouton.
-  const push = t && (saveFailed || !told);
+  // Un message passager ou la nouvelle version passe par-dessus ; un problème qui dure pousse l'écran, pour ne cacher aucun bouton.
+  const push = t && !maj && (saveFailed || !told);
   document.body.classList.toggle('noted', !!push);
   document.documentElement.style.setProperty('--note', push ? $('note').offsetHeight + 'px' : '0px');
 }
@@ -1056,7 +1073,7 @@ function paint(dt) {
   const low = !$('quest').hidden && !busy ? $('qbg') : !$('choose').hidden ? visible(innerHeight - 1) : null;
   // iOS voile l'heure avec la couleur de <body> : elle suit le haut de l'écran, et <html> le bas.
   const high = !$('quest').hidden && !busy ? $('qbg') : !$('choose').hidden ? visible(0) : !$('sheet').hidden ? $('sheet') : null;
-  document.body.style.background = high ? high.style.background : '';
+  document.body.style.background = $('note').classList.contains('maj') ? 'var(--second)' : high ? high.style.background : '';
   document.documentElement.style.background = low ? low.style.background : '';
 }
 // La bande que l'on voit à cette hauteur de l'écran.
@@ -1103,4 +1120,44 @@ window.addEventListener('storage', e => { if (e.key === KEY) sync(); });
 document.addEventListener('visibilitychange', () => { if (!document.hidden) sync(); });
 draw(true);
 requestAnimationFrame(frame);
-if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+
+/* ---------- Nouvelle version ---------- */
+// sw.js télécharge en entier la dernière version en ligne, puis prend la main : il suffit alors de recharger la page.
+// Rien à changer ici d'une version à l'autre.
+function watchVersion() {
+  const sw = navigator.serviceWorker;
+  let looked = Date.now();
+  Releve.dire = () => { neuve = true; vue = false; tick(); };
+  if (Releve.prete) Releve.dire();
+  sw.register('sw.js').catch(() => {});
+  // Une appli laissée ouverte ne regarde jamais d'elle-même : au retour à l'écran, et toutes les demi-heures.
+  const look = () => {
+    if (document.hidden || !navigator.onLine || Date.now() - looked < 1800000) return;
+    looked = Date.now();
+    sw.getRegistration().then(r => r && r.update()).catch(() => { looked = 0; }); // réseau pas encore revenu : on réessaie dans une minute
+  };
+  document.addEventListener('visibilitychange', look);
+  setInterval(look, 60000);
+  addEventListener('online', () => { looked = 0; look(); tick(); });
+  addEventListener('offline', () => tick());
+}
+// Un toucher : on vérifie qu'une version encore plus récente n'est pas sortie entre-temps, puis on recharge.
+async function renew() {
+  if (renews) return;
+  renews = true;
+  tick();
+  const atMost = (ms, wait) => Promise.race([wait, new Promise(ok => setTimeout(ok, ms))]);
+  try {
+    const r = await navigator.serviceWorker.getRegistration();
+    await atMost(8000, r.update());
+    const w = r.installing || r.waiting;
+    if (w) await atMost(60000, new Promise(ok => w.addEventListener('statechange', () => { if (w.state === 'activated' || w.state === 'redundant') ok(); })));
+  } catch { /* site injoignable : la version déjà téléchargée suffit */ }
+  // Une quête ou un essai lancé pendant l'attente passe d'abord : la bande reviendra après.
+  if (wantTest || state.test || (running && state.current)) { renews = false; return tick(); }
+  location.reload();
+}
+$('note').addEventListener('click', () => { if ($('note').classList.contains('maj')) renew(); });
+// La croix : plus tard. La nouvelle version sera là à la prochaine ouverture de toute façon.
+$('later').addEventListener('click', () => { neuve = false; tick(); });
+if ('serviceWorker' in navigator) watchVersion();
