@@ -4,7 +4,7 @@ set -eo pipefail
 W=$GITHUB_WORKSPACE; OUT=$W/out; mkdir -p "$OUT/logs"
 DEVICE=${DEVICE:-iPhone-16e}
 xcrun simctl list runtimes devicetypes > "$OUT/logs/simctl.txt"
-RT=$(xcrun simctl list runtimes -j | jq -r '[.runtimes[]|select(.platform=="iOS" and .isAvailable)]|map(select(.supportedDeviceTypes[]?.identifier|endswith("'"$DEVICE"'")))|.[0].identifier')
+RT=$(xcrun simctl list runtimes -j | jq -r '[.runtimes[]|select(.platform=="iOS" and .isAvailable)]|map(select(.supportedDeviceTypes[]?.identifier|endswith("'"$DEVICE"'")))|sort_by(.version|split(".")|map(tonumber))|((map(select(.version|startswith("27.0")))|.[0])//.[-1]).identifier')
 echo "runtime $RT"
 UDID=$(xcrun simctl create Kocchi "com.apple.CoreSimulator.SimDeviceType.$DEVICE" "$RT")
 echo "UDID=$UDID" >> "$GITHUB_ENV"; echo "$UDID" > "$OUT/logs/udid.txt"

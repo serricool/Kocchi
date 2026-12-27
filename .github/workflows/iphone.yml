@@ -14,7 +14,7 @@ on:
       runner:
         description: xcode-27 (iOS 27) or macos-26 (iOS 26, starts sooner)
         type: choice
-        options: [xcode-27, macos-26]
+        options: [xcode-27, macos-26, macos-26-intel, macos-15, macos-15-intel]
         default: xcode-27
 permissions:
   contents: read
