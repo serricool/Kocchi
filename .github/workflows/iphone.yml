@@ -11,13 +11,18 @@ on:
       suite:
         description: Name of the test to run
         default: tour
+      runner:
+        description: xcode-27 (iOS 27) or macos-26 (iOS 26, starts sooner)
+        type: choice
+        options: [xcode-27, macos-26]
+        default: xcode-27
 permissions:
   contents: read
 concurrency:
-  group: iphone-${{ inputs.suite }}
+  group: iphone-${{ inputs.suite }}-${{ inputs.runner }}
 jobs:
   iphone:
-    runs-on: xcode-27
+    runs-on: ${{ inputs.runner }}
     timeout-minutes: 240
     steps:
       - name: Get the app
