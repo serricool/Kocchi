@@ -62,7 +62,7 @@ Each style has its own artwork, transitions and sounds. Change it in Menu, then 
   <img src=".github/assets/languages.webp" width="100%" alt="The start page in seven languages, each in a different menu colour, with a big arrow inside a ring of marks.">
 </p>
 
-Kocchi! starts in the language of your phone. To change it, tap the flag at the top left of the start page, or go to Menu, then Language. The menus come in eleven bright colours.
+Kocchi! starts in the language of your phone. To change it, tap the flag at the top left of the start page, or go to Menu, then Language. The menus come in eleven bright colours: Menu, then "Menu colour", shows the three shades of each one.
 
 ## Install
 

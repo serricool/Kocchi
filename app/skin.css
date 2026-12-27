@@ -201,8 +201,10 @@ body[data-skin=maillot] #num { top: 50.8vh; } body[data-skin=maillot] #unit { to
 [data-skin=manga] :is(#more, .more) { color: #14101a; letter-spacing: 3px; text-indent: 3px; background: url(manga-cadre.svg) 50% 50% / 42px 25px no-repeat; }
 [data-skin=manga] :is(#hint, .hint):not(:empty) { font-size: 15px; max-width: 94vw; padding: 2px 8px; }
 
-.pick .drop { flex: none; width: 88px; height: 56px; display: grid; place-items: end stretch; border: 1px solid rgba(7,38,63,.22); } .pick .drop i { height: 18px; }
-.pick .drop { background: var(--menu); } .drop i { background: var(--second); box-shadow: 44px 0 var(--go); width: 44px; }
+.pick .drop { flex: none; width: 88px; height: 56px; display: grid; place-items: end stretch; position: relative; } .pick .drop i { height: 18px; }
+.pick .drop { background: var(--menu); } .drop i { background: linear-gradient(90deg, var(--second) 50%, var(--go) 0); }
+/* Contour posé par-dessus, dans l'encre de la page : le carré garde ses bords même sur sa propre couleur. */
+.drop::after { content: ''; position: absolute; inset: 0; box-shadow: inset 0 0 0 1px currentColor; opacity: .3; }
 [data-skin=estampe] :is(.label b, #qname b) { line-height: 1.35; font-size: 20px; }
 /* Fiche d'un lieu et écran de départ : la matière du style, sous le texte. */
 .sheet { isolation: isolate; } .sheet::before { position: absolute; inset: 0; z-index: -1; pointer-events: none; }

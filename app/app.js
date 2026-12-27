@@ -1,4 +1,4 @@
-const VERSION = '3.4';
+const VERSION = '3.4.1';
 const KEY = 'kocchi';
 const $ = id => document.getElementById(id);
 const note = $('note');
