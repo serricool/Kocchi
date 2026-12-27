@@ -1,0 +1,279 @@
+# Opens Kocchi! in Apple's iPhone simulator and keeps the pictures. Started by hand only; it never changes the app.
+# The test scripts live on the "iphone-tests" branch.
+name: iPhone simulator
+run-name: iPhone simulator (${{ inputs.suite }}, app ${{ inputs.app }})
+on:
+  workflow_dispatch:
+    inputs:
+      app:
+        description: Branch, tag or commit of the app to test
+        default: main
+      suite:
+        description: Name of the test to run
+        default: tour
+permissions:
+  contents: read
+concurrency:
+  group: iphone-${{ inputs.suite }}
+jobs:
+  iphone:
+    runs-on: xcode-27
+    timeout-minutes: 240
+    steps:
+      - name: Get the app
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ inputs.app }}
+          path: app
+          persist-credentials: false
+      - name: Get the tests
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: iphone-tests
+          path: tests
+          persist-credentials: false
+      - name: Start the iPhone
+        run: bash tests/iphone/start.sh
+      - name: Round 01
+        if: env.STOP != '1'
+        run: bash tests/iphone/round.sh 01
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        if: env.STOP != '1'
+        with: { name: 'round-01', path: 'rounds/01', retention-days: 3 }
+      - name: Round 02
+        if: env.STOP != '1'
+        run: bash tests/iphone/round.sh 02
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        if: env.STOP != '1'
+        with: { name: 'round-02', path: 'rounds/02', retention-days: 3 }
+      - name: Round 03
+        if: env.STOP != '1'
+        run: bash tests/iphone/round.sh 03
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        if: env.STOP != '1'
+        with: { name: 'round-03', path: 'rounds/03', retention-days: 3 }
+      - name: Round 04
+        if: env.STOP != '1'
+        run: bash tests/iphone/round.sh 04
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        if: env.STOP != '1'
+        with: { name: 'round-04', path: 'rounds/04', retention-days: 3 }
+      - name: Round 05
+        if: env.STOP != '1'
+        run: bash tests/iphone/round.sh 05
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        if: env.STOP != '1'
+        with: { name: 'round-05', path: 'rounds/05', retention-days: 3 }
+      - name: Round 06
+        if: env.STOP != '1'
+        run: bash tests/iphone/round.sh 06
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        if: env.STOP != '1'
+        with: { name: 'round-06', path: 'rounds/06', retention-days: 3 }
+      - name: Round 07
+        if: env.STOP != '1'
+        run: bash tests/iphone/round.sh 07
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        if: env.STOP != '1'
+        with: { name: 'round-07', path: 'rounds/07', retention-days: 3 }
+      - name: Round 08
+        if: env.STOP != '1'
+        run: bash tests/iphone/round.sh 08
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        if: env.STOP != '1'
+        with: { name: 'round-08', path: 'rounds/08', retention-days: 3 }
+      - name: Round 09
+        if: env.STOP != '1'
+        run: bash tests/iphone/round.sh 09
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        if: env.STOP != '1'
+        with: { name: 'round-09', path: 'rounds/09', retention-days: 3 }
+      - name: Round 10
+        if: env.STOP != '1'
+        run: bash tests/iphone/round.sh 10
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        if: env.STOP != '1'
+        with: { name: 'round-10', path: 'rounds/10', retention-days: 3 }
+      - name: Round 11
+        if: env.STOP != '1'
+        run: bash tests/iphone/round.sh 11
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        if: env.STOP != '1'
+        with: { name: 'round-11', path: 'rounds/11', retention-days: 3 }
+      - name: Round 12
+        if: env.STOP != '1'
+        run: bash tests/iphone/round.sh 12
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        if: env.STOP != '1'
+        with: { name: 'round-12', path: 'rounds/12', retention-days: 3 }
+      - name: Round 13
+        if: env.STOP != '1'
+        run: bash tests/iphone/round.sh 13
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        if: env.STOP != '1'
+        with: { name: 'round-13', path: 'rounds/13', retention-days: 3 }
+      - name: Round 14
+        if: env.STOP != '1'
+        run: bash tests/iphone/round.sh 14
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        if: env.STOP != '1'
+        with: { name: 'round-14', path: 'rounds/14', retention-days: 3 }
+      - name: Round 15
+        if: env.STOP != '1'
+        run: bash tests/iphone/round.sh 15
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        if: env.STOP != '1'
+        with: { name: 'round-15', path: 'rounds/15', retention-days: 3 }
+      - name: Round 16
+        if: env.STOP != '1'
+        run: bash tests/iphone/round.sh 16
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        if: env.STOP != '1'
+        with: { name: 'round-16', path: 'rounds/16', retention-days: 3 }
+      - name: Round 17
+        if: env.STOP != '1'
+        run: bash tests/iphone/round.sh 17
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        if: env.STOP != '1'
+        with: { name: 'round-17', path: 'rounds/17', retention-days: 3 }
+      - name: Round 18
+        if: env.STOP != '1'
+        run: bash tests/iphone/round.sh 18
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        if: env.STOP != '1'
+        with: { name: 'round-18', path: 'rounds/18', retention-days: 3 }
+      - name: Round 19
+        if: env.STOP != '1'
+        run: bash tests/iphone/round.sh 19
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        if: env.STOP != '1'
+        with: { name: 'round-19', path: 'rounds/19', retention-days: 3 }
+      - name: Round 20
+        if: env.STOP != '1'
+        run: bash tests/iphone/round.sh 20
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        if: env.STOP != '1'
+        with: { name: 'round-20', path: 'rounds/20', retention-days: 3 }
+      - name: Round 21
+        if: env.STOP != '1'
+        run: bash tests/iphone/round.sh 21
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        if: env.STOP != '1'
+        with: { name: 'round-21', path: 'rounds/21', retention-days: 3 }
+      - name: Round 22
+        if: env.STOP != '1'
+        run: bash tests/iphone/round.sh 22
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        if: env.STOP != '1'
+        with: { name: 'round-22', path: 'rounds/22', retention-days: 3 }
+      - name: Round 23
+        if: env.STOP != '1'
+        run: bash tests/iphone/round.sh 23
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        if: env.STOP != '1'
+        with: { name: 'round-23', path: 'rounds/23', retention-days: 3 }
+      - name: Round 24
+        if: env.STOP != '1'
+        run: bash tests/iphone/round.sh 24
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        if: env.STOP != '1'
+        with: { name: 'round-24', path: 'rounds/24', retention-days: 3 }
+      - name: Round 25
+        if: env.STOP != '1'
+        run: bash tests/iphone/round.sh 25
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        if: env.STOP != '1'
+        with: { name: 'round-25', path: 'rounds/25', retention-days: 3 }
+      - name: Round 26
+        if: env.STOP != '1'
+        run: bash tests/iphone/round.sh 26
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        if: env.STOP != '1'
+        with: { name: 'round-26', path: 'rounds/26', retention-days: 3 }
+      - name: Round 27
+        if: env.STOP != '1'
+        run: bash tests/iphone/round.sh 27
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        if: env.STOP != '1'
+        with: { name: 'round-27', path: 'rounds/27', retention-days: 3 }
+      - name: Round 28
+        if: env.STOP != '1'
+        run: bash tests/iphone/round.sh 28
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        if: env.STOP != '1'
+        with: { name: 'round-28', path: 'rounds/28', retention-days: 3 }
+      - name: Round 29
+        if: env.STOP != '1'
+        run: bash tests/iphone/round.sh 29
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        if: env.STOP != '1'
+        with: { name: 'round-29', path: 'rounds/29', retention-days: 3 }
+      - name: Round 30
+        if: env.STOP != '1'
+        run: bash tests/iphone/round.sh 30
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        if: env.STOP != '1'
+        with: { name: 'round-30', path: 'rounds/30', retention-days: 3 }
+      - name: Round 31
+        if: env.STOP != '1'
+        run: bash tests/iphone/round.sh 31
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        if: env.STOP != '1'
+        with: { name: 'round-31', path: 'rounds/31', retention-days: 3 }
+      - name: Round 32
+        if: env.STOP != '1'
+        run: bash tests/iphone/round.sh 32
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        if: env.STOP != '1'
+        with: { name: 'round-32', path: 'rounds/32', retention-days: 3 }
+      - name: Round 33
+        if: env.STOP != '1'
+        run: bash tests/iphone/round.sh 33
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        if: env.STOP != '1'
+        with: { name: 'round-33', path: 'rounds/33', retention-days: 3 }
+      - name: Round 34
+        if: env.STOP != '1'
+        run: bash tests/iphone/round.sh 34
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        if: env.STOP != '1'
+        with: { name: 'round-34', path: 'rounds/34', retention-days: 3 }
+      - name: Round 35
+        if: env.STOP != '1'
+        run: bash tests/iphone/round.sh 35
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        if: env.STOP != '1'
+        with: { name: 'round-35', path: 'rounds/35', retention-days: 3 }
+      - name: Round 36
+        if: env.STOP != '1'
+        run: bash tests/iphone/round.sh 36
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        if: env.STOP != '1'
+        with: { name: 'round-36', path: 'rounds/36', retention-days: 3 }
+      - name: Round 37
+        if: env.STOP != '1'
+        run: bash tests/iphone/round.sh 37
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        if: env.STOP != '1'
+        with: { name: 'round-37', path: 'rounds/37', retention-days: 3 }
+      - name: Round 38
+        if: env.STOP != '1'
+        run: bash tests/iphone/round.sh 38
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        if: env.STOP != '1'
+        with: { name: 'round-38', path: 'rounds/38', retention-days: 3 }
+      - name: Round 39
+        if: env.STOP != '1'
+        run: bash tests/iphone/round.sh 39
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        if: env.STOP != '1'
+        with: { name: 'round-39', path: 'rounds/39', retention-days: 3 }
+      - name: Round 40
+        if: env.STOP != '1'
+        run: bash tests/iphone/round.sh 40
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        if: env.STOP != '1'
+        with: { name: 'round-40', path: 'rounds/40', retention-days: 3 }
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        if: always()
+        with: { name: logs, path: out, retention-days: 3 }
