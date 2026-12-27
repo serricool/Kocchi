@@ -89,3 +89,5 @@ body[data-skin=compteur] #hint.long:not(:empty) { font-size: 17px; }
   [data-skin=compteur] .band .emo { width: 56px; height: 56px; margin: -8px -7px 2px 0; font-size: 22px; } [data-skin=compteur] .band .dir { max-width: none; white-space: nowrap; margin-bottom: 0; } [data-skin=compteur] .band .km { font-size: 26px; margin-bottom: -2px; }
   [data-skin=compteur] .band .label b { line-height: 1.15; } [data-skin=compteur] .band .label span { font-size: 16px; line-height: 1.15; } #deco.cpt .cp-vis { display: none; }
 }
+/* Tous les lieux. */
+.lieu .chip.compteur { letter-spacing: .1em; text-indent: .1em; font-size: 42px; } .lieu .chip.compteur.loin { letter-spacing: 0; text-indent: 0; } .lieu .chip.compteur.loin, .lieu .chip.compteur { background-image: linear-gradient(rgba(38, 19, 12, .5), rgba(38, 19, 12, .06) 22%, rgba(255, 255, 255, .45) 34%, transparent 46% 74%, rgba(38, 19, 12, .4)) !important; } .lieu .chip.compteur.long { font-size: 28px; }

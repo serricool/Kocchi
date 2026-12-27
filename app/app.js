@@ -1,4 +1,4 @@
-const VERSION = '3.1.2';
+const VERSION = '3.2';
 const KEY = 'kocchi';
 const $ = id => document.getElementById(id);
 const note = $('note');
@@ -22,10 +22,11 @@ const todo = () => pool().filter(p => !status()[p.id]);
 load();
 // Réglages d'apparence : à part, pour ne jamais toucher aux lieux ni au score.
 const MENUS = ['kocchi', 'soleil', 'mandarine', 'flamant', 'pomme', 'lagon', 'azur', 'cobalt', 'violette', 'prune', 'foret'];
-let look = { style: 'chiffre', menu: 'kocchi', son: true };
+const NOMBRES = ['1', '3', '5', 'all']; // lieux proposés à la fois
+let look = { style: 'chiffre', menu: 'kocchi', son: true, nombre: '3' };
 const sound = (what, ...more) => { if (look.son) Son.play(Skin.name, what, ...more); };
 try { Object.assign(look, JSON.parse(localStorage.getItem('kocchi-look') || '{}')); } catch { /* réglages par défaut */ }
-function dress(more) { Object.assign(look, more); if (!MENUS.includes(look.menu)) look.menu = 'kocchi'; try { localStorage.setItem('kocchi-look', JSON.stringify(look)); } catch { /* le temps de la visite */ } document.body.dataset.menu = look.menu; Skin.set(look.style); }
+function dress(more) { Object.assign(look, more); if (!MENUS.includes(look.menu)) look.menu = 'kocchi'; if (!NOMBRES.includes(look.nombre)) look.nombre = '3'; try { localStorage.setItem('kocchi-look', JSON.stringify(look)); } catch { /* le temps de la visite */ } document.body.dataset.menu = look.menu; Skin.set(look.style); }
 dress({});
 
 /* ---------- Position et boussole ---------- */
@@ -182,6 +183,8 @@ function digits(d) {
 let page = null;          // null, 'menu', 'list' ou 'more'
 let sel = null;           // lieu ouvert dans la fiche
 let picks = null, pickedFrom = null, offset = 0;
+let glisse = 0;           // défilement de l'écran de choix, pour y revenir
+const combien = () => look.nombre === 'all' ? Infinity : +look.nombre;
 let undo = null;          // { id, before } : dernière quête terminée ou passée
 let held = null;
 let wantTest = 0;         // heure de la demande d'essai, 0 sinon
@@ -266,7 +269,7 @@ function melt(g, how = {}) {
   Passage.run(Skin.name, { to, from, ...how }).then(done);
 }
 // À quelle profondeur est chaque écran : descendre et revenir n'ont pas le même sens.
-const DEPTH = { menu: 1, more: 1, list: 2, style: 2, tint: 2, place: 3 };
+const DEPTH = { menu: 1, more: 1, list: 2, style: 2, tint: 2, offer: 2, place: 3 };
 function route(a, b) {
   const x = DEPTH[a] || 0, y = DEPTH[b] || 0;
   return { back: y < x, big: !x !== !y || (!x && a !== b) };
@@ -342,6 +345,7 @@ const corps = (n = $('page')) => n.querySelector('.corps');
 function fillPage([back, title, ...rest], stay) {
   const at = stay && corps() ? corps().scrollTop : 0;
   $('page').replaceChildren(el('div', { class: 'tete' }, back, title), el('div', { class: 'corps' }, ...rest.filter(Boolean)));
+  $('page').classList.remove('tous');
   $('page').hidden = false;
   fitTitle();
   corps().scrollTop = at;
@@ -451,6 +455,7 @@ const pages = {
     item(T('loadFile'), '', () => $('file').click()),
     state.places.length ? item(T('backup'), '', backup) : null,
     state.test || wantTest ? item(T('endTest'), '', endTest) : item(T('threeTests'), '', startTest),
+    item(T('offer'), T('offers')[look.nombre][0], () => open('offer')),
     item(T('style'), T('styles')[look.style][0], () => open('style')),
     item(T('colour'), T('colours')[look.menu][0], () => open('tint')),
     item(T('language'), el('span', { class: 'langue' }, drapeau(Langues.code), T('name')), langues),
@@ -467,6 +472,11 @@ const pages = {
       ...Object.entries(T('styles')).map(([k, [name, about]]) => el('button', { type: 'button', class: 'item pick', 'aria-pressed': String(look.style === k), 'data-own': '', onclick: () => { if (k === look.style || document.body.classList.contains('settling')) return; const g = ghost(); dress({ style: k }); sound('pick'); draw(true); melt(g, { habit: true }); } },
         el('span', { class: 'chip ' + k, 'aria-hidden': 'true' }, '120'), el('b', {}, name, el('small', {}, about)), look.style === k && check()))];
   },
+  offer: () => [
+    chevron(() => open('menu')),
+    el('h1', {}, T('offer')),
+    ...NOMBRES.map(k => [k, T('offers')[k]]).map(([k, [name, about]]) => el('button', { type: 'button', class: 'item pick', 'aria-pressed': String(look.nombre === k), onclick: () => { dress({ nombre: k }); picks = null; offset = glisse = 0; draw(true); } },
+      el('span', { class: 'chip ' + Skin.name, 'aria-hidden': 'true' }, k === 'all' ? String(todo().length || '…') : k), el('b', {}, name, el('small', {}, about)), look.nombre === k && check()))],
   tint: () => [
     chevron(() => open('menu')),
     el('h1', {}, T('colour')),
@@ -504,7 +514,7 @@ const pages = {
 };
 
 /* ---------- Actions ---------- */
-function reset() { arrived = false; offset = 0; picks = null; counts.clear(); }
+function reset() { arrived = false; offset = 0; glisse = 0; picks = null; counts.clear(); }
 function begin(p) {
   wantTest = 0;
   state.current = p.id;
@@ -537,9 +547,26 @@ function notch(band, off) {
   band.prepend(under);
   band.classList.add('notched');
 }
+// Bandes défilées (plus de trois lieux) : pendant le vol, le défilement devient un simple décalage des bandes. Rend de quoi le rétablir.
+function decale(y) {
+  if (!y) return () => {};
+  const c = $('choose'), all = [...$('bands').children], tops = all.map(b => b.style.top), part = y / $('bands').offsetHeight * 100;
+  const hauteur = b => { if (b.dataset.y0) b.dataset.y0 = b.offsetTop; }; // Piscine y peint son nombre
+  c.classList.add('fige');
+  c.scrollTop = 0;
+  all.forEach((b, i) => { b.style.top = parseFloat(tops[i]) - part + '%'; hauteur(b); });
+  $('top').style.translate = `0 ${-y}px`;
+  return () => {
+    all.forEach((b, i) => { b.style.top = tops[i]; hauteur(b); });
+    $('top').style.translate = '';
+    c.classList.remove('fige');
+    c.scrollTop = y;
+  };
+}
 // La bande touchée s'étend et pousse les autres dehors ; au retour, le même film à l'envers.
 function stretch(band, back) {
   busy = true;
+  const pose = decale($('choose').scrollTop);
   const q = $('quest'), all = [...$('bands').children], H = $('bands').getBoundingClientRect().bottom, inner = band.querySelector('.in'), n = band.querySelector('.big');
   document.body.classList.add('busy');
   // Sous le doigt, la bande est un peu réduite : on mesure à taille réelle, sinon le nombre arrive de travers.
@@ -603,6 +630,7 @@ function stretch(band, back) {
     $('qname').style.visibility = '';
     show(back ? 'choose' : 'quest');
     moves.forEach(x => x.cancel());
+    pose();
     inner.style.scale = inner.style.transition = '';
     document.body.classList.remove('busy', 'pane');
     band.classList.remove('open');
@@ -641,7 +669,7 @@ function comeBack() {
   // Peu de chemin fait : on retrouve les mêmes bandes. Sinon, les trois plus proches, dont le lieu quitté.
   if (picks && me && picks.some(x => x.id === p.id) && Geo.distance(pickedFrom, me) < 150) pickedFrom = { ...me };
   else { picks = null; offset = 0; }
-  keep = p.id;
+  keep = combien() > 1 ? p.id : null; // un seul lieu proposé : toujours le plus proche
   save();
   keepAwake();
   draw(true);
@@ -840,18 +868,20 @@ function tickChoose() {
   }
   if (!me) return message('gps', () => [mid(el('h1', {}, T(geoError ? 'gpsNoneShort' : 'gpsSearch')))]);
   // La liste ne change que si tu as vraiment bougé : elle ne saute pas sous ton doigt.
-  const moved = picks && (Geo.distance(pickedFrom, me) > Math.max(50, me.acc) || pickedFrom.acc > me.acc * 3 + 20);
-  if (!picks || moved || !['bands', 'away', 'empty'].includes(box)) {
-    const before = picks && picks.map(p => p.id).join();
+  // Tant que les lieux sont défilés, ils gardent aussi leur place.
+  const moved = picks && glisse < 40 && (Geo.distance(pickedFrom, me) > Math.max(50, me.acc) || pickedFrom.acc > me.acc * 3 + 20);
+  if (!picks || moved || !['bands', 'rows', 'away', 'empty'].includes(box)) {
+    const before = picks && picks.map(p => p.id).join(), size = combien();
     if (moved) offset = 0;
     if (!picks || moved) {
       const all = todo().map(p => [Geo.distance(me, p), p]).sort((a, b) => a[0] - b[0]);
       // Seulement la région où tu es : « 3 autres » ne propose jamais une autre ville.
       const region = all.filter(x => x[0] < 50000), list = (region.length ? region : all).map(x => x[1]);
       if (offset >= list.length) offset = 0;
-      picks = list.slice(offset, offset + 3);
+      picks = list.slice(offset, offset + size);
+      glisse = 0;
       const left = list.find(p => p.id === keep);
-      if (left && !offset && !picks.includes(left)) picks[picks.length - 1] = left;
+      if (left && !offset && size > 1 && !picks.includes(left)) picks[picks.length - 1] = left;
       keep = null;
       picks.total = list.length;
       pickedFrom = { ...me };
@@ -865,34 +895,71 @@ function tickChoose() {
     } else if (near > 50000 && !state.test) {
       box = '';
       message('away', () => [mid(el('p', { class: 'big' }, digits(near)[0]), el('p', {}, el('b', {}, T('kmAway'))), el('p', {}, T('meanwhile'))), btn(T('testsShort'), startTest, 'go')]);
+    } else if (size === Infinity) {
+      if (box === 'rows' && before === picks.map(p => p.id).join()) return;
+      const g = drawing ? null : ghost();
+      box = 'rows';
+      buildRows();
+      melt(g, { big: false });
     } else if (box !== 'bands' || before !== picks.map(p => p.id).join()) {
       const g = drawing ? null : ghost();
       box = 'bands';
       buildBands();
       show('choose');
+      $('choose').scrollTop = glisse;
       if (g) paint(0);
       melt(g, { big: false });
     }
   }
   if (box === 'bands') picks.forEach((p, i) => { track(p); put($('bands').children[i].querySelector('.dir'), whereTo(p)); });
+  if (box === 'rows') fillRows();
+}
+// Tous les lieux : une liste, du plus près au plus loin. La couleur de la distance reste celle des bandes.
+function buildRows() {
+  counts.clear();
+  const rows = picks.map(p => el('button', { type: 'button', class: 'item pick lieu', onclick: () => { if (busy) return; begin(p); draw(); } },
+    el('span', { class: 'chip ' + Skin.name }, el('span'), el('small')), el('b', {}, el('span', {}, p.name), p.desc && el('small', {}, p.desc)), el('i', { class: 'emo', 'aria-hidden': 'true' }, p.emoji)));
+  fillPage([el('h1', {}, `${count('done')} / ${pool().length}`),
+    el('span', { class: 'actions' }, undo && btn(T('undo'), undoLast), state.test && btn(T('endTest'), endTest), btn(T('menu'), () => { if (!busy) open('menu'); })), ...rows]);
+  $('page').classList.add('tous');
+  show('page');
+  corps().addEventListener('scroll', e => { if (e.target.isConnected && !e.target.closest('.ghost') && box === 'rows') glisse = e.target.scrollTop; }, { passive: true });
+  corps().scrollTop = glisse;
+  fillRows();
+}
+function fillRows() {
+  [...corps().children].forEach((row, i) => {
+    const d = Geo.distance(me, picks[i]), [n, u] = digits(d), chip = row.firstChild;
+    put(chip.firstChild, n);
+    put(chip.lastChild, u === T('metres') ? '' : 'km');
+    chip.dataset.n = n;
+    chip.classList.toggle('loin', u !== T('metres'));
+    chip.classList.toggle('long', n.length > 3);
+    chip.style.backgroundColor = rgb(heat(d));
+    chip.style.setProperty('--h', rgb(heat(d)));
+    chip.style.setProperty('--ink', ink(d));
+    chip.dataset.froid = d > 450;
+  });
 }
 function buildBands() {
   counts.clear();
   // La première bande est un peu plus haute : elle porte la ligne du menu.
-  const n = picks.length, first = n > 1 ? (100 - 8) / n + 8 : 100, rest = (100 - first) / Math.max(1, n - 1);
+  // Au-delà de trois, les bandes gardent leur taille et défilent : le haut de la suivante dépasse, pour le montrer.
+  const n = picks.length, long = n > 3, first = long ? 38 : n > 1 ? (100 - 8) / n + 8 : 100, rest = long ? 28 : (100 - first) / Math.max(1, n - 1);
+  $('choose').classList.toggle('long', long);
   $('bands').replaceChildren(...picks.map((p, i) => {
     track(p);
     const b = el('button', { type: 'button', class: 'band', 'data-id': p.id, onclick: () => pick(p, b) },
       el('span', { class: 'in' }, el('span', { class: 'row' }, el('span', { class: 'big' }), el('span', { class: 'km' }), el('span', { class: 'side' }, el('i', { class: 'emo' }, p.emoji), el('span', { class: 'dir' }))), el('span', { class: 'label' }, ...label(p))));
     b.style.top = (i ? first + rest * (i - 1) : 0) + '%';
-    b.style.height = (i ? rest : first) + '%';
+    b.style.height = (i ? rest + (long && i === n - 1 ? 3 : 0) : first) + '%';
     return b;
   }));
-  const more = picks.total > 3 && T(offset + 3 < picks.total ? 'others' : 'nearest');
+  const size = combien(), more = picks.total > size && T(offset + size < picks.total ? 'others' : 'nearest', { n: size });
   $('top').replaceChildren(...[
     el('span', { class: 'score' }, `${count('done')} / ${pool().length}`),
     undo && btn(T('undo'), undoLast),
-    state.test ? btn(T('endTest'), endTest) : more && btn(more, () => { if (busy) return; offset += 3; picks = null; box = ''; tick(); paint(0); }),
+    state.test ? btn(T('endTest'), endTest) : more && btn(more, () => { if (busy) return; offset += size; picks = null; box = ''; tick(); paint(0); }),
     btn(T('menu'), () => { if (!busy) open('menu'); })].filter(Boolean));
 }
 
@@ -986,12 +1053,18 @@ function paint(dt) {
     Skin.quest(d === null ? 3000 : d, heat(d === null ? 800 : d), ink(d === null ? 800 : d), on ? shown : null, p.emoji, arrived);
   } else if (m !== 'quest') shown = null;
   // Le bas de l'écran déborde parfois sur iPhone : le fond de la page prend la couleur d'à côté.
-  const low = !$('quest').hidden && !busy ? $('qbg') : !$('choose').hidden ? $('bands').lastElementChild : null;
+  const low = !$('quest').hidden && !busy ? $('qbg') : !$('choose').hidden ? visible(innerHeight - 1) : null;
   // iOS voile l'heure avec la couleur de <body> : elle suit le haut de l'écran, et <html> le bas.
-  const high = !$('quest').hidden && !busy ? $('qbg') : !$('choose').hidden ? $('bands').firstElementChild : !$('sheet').hidden ? $('sheet') : null;
+  const high = !$('quest').hidden && !busy ? $('qbg') : !$('choose').hidden ? visible(0) : !$('sheet').hidden ? $('sheet') : null;
   document.body.style.background = high ? high.style.background : '';
   document.documentElement.style.background = low ? low.style.background : '';
 }
+// La bande que l'on voit à cette hauteur de l'écran.
+function visible(y) {
+  const at = (glisse + y) / $('choose').offsetHeight * 100;
+  return [...$('bands').children].findLast(b => parseFloat(b.style.top) <= at) || $('bands').firstElementChild;
+}
+$('choose').addEventListener('scroll', () => { if (!busy && box === 'bands' && !$('choose').hidden) glisse = $('choose').scrollTop; }, { passive: true });
 function frame(now) {
   requestAnimationFrame(frame);
   const dt = Math.min(100, now - last);

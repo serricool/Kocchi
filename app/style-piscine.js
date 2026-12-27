@@ -323,7 +323,7 @@ void main(){
     tourne = 0; if (Skin.name !== 'piscine' || !boite || !boite.isConnected || document.hidden) return;
     const q = !$('quest').hidden, c = !$('choose').hidden, vol = document.body.classList.contains('pane'), vif = vol || boite.bouge || now - (boite.vif || 0) < 250 || ondes.some(o => now - o.t < 1400), dt = now - avant;
     if (!q && !c) { tourne = 0; clearTimeout(boite.dort); boite.dort = setTimeout(reveille, 250); return; } // un menu est ouvert : l'eau se repose
-    if (!calme.matches || boite.sale || vif) if (dt > (vif ? 14 : 30)) { avant = now; if (q) dessineQuete(boite, Math.min(100, dt)); if (c && !vol) document.querySelectorAll('#bands .band').forEach(dessineBande); }
+    if (!calme.matches || boite.sale || vif) if (dt > (vif ? 14 : 30)) { avant = now; if (q) dessineQuete(boite, Math.min(100, dt)); if (c && !vol) document.querySelectorAll('#bands .band').forEach(b => { const r = b.getBoundingClientRect(); if (r.bottom > 0 && r.top < innerHeight) dessineBande(b); }); } // une bande hors de l'écran ne se redessine pas
     reveille();
   }
   document.addEventListener('visibilitychange', () => { if (!document.hidden && boite) redessine(); });

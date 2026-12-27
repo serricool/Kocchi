@@ -11,14 +11,15 @@ Langues.add('fr', {
   language: 'Langue', close: 'Fermer', back: 'Retour', more: 'Plus', toChoice: 'Revenir au choix', done: 'Terminé', placeFile: 'Fichier de lieux', upright: 'Remets ton iPhone droit',
   // Menu
   menu: 'Menu', tests: 'Quêtes d’essai', places: 'Lieux', loadFile: 'Importer un fichier', backup: 'Enregistrer une sauvegarde', backupFile: 'kocchi-sauvegarde',
-  endTest: 'Finir l’essai', threeTests: '3 quêtes d’essai autour de moi', style: 'Style', colour: 'Couleur des menus', sounds: 'Sons', yes: 'Oui', no: 'Non',
+  endTest: 'Finir l’essai', threeTests: '3 quêtes d’essai autour de moi', offer: 'Lieux proposés', offers: { 1: ['Un seul', 'Le plus proche'], 3: ['Trois', 'Les plus proches'], 5: ['Cinq', 'Glisse pour voir la suite'], all: ['Tous', 'La liste complète'] },
+  style: 'Style', colour: 'Couleur des menus', sounds: 'Sons', yes: 'Oui', no: 'Non',
   erase: 'Effacer mes lieux et mon score', eraseAsk: 'Tout effacer ?', eraseYes: 'Oui, effacer', eraseNo: 'Non',
   keepIcon: 'Supprimer l’icône efface tout : pense à la sauvegarde.', about: 'Version {v}. Rien ne quitte ton iPhone, sauf si tu ouvres Google Maps.',
   // Places
   test: 'Essai', testName: 'Essai {n}', testNote: 'Point au hasard. S’il tombe dans un bâtiment ou un jardin, arrête-toi devant.',
   tabTodo: 'À faire', tabDone: 'Faites', tabSkip: 'Passées', search: 'Rechercher', searchPlace: 'Rechercher un lieu', noMatch: 'Aucun lieu trouvé', nothing: 'Rien ici',
   goThere: 'Y aller', reopen: 'Remettre à faire', already: 'Déjà faite', skip: 'Passer ce lieu', maps: 'Ouvrir dans Google Maps',
-  others: '3 autres', nearest: 'Au plus près', cancel: 'Annuler', undo: 'Annuler', undoLast: 'Annuler la dernière',
+  others: ['Un autre', '{n} autres'], nearest: 'Au plus près', cancel: 'Annuler', undo: 'Annuler', undoLast: 'Annuler la dernière',
   found: ['lieu découvert', 'lieux découverts'], skippedAre: 'Les quêtes passées sont dans Lieux.', allDone: 'Tu les as tous faits.',
   kmAway: 'kilomètres jusqu’à ton lieu le plus proche', meanwhile: 'En attendant, essaie la flèche là où tu es.', testsShort: '3 quêtes d’essai',
   saidThree: 'Trois lieux découverts', saidDone: 'Quête terminée', saidSkip: 'Quête passée', saidHere: 'Tu y es',

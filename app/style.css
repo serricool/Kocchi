@@ -49,6 +49,10 @@ i { font-style: normal; }
 .label { display: block; }
 .label b, .label span { display: block; line-height: 1.25; }
 
+/* Plus de trois lieux : l'écran défile, et la ligne du haut avec lui. */
+#choose.long { overflow-y: auto; overscroll-behavior: none; overflow-anchor: none; scrollbar-width: none; } #choose.long::-webkit-scrollbar { display: none; }
+#choose.long #bands { overflow: visible; } #choose.fige { overflow: hidden; }
+
 /* Flèche : un nombre géant, et sa couleur partout. */
 #quest { transition: color .45s; }
 #quest > * { position: absolute; }
@@ -104,6 +108,10 @@ i { font-style: normal; }
 button.item, a.item { font-weight: 600; }
 .item .value { flex: none; font-weight: 400; font-variant-numeric: tabular-nums; }
 .page .fine { font-size: 15px; margin-top: 18px; border-top: 1px solid rgba(7, 38, 63, .22); padding-top: 18px; }
+/* Tous les lieux : la liste sert d'écran de choix. */
+.tous .tete { padding-left: var(--side); }
+.actions { flex: none; display: flex; gap: 20px; font-size: 17px; font-weight: 600; } .actions button { position: relative; min-height: 44px; font-weight: 600; }
+.tete .actions { margin-left: auto; }
 /* Vraie confirmation : la question, puis deux réponses éloignées. */
 .ask { display: flex; align-items: center; justify-content: space-between; min-height: 58px; border-top: 1px solid rgba(7, 38, 63, .22); }
 .ask button { min-height: 58px; padding: 0 0 0 26px; font-weight: 700; }

@@ -78,3 +78,5 @@ body[data-skin=cassette] #hint:not(:empty)::before { content: ''; position: abso
 }
 @media (prefers-reduced-motion: reduce) { .cas-m, .cas-rl canvas, .cas-lang { transition: none; } }
 [data-skin=cassette] .choix { text-align: left; } [data-skin=cassette] .choix small { margin-left: 0; }
+/* Tous les lieux. */
+.lieu .chip.cassette { background: linear-gradient(105deg, transparent 58%, rgba(60, 20, 10, .2) 66% 74%, transparent 84%), linear-gradient(color-mix(in srgb, var(--h), #7a1c06 45%) 0 6px, var(--h) 6px 44px, #2b2422 44px) !important; } .lieu .chip.cassette small { bottom: 14px; }

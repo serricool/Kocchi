@@ -22,9 +22,17 @@ It speaks English, French, Dutch, Spanish, German, Italian and Portuguese (from 
   <img src=".github/assets/demo.webp" width="300" alt="Demo: tapping a place 340 metres away, the arrow turns, the metres count down and the screen goes from orange to red until arrival.">
 </p>
 
-1. **Pick a place.** Kocchi! shows the three closest to you. Tap the one you like.
+1. **Pick a place.** Kocchi! shows the three closest to you, or [as many as you want](#one-three-five-or-all). Tap the one you like.
 2. **Follow the arrow.** The screen is blue when you are far away, orange as you get closer and red when you are almost there.
 3. **Tap "Done".** Every three places, you fill a page of your stamp book.
+
+## One, three, five or all
+
+<p align="center">
+  <img src=".github/assets/how-many.webp" width="100%" alt="The choice screen with one place, three places, five places to scroll through, and the full list sorted by distance.">
+</p>
+
+New in 3.2: choose how many places you see at once in Menu, then "Places shown". One keeps it simple, three is the default, five scrolls, and "All" lists every place from nearest to farthest.
 
 ## Twelve styles
 

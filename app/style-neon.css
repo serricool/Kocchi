@@ -115,3 +115,5 @@ body[data-skin=neon] #done { right: 18px; width: 150px; text-align: center; font
   [data-skin=neon] .band .in { bottom: 10px; } [data-skin=neon] .band .emo { margin-bottom: 5px; } [data-skin=neon] .band .row { margin-bottom: 6px; }
 }
 @media (prefers-reduced-motion: reduce) { [data-skin=neon] .landed * { animation: none; } }
+/* Tous les lieux. */
+.lieu .chip.neon { background: linear-gradient(color-mix(in srgb, color-mix(in srgb, var(--h), #07161f 74%) 84%, transparent) 0 0), url(neon-rue.webp) 58% 27% / 150px auto !important; } .lieu .chip.neon[data-froid=true] { -webkit-text-fill-color: #19c8e6; text-shadow: 0 2px 0 #06303c, 0 3px 0 #06303c, 0 0 8px #7ff0ff; }

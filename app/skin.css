@@ -301,3 +301,11 @@ body[data-skin=lahaut] #hint:not(.long):not(:empty) { left: 50%; right: auto; tr
 /* « un peu à gauche » est plus long dans ces langues : il passe sur deux lignes au lieu de sortir de l'écran. */
 html:is([lang^=es], [lang^=it], [lang^=pt]) :is([data-skin=chiffre], [data-skin=manga], [data-skin=neon], [data-skin=piscine]) .band .dir { white-space: normal; max-width: 112px; text-wrap: balance; }
 html:is([lang^=es], [lang^=it], [lang^=pt]) [data-skin=compteur] .band .dir { width: max-content; }
+
+/* Tous les lieux : la distance dans la matière du style, sur la couleur des bandes. */
+.pick.lieu { height: auto; min-height: 76px !important; padding: 9px 0; gap: 14px; } .lieu b { min-width: 0; line-height: 1.15; } .lieu b small { margin-top: 2px; } .lieu .emo { flex: none; width: 34px; font-size: 28px; line-height: 1; text-align: center; }
+.lieu .chip { white-space: nowrap; } .lieu .chip:not(.hi8, .sud, .neon) { color: var(--ink) !important; } .lieu .chip.loin { padding-right: 17px; letter-spacing: 0; text-indent: 0; } .lieu .chip.long { font-size: 23px; }
+.lieu .chip small { position: absolute; right: 5px; bottom: 5px; font: 700 12px/1 -apple-system, system-ui, sans-serif; letter-spacing: 0; -webkit-text-stroke: 0; -webkit-text-fill-color: currentColor; } .lieu .chip:is(.manga, .maillot) small { -webkit-text-fill-color: #07263f; } .lieu .chip.maillot:not(.long) { font-size: 42px; } .lieu .chip.manga:not(.long) { font-size: 30px; }
+.lieu .chip.lahaut { background: url(haut-bulle.webp) 50% 40px / 128px 46px no-repeat, linear-gradient(color-mix(in oklch, var(--h), #7a3fe0 30%), var(--h) 60%) !important; }
+.lieu .chip.estampe { background: linear-gradient(transparent 60%, rgba(255, 246, 224, .5)), var(--vagues), var(--h) !important; }
+.tous .tete { padding-left: var(--side) !important; } [data-skin=neon] .tous h1::after { display: none; }

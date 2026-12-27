@@ -95,3 +95,5 @@ body:not([data-skin=sud]) .band > :is(.ciel, .vue) { display: none; }
   body[data-skin=sud] #hint.long:not(:empty) { font-size: 17px; } body[data-skin=sud] #hint:not(.long):not(:empty) { top: 44vh; font-size: 17px; padding: 6px 12px 7px; }
 }
 @media (prefers-reduced-motion: reduce) { [data-skin=sud] :is(.flying .avance, .landed #hint.long, .reflets svg, .ourlet, .houle, .palme) { animation: none !important; } [data-skin=sud] #deco .reflets svg { opacity: .5; } [data-skin=sud] #deco.vif :is(.astre, .barque) { transition: none; } }
+/* Tous les lieux. */
+.lieu .chip.sud { background: linear-gradient(color-mix(in oklch, var(--h), #5b2a86 62%), color-mix(in oklch, var(--h), #ff5a5a 30%) 72%) !important; }
