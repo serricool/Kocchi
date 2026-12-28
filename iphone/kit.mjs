@@ -22,7 +22,7 @@ export async function press(names, wait = 6000) { names = [names].flat(); for (c
 export const shot = name => { const f = path.join(OUT, name + '.png'); sim('io', 'screenshot', f); console.log('picture', name); return f; };
 export const source = async name => fs.writeFileSync(path.join(OUT, name + '.xml'), await wd('GET', '/source'));
 export async function js(code, app, ms = 15000) { const r = await http('POST', 'http://localhost:8123/__run', { code, app, ms }, ms + 5000); if (r.error) throw new Error(r.error); return r.ok; }
-export function film(name) { const p = spawn('xcrun', ['simctl', 'io', UDID, 'recordVideo', '--codec=h264', '--force', path.join(OUT, name + '.mp4')], { stdio: 'ignore' }); return () => new Promise(ok => { p.on('exit', ok); p.kill('SIGINT'); }); }
+export function film(name) { const p = spawn('xcrun', ['simctl', 'io', UDID, 'recordVideo', '--codec=h264', '--force', path.join(OUT, name + '.mp4')], { stdio: 'ignore' }); return () => new Promise(ok => { p.on('exit', ok); p.kill('SIGINT'); setTimeout(() => { p.kill('SIGKILL'); ok(); }, 15000); }); }
 // Touches an element of the page with the finger, at its real place on the screen.
 export async function touch(css, { app, text, dy } = {}) {
   const b = await js(`const l=[...document.querySelectorAll(${JSON.stringify(css)})].filter(n=>!n.closest('.ghost')&&n.getClientRects().length&&(${JSON.stringify(text || '')}===''||n.textContent.includes(${JSON.stringify(text || '')})));const n=l[0];if(!n)return null;n.scrollIntoView({block:'nearest'});const r=n.getBoundingClientRect();return [r.left+r.width/2,r.top+r.height/2]`, app);
