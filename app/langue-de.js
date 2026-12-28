@@ -2,7 +2,12 @@
 Langues.add('de', {
   locale: 'de-DE', flag: '🇩🇪', name: 'Deutsch', comma: ',',
   install: 'Hol dir Kocchi! auf den Home-Bildschirm',
-  steps: ['Tippe auf „Teilen“ (das Quadrat mit dem Pfeil nach oben, manchmal unter „…“ versteckt).', 'Wähle „Zu Home-Bildschirm hinzufügen“ und lass „Als Web-App öffnen“ eingeschaltet.', 'Öffne Kocchi! über das Symbol und importiere dort deine Orte.'],
+  stepShare: {
+    lignes: 'Tippe auf die drei Linien\u00a0{lignes} links neben der Adresse, dann auf „Teilen“\u00a0{partage} (manchmal schon sichtbar).',
+    points: 'Tippe auf „···“ rechts neben der Adresse, dann auf „Teilen“\u00a0{partage} (manchmal schon sichtbar).',
+    vu: 'Tippe auf „Teilen“\u00a0{partage}.',
+  },
+  steps: ['Wähle „Zu Home-Bildschirm hinzufügen“ (evtl. unter weiteren Optionen) und lass „Als Web-App öffnen“ eingeschaltet.', 'Öffne Kocchi! über das Symbol und importiere dort deine Orte.'],
   stay: 'In Safari weitermachen',
   openTitle: 'Öffne Kocchi! in Safari', openWhy: 'Kocchi! lässt sich nur über Safari installieren, nicht aus einer anderen App.',
   openElse: 'Nichts passiert? Tippe auf „···“, meist oben rechts, und wähle Öffnen im Browser.',

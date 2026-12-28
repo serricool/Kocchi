@@ -2,7 +2,12 @@
 Langues.add('pt', {
   locale: 'pt-PT', flag: '🇵🇹', name: 'Português', comma: ',',
   install: 'Põe o Kocchi! no teu ecrã principal',
-  steps: ['Toca em Partilhar (o quadrado com uma seta para cima, às vezes escondido em «…»).', 'Escolhe «Adicionar ao ecrã principal» e deixa «Abrir como aplicação web» ativado.', 'Abre o Kocchi! pelo ícone e importa lá os teus sítios.'],
+  stepShare: {
+    lignes: 'Toca nas três linhas\u00a0{lignes} à esquerda do endereço e depois em Partilhar\u00a0{partage} (às vezes já está à vista).',
+    points: 'Toca em «···» à direita do endereço e depois em Partilhar\u00a0{partage} (às vezes já está à vista).',
+    vu: 'Toca em Partilhar\u00a0{partage}.',
+  },
+  steps: ['Escolhe «Adicionar ao ecrã principal» (mostra mais opções se for preciso) e deixa «Abrir como aplicação web» ativado.', 'Abre o Kocchi! pelo ícone e importa lá os teus sítios.'],
   stay: 'Continuar no Safari',
   openTitle: 'Abre o Kocchi! no Safari', openWhy: 'O Kocchi! instala-se a partir do Safari, não de outra app.',
   openElse: 'Não acontece nada? Toca em «···», quase sempre em cima à direita, e escolhe abrir no navegador.',

@@ -1,5 +1,5 @@
 /* © 2026 Léo Fournier. All rights reserved. */
-const VERSION = '3.5.1';
+const VERSION = '3.5.2';
 const KEY = 'kocchi';
 const $ = id => document.getElementById(id);
 const note = $('note');
@@ -463,6 +463,18 @@ const nouveaux = () => state.test ? [] : (state.neufs || []).filter(byId);
 const pastille = n => el('i', { class: 'pastille', role: 'img', 'aria-label': n ? T('unseen', { n }) : T('fresh') }, el('span', {}, n || ''));
 const marque = texte => { const n = nouveaux().length; return n ? el('span', { class: 'marque' }, texte, pastille(n)) : texte; };
 const motMenu = () => marque(T('menu'));
+// Partager n'est pas rangé au même endroit selon la version de Safari : trois lignes à gauche de l'adresse (27), « ··· » à droite (26), déjà visible avant, sur iPad et dans Chrome.
+const safari = +(ua.match(/Version\/(\d+)/) || [])[1] || 0;
+const partager = !/iPhone/.test(ua) || safari < 26 ? 'vu' : safari === 26 ? 'points' : 'lignes';
+const TRACES = { lignes: 'M4 6.5H20M4 12H20M4 17.5H14', partage: 'M8.5 9.5H6V20.5H18V9.5H15.5M12 15V3.5M8 7 12 3 16 7' };
+// « {lignes} » et « {partage} » dans un texte : le petit dessin du bouton, tel qu'il est dans Safari.
+const dessins = texte => texte.split(/\{(\w+)\}/).map((t, i) => {
+  if (!(i % 2)) return t;
+  const NS = 'http://www.w3.org/2000/svg', s = document.createElementNS(NS, 'svg'), p = document.createElementNS(NS, 'path');
+  s.setAttribute('viewBox', '0 0 24 24'); s.setAttribute('class', 'signe'); s.setAttribute('aria-hidden', 'true');
+  p.setAttribute('d', TRACES[t]); s.append(p);
+  return s;
+});
 const rester = () => { inSafari = true; try { sessionStorage.setItem('kocchi-safari', 1); } catch { /* tant pis */ } draw(); };
 async function copier(e) {
   const b = e.currentTarget;
@@ -482,7 +494,7 @@ const sheets = {
     el('div', { class: 'rouge petit', 'aria-hidden': 'true' }, Boussole.make()),
     langBtn(),
     mid(el('h1', {}, T('install')),
-      el('ol', {}, ...T('steps').map(t => el('li', {}, t)))),
+      el('ol', {}, el('li', {}, dessins(T('stepShare')[partager])), ...T('steps').map(t => el('li', {}, t)))),
     btn(T('stay'), rester, 'second')],
 
   // Depuis Instagram, TikTok, YouTube… : passer d'abord dans Safari. Le menu de l'appli et la copie du lien servent de secours.

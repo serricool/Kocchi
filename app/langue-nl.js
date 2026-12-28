@@ -2,7 +2,12 @@
 Langues.add('nl', {
   locale: 'nl-NL', flag: '🇳🇱', name: 'Nederlands', comma: ',',
   install: 'Zet Kocchi! op je beginscherm',
-  steps: ['Tik op ‘Deel’ (het vierkantje met een pijl omhoog, soms verstopt onder ‘…’).', 'Kies ‘Zet op beginscherm’ en laat ‘Open als webapp’ aanstaan.', 'Open Kocchi! via het icoon en importeer daar je plekken.'],
+  stepShare: {
+    lignes: 'Tik op de drie streepjes\u00a0{lignes} links van het adres en dan op ‘Deel’\u00a0{partage} (soms al zichtbaar).',
+    points: 'Tik op ‘···’ rechts van het adres en dan op ‘Deel’\u00a0{partage} (soms al zichtbaar).',
+    vu: 'Tik op ‘Deel’\u00a0{partage}.',
+  },
+  steps: ['Kies ‘Zet op beginscherm’ (toon zo nodig meer opties) en laat ‘Open als webapp’ aanstaan.', 'Open Kocchi! via het icoon en importeer daar je plekken.'],
   stay: 'Verder in Safari',
   openTitle: 'Open Kocchi! in Safari', openWhy: 'Kocchi! installeer je vanuit Safari, niet vanuit een andere app.',
   openElse: 'Gebeurt er niets? Tik op ‘···’, vaak rechtsboven, en kies voor openen in de browser.',

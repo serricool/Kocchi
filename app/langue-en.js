@@ -2,7 +2,12 @@
 Langues.add('en', {
   locale: 'en-GB', flag: '🇬🇧', name: 'English', comma: '.',
   install: 'Put Kocchi! on your Home Screen',
-  steps: ['Tap Share (the square with an arrow pointing up, sometimes tucked under “…”).', 'Choose “Add to Home Screen” and leave “Open as Web App” on.', 'Open Kocchi! from its icon, then import your places there.'],
+  stepShare: {
+    lignes: 'Tap the three lines\u00a0{lignes} to the left of the address, then Share\u00a0{partage} (sometimes already showing).',
+    points: 'Tap “···” to the right of the address, then Share\u00a0{partage} (sometimes already showing).',
+    vu: 'Tap Share\u00a0{partage}.',
+  },
+  steps: ['Choose “Add to Home Screen” (show more options if you need to) and leave “Open as Web App” on.', 'Open Kocchi! from its icon, then import your places there.'],
   stay: 'Carry on in Safari',
   openTitle: 'Open Kocchi! in Safari', openWhy: 'Kocchi! installs from Safari, not from inside another app.',
   openElse: 'Nothing happening? Tap “···”, often at the top right, then choose to open in your browser.',

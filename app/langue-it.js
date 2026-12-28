@@ -2,7 +2,12 @@
 Langues.add('it', {
   locale: 'it-IT', flag: '🇮🇹', name: 'Italiano', comma: ',',
   install: 'Aggiungi Kocchi! alla schermata Home',
-  steps: ['Tocca Condividi (il quadrato con la freccia verso l’alto, a volte nascosto sotto «…»).', 'Scegli «Aggiungi alla schermata Home» e lascia attivo «Apri come app web».', 'Apri Kocchi! dalla sua icona e importa lì i tuoi posti.'],
+  stepShare: {
+    lignes: 'Tocca le tre linee\u00a0{lignes} a sinistra dell’indirizzo, poi Condividi\u00a0{partage} (a volte già visibile).',
+    points: 'Tocca «···» a destra dell’indirizzo, poi Condividi\u00a0{partage} (a volte già visibile).',
+    vu: 'Tocca Condividi\u00a0{partage}.',
+  },
+  steps: ['Scegli «Aggiungi alla schermata Home» (mostra altre opzioni se serve) e lascia attivo «Apri come app web».', 'Apri Kocchi! dalla sua icona e importa lì i tuoi posti.'],
   stay: 'Continua in Safari',
   openTitle: 'Apri Kocchi! in Safari', openWhy: 'Kocchi! si installa da Safari, non da un’altra app.',
   openElse: 'Non succede nulla? Tocca «···», spesso in alto a destra, poi scegli di aprire nel browser.',

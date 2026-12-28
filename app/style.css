@@ -187,7 +187,8 @@ html body #note.maj { display: flex; align-items: center; justify-content: space
 .rouge ~ .second { background: #ffc62e; color: #07263f; }
 .petit .boussole { top: calc(var(--high) + 15vh); width: min(190px, 21vh); }
 @media (max-height: 700px) { .boussole { top: calc(var(--high) + 23vh); width: 30vh; } .petit .boussole { top: calc(var(--high) + 12vh); width: 17vh; } }
-@media (max-height: 640px) { .petit .boussole { display: none; } }
+@media (max-height: 640px) { .petit .boussole { display: none; } .petit ~ .mid { padding-top: calc(var(--high) + 48px); } .petit ~ .mid ol { font-size: 15px; gap: 6px; } }
+.signe { width: 1.2em; height: 1.2em; vertical-align: -.24em; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 a.go { text-decoration: none; -webkit-touch-callout: none; }
 .rouge ~ .go.hit::after { background: #d9140b; opacity: .18; }
 

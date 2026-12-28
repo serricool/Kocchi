@@ -53,7 +53,7 @@ Each style has its own artwork, transitions and sounds. Change it in Menu, then 
 
 1. On your iPhone, open [serricool.github.io/Kocchi](https://serricool.github.io/Kocchi/) in Safari.
    Coming from Instagram, TikTok or YouTube? The page first takes you to Safari, or shows you how to get there.
-2. Tap Share, then "Add to Home Screen".
+2. Tap Share, then "Add to Home Screen". On iOS 27, Share is behind the three lines to the left of the address; on iOS 26, behind "···" to its right.
 3. Open Kocchi! from its new icon, then search for a place or import your own list.
 
 Just want to try the arrow? Go to Menu, then Settings, then "Try it around me": the app drops three random points near you, or five if "Places shown" is set to five or all.
