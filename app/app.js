@@ -1,5 +1,5 @@
 /* © 2026 Léo Fournier. All rights reserved. */
-const VERSION = '3.5';
+const VERSION = '3.5.1';
 const KEY = 'kocchi';
 const $ = id => document.getElementById(id);
 const note = $('note');
@@ -228,6 +228,15 @@ let wantTest = 0;         // heure de la demande d'essai, 0 sinon
 let arrived = false;
 let inSafari = false;     // il a choisi de rester dans Safari (gardé le temps de la visite)
 try { inSafari = !!sessionStorage.getItem('kocchi-safari'); } catch { /* tant pis */ }
+// Page ouverte dans le navigateur d'une autre appli : elle ne peut pas y être installée. `appli` : null dans Safari, Chrome et depuis l'icône.
+const ua = navigator.userAgent;
+const appli = navigator.standalone !== false ? null
+  : /Instagram/.test(ua) ? 'instagram' : /Barcelona/.test(ua) ? 'threads' : /FBAN|FBAV|FB_IAB/.test(ua) && !/Messenger/.test(ua) ? 'facebook'
+  : /musical_ly|Bytedance|TikTok|Snapchat|Twitter|MicroMessenger/i.test(ua) ? 'fermee' // rien n'en sort, sauf leur propre menu
+  : !/Safari\//.test(ua) || /GSA\/|Line\//.test(ua) ? 'autre' : null;
+// L'adresse qui fait passer dans Safari : chaque appli n'accepte que la sienne.
+const ICI = location.origin + location.pathname;
+const sortie = { instagram: 'instagram://extbrowser/?url=' + encodeURIComponent(ICI), threads: 'barcelona://extbrowser/?url=' + encodeURIComponent(ICI) }[appli] || 'x-safari-' + ICI;
 let tab = 'todo', query = '';
 let choisis = null;       // lieux cochés dans la liste, null hors sélection
 let vueListe = null;      // liste ouverte dans « Mes lieux », null pour tous les lieux
@@ -242,7 +251,7 @@ let neuve = false, vue = false, renews = false; // une nouvelle version est prê
 
 const mode = () => sel && byId(sel) ? 'place'
   : state.current && running ? 'quest'
-  : navigator.standalone === false && !inSafari && !running ? 'install'
+  : navigator.standalone === false && !inSafari && !running ? (appli ? 'ailleurs' : 'install')
   : !pool().length && !wantTest ? 'setup'
   : !running ? 'ready' : 'choose';
 
@@ -454,6 +463,19 @@ const nouveaux = () => state.test ? [] : (state.neufs || []).filter(byId);
 const pastille = n => el('i', { class: 'pastille', role: 'img', 'aria-label': n ? T('unseen', { n }) : T('fresh') }, el('span', {}, n || ''));
 const marque = texte => { const n = nouveaux().length; return n ? el('span', { class: 'marque' }, texte, pastille(n)) : texte; };
 const motMenu = () => marque(T('menu'));
+const rester = () => { inSafari = true; try { sessionStorage.setItem('kocchi-safari', 1); } catch { /* tant pis */ } draw(); };
+async function copier(e) {
+  const b = e.currentTarget;
+  let ok = true;
+  try { await navigator.clipboard.writeText(ICI); } catch {
+    const t = el('textarea', { class: 'sr', readonly: '' });
+    t.value = ICI; document.body.append(t); t.select();
+    try { ok = document.execCommand('copy'); } catch { ok = false; }
+    t.remove();
+  }
+  b.textContent = ok ? T('copied') : ICI.replace('https://', ''); // copie refusée : l'adresse s'affiche, à recopier
+  say(b.textContent);
+}
 const sheets = {
   // Dans Safari : d'abord l'icône, car elle a son propre stockage et s'ouvre en plein écran.
   install: () => [
@@ -461,7 +483,17 @@ const sheets = {
     langBtn(),
     mid(el('h1', {}, T('install')),
       el('ol', {}, ...T('steps').map(t => el('li', {}, t)))),
-    btn(T('stay'), () => { inSafari = true; try { sessionStorage.setItem('kocchi-safari', 1); } catch { /* tant pis */ } draw(); }, 'second')],
+    btn(T('stay'), rester, 'second')],
+
+  // Depuis Instagram, TikTok, YouTube… : passer d'abord dans Safari. Le menu de l'appli et la copie du lien servent de secours.
+  ailleurs: () => [
+    el('div', { class: 'rouge petit', 'aria-hidden': 'true' }, Boussole.make()),
+    langBtn(), btn(T('stayHere'), rester, 'menu'),
+    mid(el('h1', {}, T('openTitle')),
+      ...(appli === 'fermee' ? [el('ol', {}, ...T('openSteps').map(t => el('li', {}, t)))] : [el('p', {}, T('openWhy')), el('p', {}, T('openElse'))])),
+    // Un vrai lien, touché du doigt : ces applis ignorent une page qui s'ouvre toute seule. Facebook n'accepte qu'une nouvelle fenêtre.
+    appli !== 'fermee' && el('a', { class: 'go', href: sortie, onclick: e => { if (appli === 'facebook') { e.preventDefault(); window.open(sortie, '_blank'); } } }, T('openSafari')),
+    btn(T('copyLink'), copier, 'second')],
 
   // Première ouverture : à quoi sert l'appli, puis les deux façons de commencer.
   setup: () => {

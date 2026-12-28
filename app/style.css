@@ -188,6 +188,7 @@ html body #note.maj { display: flex; align-items: center; justify-content: space
 .petit .boussole { top: calc(var(--high) + 15vh); width: min(190px, 21vh); }
 @media (max-height: 700px) { .boussole { top: calc(var(--high) + 23vh); width: 30vh; } .petit .boussole { top: calc(var(--high) + 12vh); width: 17vh; } }
 @media (max-height: 640px) { .petit .boussole { display: none; } }
+a.go { text-decoration: none; -webkit-touch-callout: none; }
 .rouge ~ .go.hit::after { background: #d9140b; opacity: .18; }
 
 /* Première page : chercher un lieu, ou importer son fichier. */

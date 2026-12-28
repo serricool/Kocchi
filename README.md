@@ -52,6 +52,7 @@ Each style has its own artwork, transitions and sounds. Change it in Menu, then 
 ## Install
 
 1. On your iPhone, open [serricool.github.io/Kocchi](https://serricool.github.io/Kocchi/) in Safari.
+   Coming from Instagram, TikTok or YouTube? The page first takes you to Safari, or shows you how to get there.
 2. Tap Share, then "Add to Home Screen".
 3. Open Kocchi! from its new icon, then search for a place or import your own list.
 
