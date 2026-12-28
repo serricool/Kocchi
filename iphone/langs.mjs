@@ -2,6 +2,7 @@
 import * as k from './kit.mjs'; import * as z from './kocchi.mjs'; import { cut } from './style.mjs';
 const app = true, click = (css, word) => k.js(`const n=[...document.querySelectorAll(${JSON.stringify(css)})].filter(n=>!n.closest('.ghost')&&n.getClientRects().length&&(${word ? `n.textContent.includes(T('${word}'))` : 'true'}))[0];if(!n)throw new Error('missing ${css} ${word || ''}');n.click();return 1`, app);
 export async function langs(styles = z.STYLES, codes = z.LANGS, pictures = false) {
+  await z.prepare({ app }); await z.start(app); // the questions of iOS, once
   for (const s of styles) for (const l of codes) {
     const see = async n => { await z.quiet(app, 120); const c = await cut(); if (c.length) { console.log(`check ${s} ${l} ${n}`, JSON.stringify(c)); k.shot(`${s}-${l}-${n}`); } else if (pictures) k.shot(`${s}-${l}-${n}`); };
     try {
