@@ -1,1 +1,1 @@
-import { langs } from '../langs.mjs'; await langs(['cassette','hi8','pixel','lahaut']);
+import { langs } from '../langs.mjs'; import * as z from '../kocchi.mjs'; await z.fresh(); await langs(['chiffre','sud','maillot','manga']); process.exit(0);
