@@ -78,10 +78,11 @@ body[data-skin=pixel] [data-here=true] #hint:not(.long):not(:empty) { top: 24vh;
 .chip.estampe, [data-skin=estampe] :is(:is(#num, .num), .big:not(.word)) { font-family: KEstampe, 'Hiragino Mincho ProN', serif; font-weight: 400; letter-spacing: -.03em; font-variant-numeric: normal; }
 .chip.estampe { background: radial-gradient(circle at 50% 46%, #ff5a26 20px, transparent 20.5px), linear-gradient(#e8761a, #ffb868 76%, #fdf6e6 76% 80%, #17406b 80%); }
 [data-skin=estampe] :is(#qbg, .qbg)::after { content: ''; position: absolute; inset: 0; background: linear-gradient(transparent 40%, rgba(255,246,224,.5)); }
-[data-skin=estampe] .band::before { content: ''; position: absolute; inset: 0; background: var(--vagues), linear-gradient(transparent 50%, rgba(255,246,224,.36)), url(estampe-papier.webp) 50% var(--fil, 0px) / max(100%, 390px) auto, var(--h); background-blend-mode: normal, normal, normal, normal, multiply; }
+/* Le grain du papier est un voile transparent : Safari ne peignait plus la couleur (mélange « multiply ») quand un seul lieu remplit l'écran. */
+[data-skin=estampe] .band::before { content: ''; position: absolute; inset: 0; background: var(--vagues), linear-gradient(transparent 50%, rgba(255,246,224,.36)), url(estampe-voile.webp) 50% var(--fil, 0px) / max(100%, 390px) auto, var(--h); }
 [data-skin=estampe] .band:nth-child(2) { --fil: -190px; } [data-skin=estampe] .band:nth-child(3) { --fil: -90px; }
 [data-skin=estampe] .band + .band { border-top: 0; } [data-skin=estampe] .cut { height: 40px; } [data-skin=estampe] .cut .p { fill: color-mix(in srgb, var(--p), #fff6e0 34%); } [data-skin=estampe] .band[data-up-hot=true] .cut .p { fill: color-mix(in srgb, var(--p), #fff6e0 12%); }
-[data-skin=estampe] .band[data-hot=true]::before { background: var(--vagues), linear-gradient(transparent 55%, rgba(255,246,224,.12)), url(estampe-papier.webp) 50% var(--fil, 0px) / max(100%, 390px) auto, var(--h); background-blend-mode: normal, normal, normal, normal, multiply; }
+[data-skin=estampe] .band[data-hot=true]::before { background: var(--vagues), linear-gradient(transparent 55%, rgba(255,246,224,.12)), url(estampe-voile.webp) 50% var(--fil, 0px) / max(100%, 390px) auto, var(--h); }
 [data-skin=estampe] [data-hot=true] #qbg::after { background: linear-gradient(transparent 45%, rgba(255,214,170,.16)); }
 [data-skin=estampe] .band .big { font-size: min(25vw, 12vh); }
 [data-skin=estampe] :is(#unit, .unit, .label b, #qname b, .page h1, .mid h1) { font-family: KEstampe, serif; font-weight: 400; }
@@ -158,7 +159,7 @@ body[data-skin=lahaut] #num { top: 41.5vh; margin-top: -.5em; line-height: 1; te
 body[data-skin=maillot] #num { top: 50.8vh; } body[data-skin=maillot] #unit { top: 65.2vh; } body[data-skin=maillot] #hint { top: calc(65.2vh + 34px); }
 .chip.maillot, [data-skin=maillot] :is(:is(#num, .num), .big:not(.word)) { font-family: KMaillot; font-weight: 400; letter-spacing: .005em; font-variant-numeric: normal; -webkit-text-fill-color: #fff; -webkit-text-stroke: .075em #07263f; paint-order: stroke fill; }
 [data-skin=maillot] .band .big { font-size: min(39vw, 18.5vh); }
-[data-skin=maillot] :is(.label, #qname, .qname, .dir, #unit, .unit, #hint, .hint, #done, #top, .item, .menu, .go, .second, .page h1, .mid h1, .mid p:not(.big)) { font-family: KMaillotText, -apple-system, sans-serif; font-weight: 400; letter-spacing: .01em; } [data-skin=maillot] b { font-weight: 400; }
+[data-skin=maillot] :is(.label, #qname, .qname, .dir, #unit, .unit, #hint, .hint, #done, #top, .item, .menu, .go, .second, .page h1, .mid h1, .mid p:not(.big)) { font-family: KMaillotText, -apple-system, sans-serif; font-weight: 400; letter-spacing: .01em; } [data-skin=maillot] b { font-weight: 400; } [data-skin=maillot] :is(.tete .droite, .segments button, input, .champ, .ajouter) { font-family: KMaillotText, -apple-system, sans-serif; font-weight: 400; }
 [data-skin=maillot] :is(.label b, #qname b, #unit, .unit, #done, .page h1, .mid h1, .go, .second) { text-transform: uppercase; }
 [data-skin=maillot] :is(#unit, .unit) { font-size: 27px; }
 .motif { opacity: .14; } .flanc { fill: #07263f; opacity: .11; } .manche { fill: #07263f; opacity: .19; } .ourlet { fill: #07263f; opacity: .1; } .gorge { fill: none; stroke: #00101f; stroke-width: 3; opacity: .22; }
@@ -231,7 +232,7 @@ body[data-skin=maillot] #num { top: 50.8vh; } body[data-skin=maillot] #unit { to
 [data-skin=manga] :is(#num, .num, .band .big)::after { content: attr(data-n); position: absolute; left: 0; right: 0; top: 0; -webkit-text-stroke: 0; -webkit-text-fill-color: transparent; background: url(manga-trame.svg) 0 0 / .06em 1em repeat-x; -webkit-background-clip: text; background-clip: text; }
 [data-skin=estampe] { --vagues: url(vagues.svg) 0 100% / 56px 28px repeat-x, url(vagues.svg) 0 calc(100% - 28px) / 56px 28px repeat-x, url(vagues.svg) 0 calc(100% - 56px) / 56px 28px repeat-x; }
 /* Les petits textes suivent aussi le style. */
-[data-skin=estampe] :is(#top, #done, .dir, .km, #hint, .label span, .menu, .item, .go, .second) { font-family: KEstampe, serif; } [data-skin=estampe] :is(#top, #top button, #done, .menu, button.item, .go, .second) { font-weight: 400; } [data-skin=estampe] #hint { font-size: 16px; }
+[data-skin=estampe] :is(#top, #done, .dir, .km, #hint, .label span, .menu, .item, .go, .second) { font-family: KEstampe, serif; } [data-skin=estampe] :is(#top, #top button, #done, .menu, button.item, .go, .second) { font-weight: 400; } [data-skin=estampe] #hint { font-size: 16px; } [data-skin=estampe] :is(.tete .droite, .segments button, input, .champ, .ajouter) { font-family: KEstampe, serif; font-weight: 400; }
 [data-skin=manga] :is(#top, #done, .menu, .go, .second) { font-family: KManga, sans-serif; } [data-skin=manga] :is(#top, #top button, #done, .menu, .go, .second) { font-weight: 400; } [data-skin=manga] :is(#top, #done, .menu) { font-size: 15px; } [data-skin=manga] :is(.go, .second) { font-size: 20px; }
 [data-skin=chiffre] #qemo { top: 77.6vh; } [data-skin=maillot] #arrow { top: max(calc(env(safe-area-inset-top) + 50px), 14vh); }
 /* Au toucher, seul le contenu de la bande rétrécit ; pendant le vol du nombre, la matière attend. */
@@ -314,4 +315,19 @@ html:is([lang^=es], [lang^=it], [lang^=pt]) [data-skin=compteur] .band .dir { wi
 .tous .tete { padding-left: var(--side) !important; } [data-skin=neon] .tous h1::after { display: none; }
 /* « Sélectionner » en haut de la liste : l'écriture de chaque style. L'enseigne du Néon lui laisse la place. */
 :is([data-skin=pixel], [data-skin=manga], [data-skin=lahaut], [data-skin=maillot], [data-skin=estampe], [data-skin=hi8], [data-skin=cassette], [data-skin=neon], [data-skin=sud]) .tete .droite { font-weight: 400; }
-[data-skin=hi8] .question .mid * { text-shadow: none; } [data-skin=manga] .tete .droite { font-family: KManga, sans-serif; } [data-skin=neon] .tete:has(.droite) h1::after { display: none; }
+[data-skin=hi8] .question .mid * { text-shadow: none; } [data-skin=manga] .tete .droite { font-family: KManga, sans-serif; font-size: 13px; } [data-skin=neon] .tete:has(.droite) h1::after { display: none; }
+[data-skin=hi8] .rangee { text-shadow: var(--osd); font-size: 21.34px; } [data-skin=hi8] #top:has(.suivre) { gap: 10px; font-size: 19px; } [data-skin=hi8] #top .suivre { gap: 5px; }
+
+/* Le message du bas (« lieu supprimé », « rangé », « liste supprimée ») : écriture, bord et bouton de chaque style, couleurs du menu. */
+body:not([data-skin=chiffre]) :is(.fait, .fait button) { font-weight: 400; } :where(body:not([data-skin=chiffre], [data-skin=lahaut])) .fait button { border-radius: 0; }
+[data-skin=pixel] .fait { font-size: 21px; line-height: 1.05; box-shadow: 0 -4px 0 var(--secondink); } [data-skin=pixel] .fait button { box-shadow: inset 0 -4px 0 rgba(0, 0, 0, .24); }
+[data-skin=manga] .fait { font-family: KManga, sans-serif; font-size: 15px; line-height: 1.3; border-top: 5px solid #14101a; } [data-skin=manga] .fait button { border: 3px solid #14101a; box-shadow: 3px 3px 0 #14101a; rotate: -2deg; }
+[data-skin=estampe] .fait { font-family: KEstampe, serif; font-size: 19px; box-shadow: inset 0 2px 0 currentColor, inset 0 5px 0 var(--second), inset 0 6px 0 currentColor; } [data-skin=estampe] .fait button { border-radius: 3px; }
+[data-skin=lahaut] .fait { font-family: KHautText, -apple-system, system-ui, sans-serif; font-size: 18px; }
+[data-skin=maillot] .fait { font-family: KMaillotText, -apple-system, sans-serif; font-size: 18px; letter-spacing: .01em; } [data-skin=maillot] .fait button { border-radius: 5px; outline: 1.5px dashed var(--goink); outline-offset: -5px; padding: 13px 17px; text-transform: uppercase; }
+[data-skin=hi8] .fait { font-size: 21.33px; box-shadow: 0 -3px 0 var(--encre); }
+[data-skin=cassette] .fait { font-size: 21px; color: var(--stylo); background: linear-gradient(100deg, #fffdf4, #f3ecdc); box-shadow: inset 0 5px 0 #fdf8ec, inset 0 7.5px 0 #c8301f, 0 -5px 8px rgba(30, 12, 10, .3); } [data-skin=cassette] .fait button { border-radius: 4px; box-shadow: inset 0 0 0 2.5px #c8301f; }
+[data-skin=neon] .fait { font-size: 21px; background-image: linear-gradient(rgba(255, 255, 255, .2), rgba(255, 255, 255, 0) 40%); box-shadow: inset 0 2px 0 rgba(255, 255, 255, .4); } [data-skin=neon] .fait button { border-radius: 3px; box-shadow: inset 0 1px 0 rgba(255, 255, 255, .4), 0 3px 0 rgba(0, 0, 0, .35); }
+[data-skin=sud] .fait { font-size: 18px; } [data-skin=sud] .fait button { font-family: KSudTitre, -apple-system, system-ui, sans-serif; font-size: 16px; border-radius: 5px; box-shadow: 2px 3px 0 var(--secondink); }
+[data-skin=compteur] .fait { font-size: 19px; font-weight: 600; padding-top: 22px; background: url(compteur-baguette.webp) 0 0 / 4px 20px repeat-x, var(--second); } [data-skin=compteur] .fait button { font-family: KCompteurTitre, -apple-system, sans-serif; font-weight: 700; font-size: 16px; border-radius: 4px; }
+[data-skin=piscine] .fait { font-size: 18px; padding-top: 25px; } [data-skin=piscine] .fait::before { content: ''; position: absolute; left: 0; right: 0; top: 0; height: 9px; background: repeating-linear-gradient(90deg, color-mix(in srgb, currentColor 78%, transparent) 0 9px, #fff 9px 18px) 50% 0; } [data-skin=piscine] .fait button { font-family: KPiscineTitre, -apple-system, system-ui, sans-serif; font-size: 16px; border-radius: 4px; }

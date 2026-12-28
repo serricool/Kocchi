@@ -37,12 +37,15 @@ const Geo = (() => {
   }
   const cardinal = b => T('winds')[Math.round(b / 45) % 8];
 
-  function metres(d) {
-    if (d < 100) return [String(Math.round(d)), 'm'];
-    if (d < 995) return [String(Math.round(d / 10) * 10), 'm'];
-    const km = d / 1000;
-    return [km < 10 ? Langues.decimal(km) : Math.round(km).toLocaleString('fr-FR'), 'km'];
-  }
+  // Mètres puis kilomètres, ou pieds puis miles : même règle, la grande unité dès que la petite dépasse trois chiffres.
+  const PIED = .3048, MILE = 1609.344;
+  let miles = false;
+  const petite = d => miles ? d / PIED : d, grande = d => miles ? d / MILE : d / 1000, loin = d => petite(d) >= 999.5;
+  const enMetres = (n, u) => n * ({ km: 1000, mi: MILE }[u] || (miles ? PIED : 1));
+  const unite = d => loin(d) ? miles ? 'mi' : 'km' : miles ? 'ft' : 'm';
+  const nombre = d => { const n = loin(d) ? grande(d) : petite(d); return loin(d) && n < 9.95 ? Langues.decimal(n) : Math.round(n).toLocaleString('fr-FR'); };
+  // Dans une liste, la petite unité est arrondie à la dizaine.
+  const courte = d => { const n = petite(d); return [n < 100 || loin(d) ? nombre(d) : String(Math.min(990, Math.round(n / 10) * 10)), unite(d)]; };
 
   function rows(text) {
     text = text.replace(/^\uFEFF/, '');
@@ -65,7 +68,7 @@ const Geo = (() => {
     return out.filter(r => r.some(x => x.trim()));
   }
 
-  // Accepte les deux fichiers : colonnes latitude/longitude, ou position dans le lien (format LFGO).
+  // Accepte les deux fichiers : colonnes latitude/longitude, ou position dans le lien.
   function parsePlaces(text) {
     const all = rows(text);
     if (!all.length) return { places: [], ignored: 0 };
@@ -99,6 +102,6 @@ const Geo = (() => {
     return { places: [...places.values()], ignored };
   }
 
-  return { distance, bearing, move, turn, declination, side, cardinal, metres, parsePlaces };
+  return { distance, bearing, move, turn, declination, side, cardinal, courte, petite, grande, loin, unite, nombre, enMetres, get miles() { return miles; }, set miles(x) { miles = x; }, parsePlaces };
 })();
 if (typeof module !== 'undefined') module.exports = Geo;

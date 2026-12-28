@@ -42,10 +42,11 @@ const Compteur = (() => {
   function trace(c, roues, t, virgule, x0 = 0, y0 = 0, g = c.getContext('2d'), z = c.width / W) {
     const n = roues.length, w = L / n, vu = c.roues || [], tout = c.ton !== t.key || vu.length !== n || c.virgule !== virgule || c.police !== police;
     roues.forEach(([p, pale, vif], i) => {
-      const id = p.toFixed(3) + pale; if (!tout && vu[i] === id) return; vu[i] = id;
+      const id = p === null ? '-' : p.toFixed(3) + pale; if (!tout && vu[i] === id) return; vu[i] = id;
       const X = x0 + (5 + i * w) * z, pas = Math.max(2, Math.round(z * 1.4)), h = H * z;
       g.save(); g.beginPath(); g.rect(X - (i ? 0 : 6 * z), y0, w * z + (i && i < n - 1 ? 0 : 6 * z), h); g.clip(); g.clearRect(X - 6 * z, y0, (w + 12) * z, h);
-      for (let y = 0; y < h; y += pas) {
+      if (p === null) { g.fillStyle = '#fff'; g.fillRect(X + w * z * .3, y0 + h / 2 - 6 * z, w * z * .4, 12 * z); } // pas de position : un tiret
+      else for (let y = 0; y < h; y += pas) {
         const a = Math.asin(Math.max(-1, Math.min(1, (y / z - H / 2) / R))), b = Math.asin(Math.max(-1, Math.min(1, ((y + pas) / z - H / 2) / R))), u = p + a / PAS + .5, k = Math.floor(u), q = ((k % 10) + 10) % 10, G = glyphe(q, w), e = G.height / CELL;
         const sy = (u - k) * G.height, sh = Math.max(.5, (b - a) * R * e); if (sy + sh > G.height) continue;
         g.globalAlpha = pale && !q ? .2 : 1; g.drawImage(G, 0, sy, G.width, sh, X, y0 + y, w * z, pas);
@@ -64,8 +65,8 @@ const Compteur = (() => {
     for (let i = 0; i < n; i++) { l.unshift([p, i > 0 && v < k * 10 - 1 ? 1 : 0, i === 0]); const b = Math.floor(p / 10); p = b + Math.max(0, p - b * 10 - 9); k *= 10; }
     return l;
   }
-  // Mètres jusqu'à 999 ; au-delà, des kilomètres, le dernier rouleau en dixièmes jusqu'à dix.
-  const mesure = d => d < 999.5 ? { v: d, m: 'm', n: 3 } : d < 9950 ? { v: d / 100, m: 'd', n: 3 } : { v: d / 1000, m: 'k', n: d < 999500 ? 3 : 5 };
+  // Mètres (ou pieds) jusqu'à 999 ; au-delà, des kilomètres (ou des miles), le dernier rouleau en dixièmes jusqu'à dix.
+  const mesure = d => { const g = Geo.grande(d); return !Geo.loin(d) ? { v: Geo.petite(d), m: 'm', n: 3 } : g < 9.95 ? { v: g * 10, m: 'd', n: 3 } : { v: g, m: 'k', n: g < 999.5 ? 3 : 5 }; };
 
   // Une fenêtre complète. `suit` fait tourner les rouleaux jusqu'à la distance, et pose le chiffre rond à l'arrêt.
   const fenetres = new Set(); let image = 0, avant = 0;
@@ -77,9 +78,12 @@ const Compteur = (() => {
       f.but = q.v; f.vu = now; if (f.p === null || calme.matches) { f.p = Math.round(q.v); }
       fenetres.add(f); if (!image) { avant = now; image = requestAnimationFrame(tourne); } if (f.neuf !== 1 || calme.matches) { f.neuf = 1; pose(f); }
     };
+    // Distance inconnue : trois tirets, jamais un faux nombre.
+    f.vide = t => { fenetres.delete(f); f.t = t; f.p = f.m = null; f.neuf = 0; i.classList.remove('cp-cinq'); pose(f); };
     return f;
   }
-  const pose = f => trace(f.c, roues(f.p, f.n), f.t, f.m[0] === 'd');
+  const TIRETS = [[null, 0, 0], [null, 0, 0], [null, 0, 1]];
+  const pose = f => f.m ? trace(f.c, roues(f.p, f.n), f.t, f.m[0] === 'd') : trace(f.c, TIRETS, f.t, false);
   function tourne(now) {
     image = 0; const dt = Math.min(60, now - avant); avant = now;
     fenetres.forEach(f => {
@@ -113,7 +117,7 @@ const Compteur = (() => {
     veille(); return box;
   }
   function quest(box, { d }) {
-    const t = ton(d); peint($('quest'), t); box.f.suit(d); // le nombre, lui, ne vole pas : la fenêtre du choix vient se poser à sa place
+    const t = ton(d); peint($('quest'), t); if ($('num').textContent === '…') box.f.vide(t); else box.f.suit(d); // le nombre, lui, ne vole pas : la fenêtre du choix vient se poser à sa place
   }
   function turn(box, deg) {
     const off = deg === null; if (off !== box.off) { box.off = off; $('quest').dataset.sans = String(off); }
@@ -142,7 +146,7 @@ const Compteur = (() => {
     if (!b.f) {
       b.f = fenetre(Math.min(3, devicePixelRatio || 1) * .72);
       // Le texte change sans que la couleur change : le compteur suit le texte.
-      const suit = () => { if (!onde('compteur')) return; if (b.f.parentNode !== n) n.append(b.f); const t = n.firstChild && n.firstChild.nodeType === 3 ? n.firstChild.data.replace(/\s/g, '').replace(',', '.') : ''; if (!t || isNaN(t)) return; const km = b.querySelector('.km').textContent === 'km'; b.f.suit(km ? t * 1000 : +t); };
+      const suit = () => { if (!onde('compteur')) return; if (b.f.parentNode !== n) n.append(b.f); const t = n.firstChild && n.firstChild.nodeType === 3 ? n.firstChild.data.replace(/\s/g, '').replace(',', '.') : ''; if (!t || isNaN(t)) return; b.f.suit(Geo.enMetres(+t, b.querySelector('.km').textContent)); };
       new MutationObserver(suit).observe(n, { childList: true, characterData: true, subtree: true }); b.suit = suit;
       const l = b.querySelector('.label b'); if (l) l.style.setProperty('--nom', taille(l.textContent, innerWidth - 50, innerHeight < 740 ? [18, 12, 13, 10] : [20, 15, 16, 11]) + 'px');
     }
@@ -166,6 +170,53 @@ const Compteur = (() => {
     });
     g.shadowColor = 'transparent'; if (pic.vis) [[22, F.y + F.h + 20 * k], [w - 22, F.y + F.h + 20 * k], [22, h - 40], [w - 22, h - 40]].forEach(([x, v]) => g.drawImage(pic.vis, x - 12 * k, v - 12 * k, 24 * k, 24 * k));
     const roul = mk(W * z * F.w / W, H * z * F.w / W); return scene = { w, h, o, c, F, r, place, k, roul, pret: !!(pic.tole && pic.voyant && pic.cadre3 && pic.vis), police };
+  }
+  /* ---------- La grande fête : l'aiguille va au bout du cadran, un voyant s'allume pour chaque lieu ---------- */
+  let grand = null;
+  const BOUT = 2.2; // du début au bout du cadran, de part et d'autre du haut
+  function tableau(w, h, o, outils) {
+    const z = Math.min(3, devicePixelRatio || 1), c = mk(w * z, h * z), g = c.getContext('2d'), k = Math.min(w / 390, (h - 47) / 797), N = o.trio.length, D = { x: w / 2, y: 62 + 138 * k, r: 131 * k };
+    g.scale(z, z); g.fillStyle = VERT.fond; g.fillRect(0, 0, w, h); if (pic.tole) g.drawImage(pic.tole, 0, 0, w, h);
+    if (pic.cadran) g.drawImage(pic.cadran, D.x - D.r * 1.04, D.y - D.r * 1.04, D.r * 2.08, D.r * 2.08);
+    // Les graduations, une couleur chaude au bout ; sept nombres ronds au plus.
+    const polaire = (a, r) => [D.x + Math.sin(a) * r, D.y - Math.cos(a) * r]; g.lineCap = 'butt';
+    g.strokeStyle = VERT.vif; g.lineWidth = 9 * k; g.beginPath(); g.arc(D.x, D.y, D.r * .845, BOUT * .74 - Math.PI / 2, BOUT - Math.PI / 2); g.stroke();
+    const pas = [1, 2, 5, 10, 20, 25, 50, 100, 200].find(p => o.total / p <= 7) || Math.ceil(o.total / 7), sous = Math.max(1, Math.min(5, pas)); g.strokeStyle = g.fillStyle = VERT.encre; g.textAlign = 'center'; g.textBaseline = 'middle';
+    for (let v = 0; v <= o.total + 1e-6; v += pas / sous) { const gros = Math.abs(v / pas - Math.round(v / pas)) < 1e-6, a = -BOUT + 2 * BOUT * v / o.total, [x, y] = polaire(a, D.r * .885), [x2, y2] = polaire(a, D.r * (gros ? .76 : .82)); g.lineWidth = (gros ? 4 : 1.700) * k; g.beginPath(); g.moveTo(x, y); g.lineTo(x2, y2); g.stroke(); if (gros && (o.total - v >= pas * .6 || v >= o.total)) { g.font = `900 ${21 * k}px ${CHIFFRES}, ${SYS}`; const [p, q] = polaire(v >= o.total ? a - .24 : a, D.r * .62); g.fillText(Math.round(v), p, q); } } // le dernier nombre s'écarte un peu : l'aiguille s'arrête là
+    if (o.total % pas) { const [x, y] = polaire(BOUT, D.r * .885), [x2, y2] = polaire(BOUT, D.r * .76), [p, q] = polaire(BOUT - .24, D.r * .62); g.lineWidth = 4 * k; g.beginPath(); g.moveTo(x, y); g.lineTo(x2, y2); g.stroke(); g.fillText(o.total, p, q); }
+    // Le titre, puis le mur de voyants.
+    const y = D.y + D.r + 52 * k; g.fillStyle = CREME; g.textBaseline = 'alphabetic'; g.shadowColor = 'rgba(0,30,24,.35)'; g.shadowOffsetY = 1.500 * z; let s = 36 * k; do g.font = `900 ${s}px ${CHIFFRES}, ${SYS}`; while (g.measureText(o.titre.toUpperCase()).width > w - 44 && --s > 14); g.fillText(o.titre.toUpperCase(), w / 2, y);
+    s = 17 * k; do g.font = `600 ${s}px ${TEXTE}, ${SYS}`; while (g.measureText(o.sous).width > w - 44 && --s > 10); g.fillText(o.sous, w / 2, y + 25 * k); g.shadowColor = 'transparent';
+    const S = outils.semis(N, 16, y + 40 * k, w - 32, h - y - 40 * k - 34, 88 * k), r = S.s * .38, e = r / 44 * 62;
+    if (pic.vis) [[22, D.y - D.r + 6 * k], [w - 22, D.y - D.r + 6 * k], [22, D.y + D.r - 6 * k], [w - 22, D.y + D.r - 6 * k]].forEach(([x, v]) => g.drawImage(pic.vis, x - 12 * k, v - 12 * k, 24 * k, 24 * k));
+    // Chaque voyant, éteint puis allumé, dessiné une fois.
+    const lampe = (p, i, on) => { const q = mk(r * 4.4 * z, r * 4.4 * z), a = q.getContext('2d'), [c0, c1] = LAMPE[i % 3]; a.scale(z, z); a.translate(r * 2.2, r * 2.2);
+      if (on) { const l = a.createRadialGradient(0, 0, r * .9, 0, 0, r * 2.1); l.addColorStop(0, c0); l.addColorStop(1, c0 + '00'); a.globalAlpha = .44; a.fillStyle = l; a.fillRect(-r * 2.2, -r * 2.2, r * 4.4, r * 4.4); a.globalAlpha = 1; }
+      rond(a, 0, 0, r + 1); a.fillStyle = '#22594f'; a.fill(); if (on) { const l = a.createRadialGradient(0, -r * .1, 0, 0, 0, r); l.addColorStop(0, c0); l.addColorStop(1, c1); a.fillStyle = l; a.fill(); }
+      outils.emoji(a, p.emoji, 0, 0, r * 1.06, on ? 1 : .3); if (!on) { rond(a, 0, 0, r); a.fillStyle = 'rgba(28,74,66,.45)'; a.fill(); } if (pic.voyant) a.drawImage(pic.voyant, -e, -e, 2 * e, 2 * e); return q; };
+    const eteint = N > 40 && lampe({ emoji: '' }, 0, false); // petits et éteints, ils se ressemblent tous
+    o.trio.forEach((p, i) => { const [x, v] = S.at(i); g.drawImage(eteint || lampe(p, i, false), x - r * 2.2, v - r * 2.2, r * 4.4, r * 4.4); });
+    const F = { w: 98 * k, h: 98 * k * H / W, x: D.x - 49 * k, y: D.y + D.r * .45 };
+    return grand = { w, h, o, c, k, D, S, r, F, lampe: i => lampe(o.trio[i], i, true), lampes: [], roul: mk(W * z * F.w / W, H * z * F.w / W), pret: ['tole', 'voyant', 'cadre3', 'cadran', 'vis', 'moyeu'].every(n => pic[n]), police };
+  }
+  function grande(g, w, h, t, o, outils) {
+    ['tole', 'voyant', 'cadre3', 'cadran', 'vis', 'moyeu'].forEach(load);
+    if (!grand || grand.o !== o || grand.w !== w || grand.h !== h || grand.police !== police || !grand.pret && ['tole', 'voyant', 'cadre3', 'cadran', 'vis', 'moyeu'].every(n => pic[n])) tableau(w, h, o, outils);
+    clearTimeout(rideau); rideau = setTimeout(() => { grand = null; }, 1500);
+    const { D, S, r, F, k, lampes, roul, c } = grand, N = o.trio.length, HIT = outils.tombe(N, S.c), T = HIT[N - 1]; g.globalAlpha = 1; g.drawImage(c, 0, 0, w, h);
+    let v = o.total - N; HIT.forEach(s => { v += smooth(0, .22, t - s); });
+    // Les voyants : allumés un par un, puis une vague de lumière les traverse.
+    const place = (g, i, L) => { const [x, y] = S.at(i); g.drawImage(lampes[i] || (lampes[i] = grand.lampe(i)), x - L / 2, y - L / 2, L, L); };
+    const B = outils.rangs(g, o, w, h, S, HIT, t, (g, i) => { place(g, i, r * 4.4); lampes[i] = null; }, { attend: !grand.pret });
+    if (B) { // une longue liste : l'allumage se fait rangée par rangée
+      B.montre(g, .1, (l, s) => { g.globalAlpha = s < .04 ? .8 : s < .08 ? .4 : 1; B.rangee(g, l); });
+      if (t > T + .5) { g.globalCompositeOperation = 'lighter'; B.chacune(g, (l, y) => { const a = Math.max(0, Math.sin((t - T - .5) * 5 - y / 70)) ** 6; if (a > .04) { g.globalAlpha = a * .45; B.rangee(g, l); } }); g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1; }
+    } else o.trio.forEach((_, i) => { const s = t - HIT[i]; if (s < 0) return; const [x, y] = S.at(i), a = s < .06 ? .8 : s < .1 ? .4 : 1, onde2 = t > T + .5 ? Math.max(0, Math.sin((t - T - .5) * 5 - (x + y) / 90)) ** 6 : 0, b = 1 + .1 * Math.exp(-s * 9) * Math.cos(s * 26) + .09 * onde2, L = r * 4.4 * b; g.globalAlpha = a; place(g, i, L); });
+    g.globalAlpha = 1; trace(roul, roues(v, 3), VERT, false); g.save(); g.beginPath(); g.rect(F.x, F.y, F.w, F.h); g.clip(); g.drawImage(roul, F.x, F.y, F.w, F.h); g.restore(); const q = F.w / W; if (pic.cadre3) g.drawImage(pic.cadre3, F.x - 14 * q, F.y - 14 * q, 376 * q, 218 * q);
+    // L'aiguille dépasse un peu, tremble au bout.
+    const fin = t - T - .1, a = -BOUT + 2 * BOUT * v / o.total + (fin > 0 ? .1 * Math.exp(-fin * 2.2) * Math.sin(fin * 22) + .006 * Math.sin(t * 47) : 0);
+    [[3, 5, 'rgba(60,30,10,.28)'], [0, 0, VERT.vif]].forEach(([x, y, c]) => { g.save(); g.translate(D.x + x * k, D.y + y * k); g.rotate(a); g.scale(k, k); g.fillStyle = c; g.beginPath(); g.moveTo(0, -112); g.lineTo(5.500, 24); g.lineTo(-5.500, 24); g.closePath(); g.fill(); g.restore(); });
+    if (pic.moyeu) g.drawImage(pic.moyeu, D.x - 24 * k, D.y - 24 * k, 52 * k, 52 * k);
   }
   function fin(g, w, h, t, o, outils) {
     ['tole', 'voyant', 'cadre3', 'vis'].forEach(load);
@@ -231,6 +282,12 @@ const Compteur = (() => {
       done: (c, o, t) => { relais(c, o, t, .36); carillon(c, o, t + .06, 14, .13, .4); carillon(c, o, t + .17, 19, .14, .8); },
       stamp: (c, o, t, i) => { relais(c, o, t, .5); drum(c, o, t, .24, 120); carillon(c, o, t + .06, [7, 11, 14][i], .15, .6); },
       // Petite ballade du soir, originale, en sol : basse ronde, piano électrique, balais.
+      // Le moteur monte, l'aiguille touche le bout : la ballade du soir accélère et finit sur un carillon.
+      grande: (c, o, t) => {
+        relais(c, o, t, .4); moteur(c, o, t, 62, 150, .15, .8); const B = 60 / 126, at = b => t + .25 + b * B; [[0, -26], [1, -19], [2, -22], [3, -15], [4, -21], [5, -14], [6, -26]].forEach(([b, n]) => { osc(c, o, at(b), 'sine', hz(n), hz(n), .26, .008, b === 6 ? 1.3 : B * .8); osc(c, o, at(b), 'triangle', hz(n) * 2, hz(n) * 2, .08, .006, B * .6); });
+        [[0, [-7, -3, 2, 7]], [1.5, [-7, -3, 2, 7]], [2, [-3, 2, 5, 9]], [3.5, [-3, 2, 5, 9]], [4, [-2, 3, 7, 12]], [5, [-5, 0, 3, 10]], [6, [-7, -3, 2, 9, 14]]].forEach(([b, l]) => l.forEach((n, i) => rhodes(c, o, at(b) + i * .012, n, .05, b === 6 ? 1.8 : B * 1.2)));
+        [[0, 14, .7], [.75, 17, .7], [1.5, 21, .5], [2, 24, 1], [3, 21, .5], [3.5, 19, .5], [4, 22, .8], [4.75, 24, .4], [5.25, 27, .7], [6, 26, 2.8]].forEach(([b, n, d]) => rhodes(c, o, at(b), n, .12, d * B * 1.1)); for (let i = 0; i < 13; i++) noise(c, o, at(i / 2), 'highpass', 6500, .7, i % 2 ? .02 : .035, .05, .008); [1, 3, 5].forEach(b => noise(c, o, at(b), 'bandpass', 2300, .7, .07, .09)); [0, 2, 4, 6].forEach(b => drum(c, o, at(b), .2, 110)); [26, 33, 38].forEach((n, i) => carillon(c, o, at(6.5 + i * .25), n - 12, .07, 1.1));
+      },
       party: (c, o, t) => {
         const B = 60 / 112, E = B / 2; [[0, -26], [1.5, -19], [2, -22], [3.5, -17], [4, -21], [5.5, -14], [6, -26]].forEach(([b, n]) => { osc(c, o, t + b * B * .8, 'sine', hz(n), hz(n), .26, .008, B * .9); osc(c, o, t + b * B * .8, 'triangle', hz(n) * 2, hz(n) * 2, .08, .006, B * .6); });
         [[0, [-7, -3, 2]], [2, [-5, -1, 5]], [4, [-9, -2, 3]], [6, [-7, -3, 2, 9]]].forEach(([b, l]) => l.forEach((n, i) => rhodes(c, o, t + b * B * .8 + i * .012, n, .055, b === 6 ? 1.7 : B * 1.5)));
@@ -239,9 +296,9 @@ const Compteur = (() => {
       }
     };
   }
-  return { make, quest, turn, band, fin, passage, flair, kit, FLY };
+  return { make, quest, turn, band, fin, grande, passage, flair, kit, FLY };
 })();
 Styles.add('compteur', {
   fonts: ['KCompteur', 'KCompteurTitre', 'KCompteurTexte'], long: 5.2, pane: true, fit: () => 1,
-  make: Compteur.make, quest: Compteur.quest, turn: Compteur.turn, band: Compteur.band, fin: Compteur.fin, passage: Compteur.passage, flair: Compteur.flair, kit: Compteur.kit, fly: Compteur.FLY,
+  make: Compteur.make, quest: Compteur.quest, turn: Compteur.turn, band: Compteur.band, fin: Compteur.fin, grande: Compteur.grande, passage: Compteur.passage, flair: Compteur.flair, kit: Compteur.kit, fly: Compteur.FLY,
 });

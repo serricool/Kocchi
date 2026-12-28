@@ -40,9 +40,14 @@ const Lieux = (() => {
     }
   }
   // Secours, seulement quand on touche « Réessayer » : le service officiel d'OpenStreetMap, qui refuse la recherche pendant la frappe.
+  // Ses règles : une demande par seconde au plus, et un site qui se présente (referrerPolicy).
+  let dernier = 0;
   async function secours(q, me) {
+    const attente = dernier + 1100 - Date.now();
+    dernier = Date.now() + Math.max(0, attente);
+    if (attente > 0) await new Promise(f => setTimeout(f, attente));
     const a = me && +me.lat.toFixed(1), b = me && +me.lng.toFixed(1), zone = me ? `&viewbox=${[b - .5, a + .5, b + .5, a - .5].map(n => n.toFixed(1))}` : '';
-    const r = await fetch(`https://nominatim.openstreetmap.org/search?format=jsonv2&addressdetails=1&limit=6&accept-language=${Langues.code}${zone}&q=${encodeURIComponent(q)}`, { signal: AbortSignal.timeout(8000) });
+    const r = await fetch(`https://nominatim.openstreetmap.org/search?format=jsonv2&addressdetails=1&limit=6&accept-language=${Langues.code}${zone}&q=${encodeURIComponent(q)}`, { signal: AbortSignal.timeout(8000), referrerPolicy: 'origin' });
     if (!r.ok) throw new Error(r.status);
     const l = await r.json();
     return ranger(lire({ features: l.map(p => ({ properties: { name: p.name, osm_key: p.category, osm_value: p.type, city: p.address.city || p.address.town || p.address.village, county: p.address.county, country: p.address.country }, geometry: { coordinates: [+p.lon, +p.lat] } })) }), q, me);

@@ -7,11 +7,13 @@ const Maillot = (() => {
   const sheet = (w, h) => { const c = document.createElement('canvas'); c.width = Math.ceil(w); c.height = Math.ceil(h); return c; };
   const DPR = () => Math.min(2, devicePixelRatio || 1);
   // Points réguliers le long d'un tracé, avec la direction : [x, y, angle].
+  const traces = new Map(); // mesurer un tracé est lent : une fois suffit
   function walk(d, step, close) {
+    const cle = [d, step, close].join('|'); if (traces.has(cle)) return traces.get(cle);
     const p = document.createElementNS(NS, 'path'); p.setAttribute('d', d);
     const L = p.getTotalLength(), n = Math.round(L / step), out = [];
     for (let i = 0; i < n + (close ? 0 : 1); i++) { const l = i / n * L, a = p.getPointAtLength(Math.max(0, l - .3)), b = p.getPointAtLength(Math.min(L, l + .3)); out.push([(a.x + b.x) / 2, (a.y + b.y) / 2, Math.atan2(b.y - a.y, b.x - a.x)]); }
-    return out;
+    traces.set(cle, out); return out;
   }
   const image = src => { const i = new Image(); i.src = src; return i; }, ready = i => i && i.complete && i.naturalWidth;
   let cloth = null, knit = null;
@@ -21,8 +23,12 @@ const Maillot = (() => {
   const rgb = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
   const tint = (c, k) => `rgb(${c.map(v => Math.round(Math.max(0, Math.min(255, k > 0 ? v + (255 - v) * k : v * (1 + k))))).join()})`;
   // Un point de broderie : le fil, son côté à l'ombre, son reflet.
+  // Tout petit, les fils d'une même teinte se tracent d'un seul trait : quelques dizaines de traits au lieu de milliers.
+  let gerbe = null;
+  const lier = (g, z, f) => { if (z >= 1) return f(); gerbe = [new Map(), new Map(), new Map()]; try { f(); } finally { const G = gerbe; gerbe = null; G.forEach(m => m.forEach(([l, p], t) => { g.lineWidth = l; g.strokeStyle = t; g.stroke(p); })); } };
   function thread(g, x1, y1, x2, y2, w, c, k) {
     const nx = y2 - y1, ny = x1 - x2, l = Math.hypot(nx, ny) || 1, ox = nx / l * w * .28 * (ny > 0 ? -1 : 1), oy = ny / l * w * .28 * (ny > 0 ? -1 : 1), mx = (x1 + x2) / 2, my = (y1 + y2) / 2;
+    if (gerbe) { const q = Math.round(k * 10) / 10; [[0, w, q - .26, x1, y1, x2, y2], [1, w * .62, q, x1 + ox, y1 + oy, x2 + ox, y2 + oy], [2, w * .3, q + .3, x1 + (mx - x1) * .55 + ox, y1 + (my - y1) * .55 + oy, x2 + (mx - x2) * .55 + ox, y2 + (my - y2) * .55 + oy]].forEach(([n, l, q, a, b, d, e]) => { const t = tint(c, q), m = gerbe[n], v = m.get(t) || m.set(t, [l, new Path2D()]).get(t); v[1].moveTo(a, b); v[1].lineTo(d, e); }); return; }
     g.lineWidth = w; g.strokeStyle = tint(c, k - .26); g.beginPath(); g.moveTo(x1, y1); g.lineTo(x2, y2); g.stroke();
     g.lineWidth = w * .62; g.strokeStyle = tint(c, k); g.beginPath(); g.moveTo(x1 + ox, y1 + oy); g.lineTo(x2 + ox, y2 + oy); g.stroke();
     g.lineWidth = w * .3; g.strokeStyle = tint(c, k + .3); g.beginPath(); g.moveTo(x1 + (mx - x1) * .55 + ox, y1 + (my - y1) * .55 + oy); g.lineTo(x2 + (mx - x2) * .55 + ox, y2 + (my - y2) * .55 + oy); g.stroke();
@@ -53,8 +59,9 @@ const Maillot = (() => {
     const d = pixels(e), at = (x, y) => { const i = Math.round((x / size + .5) * 119), j = Math.round((y / size + .5) * 119); return i < 0 || j < 0 || i > 119 || j > 119 ? null : (j * 120 + i) * 4; };
     const look = (x, y) => { const q = at(x, y); return q !== null && d[q + 3] > 110 ? [d[q], d[q + 1], d[q + 2]] : null; };
     g.save(); g.shadowColor = 'rgba(7,38,63,.5)'; g.shadowBlur = 0; g.shadowOffsetX = .5; g.shadowOffsetY = 1; // sous-couche : l'épaisseur de la broderie
-    const k = size / 120; g.fillStyle = '#5b6570';
-    for (let j = 0; j < 120; j += 3) for (let i = 0; i < 120; i += 3) if (d[(j * 120 + i) * 4 + 3] > 150) g.fillRect((i - 60) * k, (j - 60) * k, 3.4 * k, 3.4 * k);
+    const k = size / 120, sous = new Path2D(); g.fillStyle = '#5b6570';
+    for (let j = 0; j < 120; j += 3) for (let i = 0; i < 120; i += 3) if (d[(j * 120 + i) * 4 + 3] > 150) sous.rect((i - 60) * k, (j - 60) * k, 3.4 * k, 3.4 * k);
+    g.fill(sous);
     g.restore();
     rows(g, size * .72, -.38, size / 58, size / 13, (x, y, c, s) => { const q = size / 40, a = look(x, y), l = look(x - q * c, y - q * s), r = look(x + q * c, y + q * s); return a && (l || r) ? a.map((v, i) => (v * 2 + (l || a)[i] + (r || a)[i]) / 4) : null; }, 31);
   }
@@ -65,16 +72,26 @@ const Maillot = (() => {
   ].map(f => { const m = {}; return (x, y) => { const c = f(x, y); return m[c] = m[c] || rgb(c); }; });
   const SEAL = 'M-31 -34Q0 -44 31 -34V6Q31 30 0 44 -31 30 -31 6Z';
   const INSET = 'M-23.500 -28Q0 -35.500 23.500 -28V5.500Q23.500 23.500 0 34.800 -23.500 23.500 -23.500 5.500Z';
+  // Le champ brodé, découpé d'un coup à la fin : découper chaque fil figeait la fête plus d'une seconde par écusson.
+  // Champ et bourdon ne dépendent pas de l'emoji : les derniers servent aux écussons suivants de la même taille.
+  const champs = new Map();
+  function champ(z, i, shape) {
+    const k = i + '/' + z; let c = champs.get(k); if (c) return c;
+    c = sheet(78 * z, 100 * z); const g = c.getContext('2d');
+    g.scale(z, z); g.translate(39, 49); if (i < 0) lier(g, z, () => cord(g, SEAL, 3.7, 1.02, rgb('#12395a'))); else { const gros = z < 1 ? 2 : 1; lier(g, z, () => rows(g, 56, -.16, .92 * gros, 7.5 * gros, FIELD[i])); /* tout petit, un fil sur deux ne se voit pas */ g.globalCompositeOperation = 'destination-in'; g.fill(shape); }
+    champs.set(k, c); if (champs.size > 4) champs.delete(champs.keys().next().value);
+    return c;
+  }
   // L'écusson : feutre, champ brodé, bourdon, emoji. z : pixels par unité (74 x 96 unités).
   function patch(e, z, i = 0, hem = true) {
-    const c = sheet(78 * z, 100 * z), g = c.getContext('2d'), f = FIELD[i % 3], shape = new Path2D(SEAL);
+    const c = sheet(78 * z, 100 * z), g = c.getContext('2d'), shape = new Path2D(SEAL);
     g.scale(z, z); g.translate(39, 49);
     g.save(); g.shadowColor = 'rgba(0,12,26,.55)'; g.shadowBlur = 5 * z; g.shadowOffsetY = 2.6 * z; g.shadowOffsetX = 1.4 * z; g.fillStyle = '#041a2d'; g.lineJoin = 'round'; g.lineWidth = 5; g.strokeStyle = '#041a2d'; g.stroke(shape); g.restore();
     g.fillStyle = '#93a2ae'; g.fill(shape);
-    g.save(); g.clip(shape); rows(g, 56, -.16, .92, 7.5, f); g.restore();
-    if (hem) sewn(g, 1);
-    g.save(); g.translate(0, -3); sewEmoji(g, e, 41); g.restore();
-    cord(g, SEAL, 3.7, 1.02, rgb('#12395a'));
+    g.drawImage(champ(z, i % 3, shape), -39, -49, c.width / z, c.height / z);
+    if (hem) lier(g, z, () => sewn(g, 1));
+    if (e) { g.save(); g.translate(0, -3); sewEmoji(g, e, 41); g.restore(); }
+    g.drawImage(champ(z, -1), -39, -49, c.width / z, c.height / z);
     // Le bourdon porte une ombre sur le champ, et l'ensemble prend la lumière en haut à gauche.
     g.globalCompositeOperation = 'source-atop'; const l = g.createLinearGradient(-30, -40, 26, 44); l.addColorStop(0, 'rgba(255,255,255,.2)'); l.addColorStop(.45, 'rgba(255,255,255,0)'); l.addColorStop(1, 'rgba(0,14,34,.26)'); g.fillStyle = l; g.fillRect(-40, -50, 80, 100);
     return c;
@@ -319,10 +336,48 @@ const Maillot = (() => {
   // Au choc, des bouts de fil s'échappent.
   const bits = [3, 8, 12].map(q => { const r = dice(q); return Array.from({ length: 20 }, (_, i) => [i / 20 * TAU + r() * .3, 60 + r() * 34, 4 + r() * 7, r() * 3]); });
   function fluff(g, i, s) {
-    const f = 1 - clamp((s - .1) / .4); g.lineCap = 'round'; g.lineWidth = 1.5;
-    bits[i % 3].forEach(([a, r, l, b], j) => { const R = 40 + r * soft(s / .36), x = Math.cos(a) * R, y = Math.sin(a) * R * 1.05 + s * s * 80; g.globalAlpha = f; g.strokeStyle = [GOLD, NAVY, '#fff'][j % 3]; g.save(); g.translate(x, y); g.rotate(a + b + s * 4); g.beginPath(); g.moveTo(-l, 0); g.quadraticCurveTo(0, b * 3 - 4, l, 0); g.stroke(); g.restore(); });
+    const f = 1 - clamp((s - .1) / .4), brins = [new Path2D(), new Path2D(), new Path2D()]; g.lineCap = 'round'; g.lineWidth = 1.5; // un seul trait par couleur : des centaines de petits traits étouffent un téléphone
+    bits[i % 3].forEach(([a, r, l, b], j) => { const R = 40 + r * soft(s / .36), x = Math.cos(a) * R, y = Math.sin(a) * R * 1.05 + s * s * 80, q = a + b + s * 4, c = Math.cos(q), d = Math.sin(q), at = (u, v) => [x + u * c - v * d, y + u * d + v * c], p = brins[j % 3]; p.moveTo(...at(-l, 0)); p.quadraticCurveTo(...at(0, b * 3 - 4), ...at(l, 0)); });
+    g.globalAlpha = f; brins.forEach((p, j) => { g.strokeStyle = [GOLD, NAVY, '#fff'][j]; g.stroke(p); });
+  }
+  /* ---------- La grande fête : un écusson cousu par lieu, puis les étoiles et les papelitos ---------- */
+  let gala = null;
+  function grande(g, w, h, t, o, T) {
+    const N = o.trio.length, key = [w, h, ready(knit), ready(cloth), document.fonts.check('40px KMaillotText')].join(), court = h < 740, y0 = court ? 118 : 132;
+    if (!gala || gala.o !== o || gala.key !== key) {
+      load(); const ice = getComputedStyle(document.body).getPropertyValue('--menu').trim(), [c, b, z] = backdrop(w, h, o, ice, T), haut = y0 + 58, S = T.semis(N, 12, haut + 14, w - 24, h - haut - 14 - 30, 124), p = Math.min(1.24, S.s / 100 * 1.02);
+      seamLine(b, w, haut - 2, 7); seamLine(b, w, h - 22, 7);
+      let s = court ? 40 : 44; const m = o.titre.toUpperCase(); do b.font = `${s}px KMaillotText, sans-serif`; while (b.measureText(m).width > w - 54 && --s > 16); floc(b, m, (w - b.measureText(m).width) / 2, y0, s, z);
+      b.font = '18px KMaillotText, sans-serif'; const l = b.measureText(o.sous).width + 26; { const q = Math.min(1, (w - 28) / l); b.save(); b.translate((w - l * q) / 2, y0 + 12 + 13 * (1 - q)); b.scale(q, q); woven(b, o.sous, 0, 0); b.restore(); }
+      if (ready(cloth)) { b.setTransform(1, 0, 0, 1, 0, 0); b.drawImage(cloth, 0, 392, 440, 560, 0, 0, c.width, c.height); }
+      const r = dice(31), sorte = e => [...e].reduce((a, x) => a + x.codePointAt(0), 0) % 3;
+      gala = { o, key, c, z, S, p, sorte, ecu: new Map(), fonds: [], liste: [...new Set(o.trio.map(q => q.emoji))], star: star(1.5 * z), bouts: Array.from({ length: 90 }, () => [r(), r(), 90 + r() * 120, r() * 6, 3 + r() * 4, 7 + r() * 9, r() * 3 | 0]) };
+    }
+    const G = gala, { S, p } = G, hit = T.tombe(N, S.c), end = hit[N - 1], f = t - end - .2, Z = p * Math.min(2, G.z);
+    // Petits écussons (beaucoup de lieux) : le fond est brodé une fois par couleur, l'emoji est posé dessus sans broderie, invisible à cette taille.
+    const petit = e => { const i = G.sorte(e), fond = G.fonds[i] = G.fonds[i] || patch('', Z, i, true), c = sheet(fond.width, fond.height), q = c.getContext('2d'); q.drawImage(fond, 0, 0); q.scale(Z, Z); T.emoji(q, e, 39, 46, 41); return c; };
+    const faire = e => { if (!G.ecu.has(e)) G.ecu.set(e, p < .55 ? petit(e) : patch(e, Z, G.sorte(e), true)); return G.ecu.get(e); };
+    { const e = G.liste.find(x => !G.ecu.has(x)); if (e && t > .02 && N <= 40) faire(e); } // brodés d'avance, un par image
+    clearTimeout(G.bye); G.bye = setTimeout(() => { if (gala === G) gala = null; }, 1500);
+    g.globalAlpha = 1; g.drawImage(G.c, 0, 0, w, h);
+    const W = 78 * p, B = 100 * p, coud = (c, i) => { const [x, y] = S.at(i); c.save(); c.translate(x, y); c.rotate([-.05, .04, -.02][i % 3]); c.drawImage(faire(o.trio[i].emoji), -W / 2, -B / 2, W, B); c.restore(); }, R = T.rangs(g, o, w, h, S, hit, t, coud), C = R || T.pose(o, w, h, hit, t, .5, coud);
+    // Une longue liste : une rangée d'écussons cousue d'un coup, avec quelques fils qui volent.
+    if (R) { R.montre(g, .5, (l, s, y) => { const k = clamp((s + .14) / .14) ** 3, z = (1.5 - .5 * k) * (s > 0 ? 1 - .04 * Math.sin(clamp(s / .18) * Math.PI) : 1); g.save(); g.globalAlpha = k; g.translate(w / 2, y); g.scale(z, z); g.translate(-w / 2, -y); R.rangee(g, l); g.restore(); if (s > 0) [.2, .5, .8].forEach((x, j) => { g.save(); g.translate(w * x, y); g.scale(p, p); fluff(g, l * 3 + j, s); g.restore(); }); }, .14); }
+    else {
+    if (C) g.drawImage(C.c, 0, 0, w, h);
+    for (let i = C ? C.n : 0; i < N; i++) {
+      const s = t - hit[i]; if (s < -.14) break; const [x, y] = S.at(i), k = clamp((s + .14) / .14) ** 3, z = (2.1 - 1.1 * k) * (s > 0 ? 1 - .06 * Math.sin(clamp(s / .18) * Math.PI) : 1);
+      g.save(); g.translate(x, y); g.save(); g.scale(p * .8, p * .8); if (s > 0 && s < .5) fluff(g, i, s); g.restore(); g.rotate([-.05, .04, -.02][i % 3]); g.scale(z, z); g.globalAlpha = k; g.drawImage(faire(o.trio[i].emoji), -W / 2, -B / 2, W, B); g.restore();
+    }
+    }
+    // Un reflet court sur les écussons, puis cinq étoiles de champion au-dessus du titre.
+    if (f > .2 && f < 1.3 && C) { const x = -140 + (f - .2) / 1.1 * (w + 280), l = g.createLinearGradient(x - 70, 0, x + 70, 40); l.addColorStop(0, 'rgba(255,255,255,0)'); l.addColorStop(.5, 'rgba(255,255,255,.42)'); l.addColorStop(1, 'rgba(255,255,255,0)'); g.save(); g.globalCompositeOperation = 'overlay'; g.fillStyle = l; g.fillRect(x - 90, y0 + 66, 180, h - y0 - 100); g.restore(); }
+    for (let j = 0; j < 5; j++) { const q = clamp((f - [.24, .12, 0, .12, .24][j]) / .24); if (!q) continue; const e = soft(q), a = (j - 2), D = (j === 2 ? 40 : 32) * (1 + 1.3 * (1 - e)); g.save(); g.globalAlpha = q; g.translate(w / 2 + a * 37, y0 - (court ? 50 : 56) + a * a * 2.2); g.rotate(a * .1 + (1 - e) * .9); g.drawImage(G.star, -D / 2, -D / 2, D, D); g.restore(); }
+    // Les papelitos tombent des tribunes.
+    if (f > 0) G.bouts.forEach(([x, y, v, a, l, L, c]) => { const Y = -20 - y * 260 + f * v * 1.7; if (Y < -20 || Y > h + 20) return; const X = x * w + Math.sin(f * 2.2 + a) * 16, k = Math.cos(f * 5 + a * 2); g.save(); g.translate(X, Y); g.rotate(a + f * 1.2); g.scale(1, k || .01); g.fillStyle = [['#fdfefe', '#c9d4dc'], [NAVY, '#24527a'], [GOLD, '#b98a0c']][c][k > 0 ? 0 : 1]; g.fillRect(-l / 2, -L / 2, l, L); g.restore(); });
+    g.globalAlpha = 1;
   }
   // L'écusson qui voyage avec le volet.
   const badge = () => { const z = DPR(), p = copy('⭐', 1.4 * z); p.style.width = '109px'; p.style.display = 'block'; return p; };
-  return { deco, quest, mini, fin, badge, load, FIN: 5.6 };
+  return { deco, quest, mini, fin, grande, badge, load, FIN: 5.6 };
 })();

@@ -112,10 +112,48 @@ const Estampe = (() => {
     }
     g.drawImage(feuille, 0, 0, w, h);
   }
-  function sceau(g, i) {
+  // L'encre est rouge ; sur une couleur de menu trop proche, elle prend celle du texte.
+  const clair = c => c.reduce((s, v, i) => s + (v / 255 <= .04045 ? v / 255 / 12.92 : ((v / 255 + .055) / 1.055) ** 2.4) * [.2126, .7152, .0722][i], 0) + .05;
+  let teinte = '';
+  function sceau(g, i, fond, texte) {
     charger();
-    if (!encre && sceaux.complete && sceaux.naturalWidth) { encre = document.createElement('canvas'); encre.width = 768; encre.height = 256; const e = encre.getContext('2d'); e.drawImage(sceaux, 0, 0); const m = e.getImageData(0, 0, 768, 256), d = m.data; for (let k = 0; k < d.length; k += 4) { d[k + 3] = Math.max(0, d[k] - 6) * 1.16; d[k] = 194; d[k + 1] = 34; d[k + 2] = 20; } e.putImageData(m, 0, 0); }
-    if (encre) g.drawImage(encre, i * 256, 0, 256, 256, -62, -62, 124, 124); else { g.fillStyle = ROUGE; g.fillRect(-52, -52, 104, 104); }
+    const rvb = h => { h = h.replace(/^#(.)(.)(.)$/, '#$1$1$2$2$3$3'); return /^#[0-9a-f]{6}$/i.test(h) ? [1, 3, 5].map(k => parseInt(h.slice(k, k + 2), 16)) : null; }, F = rvb(fond || ''), E = [194, 34, 20], q = F ? clair(F) / clair(E) : 9, ton = Math.max(q, 1 / q) < 1.9 && rvb(texte || '') || E;
+    if (teinte !== String(ton)) { teinte = String(ton); encre = null; }
+    if (!encre && sceaux.complete && sceaux.naturalWidth) { encre = document.createElement('canvas'); encre.width = 768; encre.height = 256; const e = encre.getContext('2d'); e.drawImage(sceaux, 0, 0); const m = e.getImageData(0, 0, 768, 256), d = m.data; for (let k = 0; k < d.length; k += 4) { d[k + 3] = Math.max(0, d[k] - 6) * 1.16; d[k] = ton[0]; d[k + 1] = ton[1]; d[k + 2] = ton[2]; } e.putImageData(m, 0, 0); }
+    if (encre) g.drawImage(encre, i * 256, 0, 256, 256, -62, -62, 124, 124); else { g.fillStyle = `rgb(${ton})`; g.fillRect(-52, -52, 104, 104); }
   }
-  return { decor, quest, bord, lame, page, sceau, charger };
+  /* ---------- La grande fête : le soleil se lève sur la baie, un médaillon imprimé par lieu, puis la vague et les pétales ---------- */
+  let baie = null;
+  function grande(g, w, h, t, o, { clamp, out, mix, emoji, semis, tombe, pose, rangs, titre, SYS }) {
+    charger(); const pret = planche.complete && planche.naturalWidth && papier.complete && papier.naturalWidth, css = getComputedStyle(document.body), fond = css.getPropertyValue('--menu').trim(), ink = css.getPropertyValue('--menuink').trim(), cle = [w, h, fond, !!pret].join(), k = w / 390, F = `KEstampe, ${SYS}`;
+    const N = o.trio.length, mer = h - 104 * k, S = semis(N, 16, 172, w - 32, mer - 58 * k - 172, 96), hit = tombe(N, S.c), T = hit[N - 1], f = t - T - .2;
+    const toile = (W, H, fn) => { const c = document.createElement('canvas'), z = Math.min(3, devicePixelRatio || 1); c.width = Math.ceil(W * z); c.height = Math.ceil(H * z); const q = c.getContext('2d'); q.scale(z, z); fn(q); return c; };
+    if (!baie || baie.cle !== cle || baie.o !== o) {
+      const R = S.s * .44, r = dice(43), rond = (q, L, s) => { q.beginPath(); for (let i = 0; i < 90; i++) { const a = i / 90 * TAU, d = L * (1 + (r() - .5) * .012 + Math.sin(a * 3 + s) * .008); q.lineTo(Math.cos(a) * d, Math.sin(a) * d); } q.closePath(); };
+      const grain = q => { if (pret) { q.globalCompositeOperation = 'multiply'; q.drawImage(papier, 0, 0, w, h); q.globalCompositeOperation = 'source-over'; } };
+      const couleur = (() => { const q = toile(1, 1, q => { q.fillStyle = fond; q.fillRect(0, 0, 1, 1); }).getContext('2d').getImageData(0, 0, 1, 1).data; return Math.hypot(q[0] - 200, q[1] - 50, q[2] - 28) < 95 ? C : ROUGE; })(); // un soleil rouge sur un ciel rouge ne se verrait pas
+      baie = { cle, o, R, ciel: toile(w, h, q => { q.fillStyle = fond; q.fillRect(0, 0, w, h); const l = q.createLinearGradient(0, h * .3, 0, mer); l.addColorStop(0, 'rgba(250,243,224,0)'); l.addColorStop(1, 'rgba(250,243,224,.62)'); q.fillStyle = l; q.fillRect(0, 0, w, h); grain(q); }),
+        soleil: toile(300, 300, q => { q.translate(150, 150); rond(q, 146, 1); q.fillStyle = couleur; q.fill(); if (pret) { q.globalCompositeOperation = 'multiply'; q.clip(); q.drawImage(papier, -150, -150, 300, 300); } }),
+        devant: toile(w, h, q => { if (!pret) return; const u = PIECES.cote; poncif(q, 'cote', (w - u[2] / PX * k * 1.17) / 2, mer - u[3] / PX * k * 1.17 + 22 * k, k * 1.17); q.fillStyle = MER; q.fillRect(0, mer + 40 * k, w, h); poncif(q, 'large', 0, mer - 14 * k, k); poncif(q, 'large', -140 * k, mer + 30 * k, k); poncif(q, 'large', 250 * k, mer + 30 * k, k); }),
+        cerisier: toile(w, 160, q => { if (pret) { q.translate(w + 5, 38); q.scale(-1, 1); poncif(q, 'cerisier', 0, 0, .84); } }),
+        medaille: [0, 1, 2].map(i => toile(R * 2.5, R * 2.5, q => { q.translate(R * 1.25, R * 1.25); rond(q, R, i); q.fillStyle = 'rgba(16,34,60,.24)'; q.save(); q.translate(R * .05, R * .07); q.fill(); q.restore(); q.fillStyle = C; q.fill(); q.strokeStyle = I; q.lineWidth = Math.max(1, R * .05); q.stroke(); rond(q, R * .86, i + 2); q.strokeStyle = [ROUGE, '#1c5288', '#c98a1c'][i]; q.lineWidth = Math.max(.8, R * .06); q.stroke(); })) };
+      const p = dice(8); baie.petales = Array.from({ length: 44 }, () => [p(), p(), 50 + p() * 70, p() * 6, .7 + p() * .8]);
+    }
+    const b = baie, moi = b; clearTimeout(b.bye); b.bye = setTimeout(() => { if (baie === moi) baie = null; }, 1500);
+    const calque = c => g.drawImage(c, 0, 0, w, h); g.globalAlpha = 1; calque(b.ciel);
+    // Le soleil monte derrière la montagne à mesure que les lieux arrivent.
+    const n = hit.reduce((a, x) => a + out((t - x) / .5), 0) / N, L = 118 * k, y = mer + 60 * k - n * (mer - 172) * .52; g.drawImage(b.soleil, w / 2 - L, y - L, 2 * L, 2 * L); calque(b.devant);
+    // La barque, puis la grande vague.
+    if (pret) { const a = clamp(f / 2.6), [bx, by, bw, bh] = PIECES.barque; g.save(); g.translate(w + 90 - a * (w * .5 + 30), mer + 10 * k + Math.sin(t * 2.2) * 2.4); g.rotate(Math.sin(t * 2.2) * .05); const e = .8 * k; g.drawImage(planche, bx, by, bw, bh, -bw / PX * e / 2, -bh / PX * e * .72, bw / PX * e, bh / PX * e); g.restore(); const v = out(clamp(f / 1.1)), [vx, vy, vw, vh] = PIECES.vague, z = 1.02 * k; if (v) g.drawImage(planche, vx, vy, vw, vh, -46 * k - (1 - v) * 120 * k, h - vh / PX * z * v + 26 * k + Math.sin(t * 1.4) * 2, vw / PX * z, vh / PX * z); poncif(g, 'avant', -((t * 9) % 60) * k, h - 56 * k, k * 1.18); }
+    g.drawImage(b.cerisier, 0, 0, w, 160);
+    // Les médaillons, pressés l'un après l'autre.
+    const R = b.R, frappe = (c, i, x, m) => { const d = R * 2.5; c.drawImage(b.medaille[i % 3], x - d / 2, m - d / 2, d, d); emoji(c, o.trio[i].emoji, x, m, R * 1.08, c.globalAlpha); }, place = (c, i) => frappe(c, i, ...S.at(i)), B = rangs(g, o, w, h, S, hit, t, place), Q = !B && pose(o, w, h, hit, t, .55, place);
+    if (B) B.montre(g, .2, (l, s, m) => { const q = clamp((s + .14) / .14), z = mix(1.45, 1, q ** 3) * (s > 0 ? 1 - .04 * Math.sin(clamp(s / .2) * Math.PI) : 1); g.globalAlpha = q; g.translate(w / 2, m); g.scale(z, z); g.translate(-w / 2, -m); B.rangee(g, l); }, .14); // une planche par rangée
+    if (Q) calque(Q.c);
+    for (let i = B ? N : Q ? Q.n : 0; i < N; i++) { const s = t - hit[i]; if (s < -.14) break; const [x, m] = S.at(i), q = clamp((s + .14) / .14), z = mix(1.9, 1, q ** 3) * (s > 0 ? 1 - .07 * Math.sin(clamp(s / .2) * Math.PI) : 1); g.save(); g.translate(x, m); g.scale(z, z); g.globalAlpha = q; frappe(g, i, 0, 0); g.restore(); if (s > 0 && S.s > 30) { const e = 1 - clamp(s / .55); g.fillStyle = [ROUGE, '#1c5288', '#c98a1c'][i % 3]; for (let j = 0; j < 9; j++) { const a = j / 9 * TAU + i, D = R * (1 + .55 * out(s / .4)); g.globalAlpha = e; g.beginPath(); g.ellipse(x + Math.cos(a) * D, m + Math.sin(a) * D, R * .07, R * .045, a, 0, TAU); g.fill(); } g.globalAlpha = 1; } }
+    // Les pétales s'envolent du cerisier.
+    if (f > 0) b.petales.forEach(([a, c, v, q, z]) => { const X = w * (1.25 - a * .9) - f * v * .9 + Math.sin(f * 2 + q) * 14, Y = -30 - c * 160 + f * v * 1.9; if (Y < -10 || X < -10) return; g.save(); g.translate(X, Y); g.rotate(q + f * 1.6); g.scale(z, z * (.5 + .5 * Math.abs(Math.cos(f * 3 + q)))); g.fillStyle = '#f6b4c4'; g.strokeStyle = I; g.lineWidth = .8; g.beginPath(); g.moveTo(0, -7); g.bezierCurveTo(5, -5, 6, 2, .4, 7); g.bezierCurveTo(-5, 3, -5, -4, -1.600, -6.500); g.closePath(); g.fill(); g.stroke(); g.restore(); });
+    const a = out((t - .3) / .5); g.globalAlpha = a; g.fillStyle = ink; g.textAlign = 'left'; g.textBaseline = 'alphabetic'; titre(g, o.titre, 26, 122, w - 150, 34, n => `400 ${n}px ${F}`); titre(g, o.sous, 26, 149, w - 150, 18, n => `400 ${n}px ${F}`); g.globalAlpha = 1;
+  }
+  return { decor, quest, bord, lame, page, sceau, grande, charger };
 })();

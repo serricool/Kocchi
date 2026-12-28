@@ -29,11 +29,12 @@ body[data-skin=neon] #arrow { top: calc(var(--oy) + 66 * var(--u)); width: calc(
 /* « mètres » : lettres découpées, posées sur une tôle sous la charpente. */
 body[data-skin=neon] #unit { left: auto; right: calc(50% - 184 * var(--u)); top: calc(var(--oy) + 473 * var(--u)); width: max-content; padding: 2px 9px 5px; font: 400 calc(25 * var(--u))/1.1 KNeonUnite, sans-serif; letter-spacing: -.01em; color: #fff; background: linear-gradient(#0f3e4c, #08242e); box-shadow: inset 0 1px 0 rgba(255,255,255,.28), 0 3px 0 #05161d, 0 5px 9px rgba(0,0,0,.3); text-shadow: 0 1px 0 #7fa6b0, 0 2px 0 #4c7480, 0 3px 0 #28505c, 0 0 10px rgba(255,255,255,.5); }
 [data-skin=neon] #unit:empty { display: none; }
+[data-skin=neon]:lang(de) #unit, [data-skin=neon][data-unite=mi]:lang(pt) #unit { font-family: KNeonTexte, sans-serif; font-size: calc(29 * var(--u)); line-height: 1; } /* lettres absentes de la police découpée */
 [data-skin=neon] [data-hot=true] #unit { background: linear-gradient(#5e1009, #350604); text-shadow: 0 1px 0 #d9a07c, 0 2px 0 #a8512e, 0 3px 0 #74200f, 0 0 10px rgba(255,200,120,.5); }
 /* Le conseil : un bandeau à diodes. */
 body[data-skin=neon] #hint { top: calc(var(--oy) + 512 * var(--u)); left: 14px; right: 14px; font: 400 21px/1.2 KNeonLed, KNeonTexte, sans-serif; word-spacing: -.12em; color: #ffd34d; text-align: center; text-wrap: balance; }
 body[data-skin=neon] #hint:not(:empty), body[data-skin=neon] #quest #hint.long:not(:empty) { padding: 10px 12px 11px; border: 3px solid #1d2b31; border-top-color: #54686f; border-radius: 3px; background: #190a03; box-shadow: inset 0 0 14px rgba(0,0,0,.7), 0 5px 12px rgba(0,0,0,.35); text-shadow: 0 0 7px rgba(255,140,20,.75); }
-body[data-skin=neon] #quest #hint.long:not(:empty) { left: 14px; right: 14px; font-size: 19px; line-height: 1.2; color: #ffd34d; text-align: left; text-wrap: wrap; }
+body[data-skin=neon] #quest #hint.long:not(:empty) { left: 14px; right: 14px; font-size: 18px; line-height: 1.16; color: #ffd34d; text-align: left; text-wrap: wrap; }
 
 /* ---------- Le nom : un caisson lumineux, le même au choix et sous la flèche ---------- */
 [data-skin=neon] :is(#qname, .band .label) { width: max-content; max-width: calc(100vw - 36px - 78px); padding: 8px 14px 9px 12px; color: #0a2029; border: 2px solid #17323b; border-top-color: #6d858d;
@@ -65,7 +66,7 @@ body[data-skin=neon] #done { right: 18px; width: 150px; text-align: center; font
 [data-skin=neon] .band .mini { display: block; position: absolute; left: 0; width: 100%; bottom: 64px; height: calc(100% - 84px); transition: opacity .2s; } [data-skin=neon] .band:first-child .mini { height: calc(100% - 172px); }
 [data-skin=neon].busy .band :is(.mini, .gouttes) { opacity: 0; transition: none; }
 [data-skin=neon] .band .in { z-index: 1; bottom: 16px; } [data-skin=neon] .band:last-child .in { bottom: max(24px, calc(var(--low) - 14px)); }
-[data-skin=neon] .band .row { margin-bottom: 10px; align-items: center; }
+[data-skin=neon] .band .row { margin-bottom: 10px; align-items: center; } [data-skin=neon] .band .label b { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
 [data-skin=neon] .band .big { position: relative; font-size: min(35vw, 16vh); line-height: .8; margin-left: 0; -webkit-text-fill-color: transparent; }
 [data-skin=neon] .band .big > canvas { position: absolute; left: 50%; top: 50%; display: block; translate: -50% calc(-50% + .008em); }
 [data-skin=neon] .band .km { align-self: flex-end; margin: 0 0 8px 8px; padding: 1px 7px 3px; font: 400 22px/1.1 KNeonUnite, sans-serif; color: #fff; background: rgba(6,28,36,.86); }

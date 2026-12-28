@@ -150,7 +150,48 @@ const Lahaut = (() => {
     });
     g.globalAlpha = 1;
   }
+  /* ---------- La grande fête : la lune se lève sur le quartier, chaque lieu devient une étoile, un trait les relie ---------- */
+  let lueur = null, acquis = null;
+  function halo() { if (lueur) return lueur; lueur = mk(128, 128); const g = lueur.getContext('2d'), q = g.createRadialGradient(64, 64, 0, 64, 64, 64); [[0, 'rgba(255,244,214,1)'], [.18, 'rgba(255,226,170,.62)'], [.5, 'rgba(255,186,150,.2)'], [1, 'rgba(255,170,150,0)']].forEach(([a, c]) => q.addColorStop(a, c)); g.fillStyle = q; g.fillRect(0, 0, 128, 128); return lueur; }
+  function grande(g, w, h, t, o, { out, emoji, wrap, semis, tombe, rangs, SYS }) {
+    ['fond', 'fen', 'lune', 'devant'].forEach(load);
+    const N = o.trio.length, FONT = `KHautText, ${SYS}`, k = w / 390, H = 340 * k, Y = h - H + 26 * k, bas = h - 292 * k, S = semis(N, 14, 196, w - 28, bas - 196, 92, true), hit = tombe(N, S.c), T = hit[N - 1], r = dice(23);
+    g.globalAlpha = 1; g.drawImage(backdrop(w, h), 0, 0, w, h);
+    // La lune, d'abord cachée derrière les tours.
+    const u = out((t - .15) / (T + .2)), haut = 196, R = Math.min(152 * k, (bas - haut) * .56), mx = w / 2, my = h - H * .55 + ((haut + bas) / 2 + 4 - h + H * .55) * u, gl = halo();
+    g.globalAlpha = .5; g.drawImage(gl, mx - R * 2.1, my - R * 2.1, R * 4.2, R * 4.2); g.globalAlpha = 1;
+    const m = tint('lune', 'fin'); if (m) { g.save(); g.translate(mx, my); g.rotate((1 - u) * .7 - .1); g.drawImage(m, -R, -R, 2 * R, 2 * R); g.restore(); }
+    g.globalAlpha = .4 * clamp((t - .7) / .8); g.fillStyle = '#3c1470'; g.beginPath(); g.arc(mx, my, R * .995, 0, 7); g.fill(); // la lune baisse un peu : les étoiles se lisent dessus
+    // Le ciel des lieux.
+    const P = o.trio.map((_, i) => { const [x, y] = S.at(i), a = r() * 7, d = N < 3 ? 0 : S.s * .17; return [x + Math.cos(a) * d, y + Math.sin(a) * d]; }), Z = S.s * .5;
+    // Un trait puis une étoile par lieu. Ce qui ne bouge plus est gardé sur un calque : cent lieux coûtent autant que dix.
+    const E = Z * .98, trait = (c, i, q) => { const [a, b] = P[i - 1], [x, y] = P[i], l = Math.hypot(x - a, y - b), e = Math.min(.42, Z * .8 / l), f = e + (1 - 2 * e) * q; c.lineCap = 'round'; c.strokeStyle = '#fff1cf'; c.lineWidth = Math.max(1, S.s * .028); c.shadowColor = '#ffd9a0'; c.shadowBlur = 7; c.globalAlpha = .95; c.beginPath(); c.moveTo(a + (x - a) * e, b + (y - b) * e); c.lineTo(a + (x - a) * f, b + (y - b) * f); c.stroke(); c.shadowBlur = 0; };
+    const B = rangs(g, o, w, h, S, hit, t, (c, i) => { const [x, y] = P[i], L = Z * 2.3; if (i) trait(c, i, 1); c.globalAlpha = .5; c.drawImage(gl, x - L / 2, y - L / 2, L, L); emoji(c, o.trio[i].emoji, x, y, E); });
+    if (B) B.montre(g, .7, (l, s) => { g.globalAlpha = out(s / .3); B.rangee(g, l, (1 - out(s / .4)) * S.dy * .5); g.globalCompositeOperation = 'lighter'; g.globalAlpha = .9 * (1 - clamp(s / .7)); B.rangee(g, l, (1 - out(s / .4)) * S.dy * .5); }); // une rangée s'allume d'un coup, puis se calme
+    else {
+    if (!acquis || acquis.o !== o || acquis.w !== w || acquis.h !== h) { const z = Math.min(3, devicePixelRatio || 1); acquis = { o, w, h, n: 0, c: mk(w * z, h * z) }; acquis.g = acquis.c.getContext('2d'); acquis.g.scale(z, z); }
+    while (acquis.n < N && t - hit[acquis.n] > .85) { const i = acquis.n++, [x, y] = P[i], c = acquis.g, L = Z * 2.3; if (i) trait(c, i, 1); c.globalAlpha = .5; c.drawImage(gl, x - L / 2, y - L / 2, L, L); emoji(c, o.trio[i].emoji, x, y, E); }
+    clearTimeout(acquis.fin); { const moi = acquis; moi.fin = setTimeout(() => { moi.c.width = 0; if (acquis === moi) acquis = null; }, 1500); }
+    g.globalAlpha = 1; g.drawImage(acquis.c, 0, 0, w, h);
+    for (let i = Math.max(1, acquis.n); i < N; i++) { const q = clamp((t - hit[i - 1]) / Math.max(.05, hit[i] - hit[i - 1])); if (!q) break; trait(g, i, q); }
+    }
+    // Les tours et leurs nuages, puis les fenêtres : les dernières s'allument avec le dernier lieu.
+    const f = tint('fond', 'fin'); g.globalAlpha = 1; if (f) g.drawImage(f, 0, Y, w, H);
+    if (pic.fen) { const s = w / 780; FEN.forEach((l, i) => { const q = clamp((t - .7 - i * (T - .4) / 12) / .12); if (q) { g.globalAlpha = q; l.forEach(([x, y, a, b]) => g.drawImage(pic.fen, x, y, a, b, x * s, Y + (y + Y0) * s, a * s, b * s)); } }); g.globalAlpha = 1; g.drawImage(pic.fen, 452, 150 - Y0, 136, 114, 452 * s, Y + 150 * s, 136 * s, 114 * s);
+      g.fillStyle = '#5a2470'; g.textAlign = 'center'; g.textBaseline = 'middle'; const n = hit.filter(x => t >= x).length; let z = 27 * k; const txt = `${o.total - N + n}/${o.total}`; do g.font = `400 ${z}px ${FONT}`; while (g.measureText(txt).width > 60 * k && --z > 9); g.fillText(txt, 520 * s, Y + 208 * s); }
+    if (B) { if (t > T + .5) { g.globalCompositeOperation = 'lighter'; B.chacune(g, l => { const pul = Math.max(0, Math.sin((t - T) * 3.4 - l * 6.3 / B.l)) ** 4; if (pul > .04) { g.globalAlpha = pul * .6; B.rangee(g, l); } }); g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1; } }
+    else P.forEach(([x, y], i) => {
+      const s = t - hit[i]; if (s < 0) return;
+      if (i < acquis.n) { const pul = t > T + .5 ? Math.max(0, Math.sin((t - T) * 3.4 - i * 6.3 / N)) ** 4 : 0; if (pul > .04) { const L = Z * 3; g.globalAlpha = pul * .55; g.globalCompositeOperation = 'lighter'; g.drawImage(gl, x - L / 2, y - L / 2, L, L); g.globalCompositeOperation = 'source-over'; } return; } // une lueur court le long du trait
+      const b = out(s / .4) + .64 * Math.sin(clamp(s / .4) * Math.PI) * (1 - clamp(s / .4)), vif = 1 - clamp(s / .85), L = Z * (2.3 + vif * 1.5);
+      g.globalAlpha = .5 + vif * .5; g.drawImage(gl, x - L / 2, y - L / 2, L, L); emoji(g, o.trio[i].emoji, x, y, E * b);
+      if (vif > 0 && S.s > 34) { const st = new Path2D(STAR); g.fillStyle = '#fff6da'; for (let j = 0; j < 6; j++) { const a = j * 1.047 + i, D = Z * (.6 + .7 * out(s / .6)), e = S.s / 92 * (.5 + (j % 3) * .24); g.save(); g.globalAlpha = vif; g.translate(x + Math.cos(a) * D, y + Math.sin(a) * D); g.scale(e, e); g.fill(st); g.restore(); } }
+    });
+    // Étoiles filantes, une fois la liste au complet.
+    for (let j = 0; j < 5; j++) { const s = (t - T - .3 - j * .55) / .7; if (s <= 0 || s >= 1) continue; const x = w * (.95 - .2 * (j * 3 % 5) / 1.6) - s * w * .5, y = 172 + (j * 47 % 80) + s * w * .24, q = g.createLinearGradient(x, y, x + 74, y - 35); q.addColorStop(0, '#fff'); q.addColorStop(1, 'rgba(255,220,230,0)'); g.globalAlpha = Math.sin(s * Math.PI); g.strokeStyle = q; g.lineWidth = 2; g.beginPath(); g.moveTo(x, y); g.lineTo(x + 74, y - 35); g.stroke(); }
+    const a = out((t - .35) / .5); g.globalAlpha = a; g.fillStyle = '#fff4ea'; g.textAlign = 'center'; g.textBaseline = 'alphabetic'; let z = 33; do g.font = `400 ${z}px ${FONT}`; while (g.measureText(o.titre).width > w - 40 && --z > 14); g.fillText(o.titre, w / 2, 122 + 14 * (1 - a)); z = 17; do g.font = `400 ${z}px ${FONT}`; while (g.measureText(o.sous).width > w - 44 && --z > 10); g.fillText(o.sous, w / 2, 152 + 14 * (1 - a)); g.globalAlpha = 1;
+  }
   // Les nuages du passage, prêts avant qu'on choisisse ce style.
   const pret = () => load('devant').then(() => tint('devant', 'fin'));
-  return { decor, paint, cut, band, bank, fin, pret };
+  return { decor, paint, cut, band, bank, fin, grande, pret };
 })();

@@ -57,8 +57,12 @@ const Passage = (() => {
   }
 
   const MOVES = {
-    // Le chiffre : les écrans se poussent, comme les bandes de l'accueil.
-    chiffre: o => o.big ? slide(o.to, o.from, 'Y', !o.back, 440, SOFT) : slide(o.to, o.from, 'X', o.back, 360, SOFT),
+    // Le chiffre : les gestes d'un iPhone. Un écran pousse l'autre, qui recule de moins ; le menu monte du bas et y redescend.
+    chiffre(o) {
+      const { to, from, back, big } = o, axe = big ? 'Y' : 'X', T = v => `translate${axe}(${v}%)`, d = { duration: big ? 480 : 420, easing: 'cubic-bezier(.32, .72, 0, 1)', fill: 'both' }, loin = big ? -6 : -30;
+      if (back && from) from.style.zIndex = o.over + 1;
+      return { parts: [], list: [[to, back ? { transform: [T(loin), 'none'], filter: ['brightness(.8)', 'none'] } : { transform: [T(100), 'none'] }, d], from && [from, back ? { transform: ['none', T(100)] } : { transform: ['none', T(loin)], filter: ['none', 'brightness(.8)'] }, d]], end: () => { if (from) from.style.zIndex = ''; } };
+    },
     pixel: mosaic,
     // Manga : un coup de lame, la case suivante apparaît sous le trait.
     manga: o => slash(o, o.big ? 190 : 90, o.big ? 104 : 56, Manga.lame(o.big ? 104 : 56, o.H), o.big ? 400 : 320, 'cubic-bezier(.5, 0, .1, 1)'),

@@ -236,6 +236,48 @@
     g.globalAlpha = 1;
   }
 
+  /* ---------- La grande fête : la nuit tombe sur la plage, un lampion s'allume par lieu, puis le feu de camp ---------- */
+  let soiree = null;
+  const LAMPION = [['#ff5a4a', '#c22a3a'], ['#ffb02e', '#d9741c'], ['#29b8a8', '#0f7d80'], ['#ff6aa0', '#c0317a']];
+  function grande(g, w, h, t, o, { out, clamp, semis, tombe, pose, rangs, titre, SYS }) {
+    ['nuages', 'fin', 'planches', 'objets-chaud'].forEach(load); const plein = !!(pic.fin && pic.nuages), N = o.trio.length, haut = h * .245, S = semis(N, 8, haut, w - 16, h * .735 - haut, 92), hit = tombe(N, S.c), end = hit[N - 1], f = t - end - .2, nuit = smooth(.4, end + .4, t), z = Math.min(3, devicePixelRatio || 1);
+    if (!soiree || soiree.o !== o || soiree.w !== w || soiree.h !== h || soiree.plein !== plein) {
+      const F = prepare(w, h, { trio: [] }, SYS), r = S.s * .36, fleche = Math.min(20, S.s * .3), P = o.trio.map((_, i) => { const [x, y] = S.at(i), l = Math.floor(i / S.c), u = x / w * 2 - 1; return [x, y + (1 - u * u) * fleche - fleche * .45, l]; });
+      const lampe = (i, on) => { const c = mk(r * 4 * z, r * 4 * z), q = c.getContext('2d'), [a, b] = LAMPION[i % 4]; q.scale(z, z); q.translate(r * 2, r * 2); if (on) { const l = q.createRadialGradient(0, 0, r * .6, 0, 0, r * 2); l.addColorStop(0, 'rgba(255,214,130,.75)'); l.addColorStop(.4, 'rgba(255,170,90,.28)'); l.addColorStop(1, 'rgba(255,150,80,0)'); q.fillStyle = l; q.fillRect(-r * 2, -r * 2, r * 4, r * 4); }
+        q.fillStyle = '#4a0f3c'; q.fillRect(-r * .34, -r * 1.1, r * .68, r * .2); q.fillRect(-r * .3, r * .92, r * .6, r * .16); // les deux anneaux
+        q.beginPath(); q.ellipse(0, 0, r * 1.02, r * .96, 0, 0, 7); q.fillStyle = on ? a : '#6d2350'; q.fill(); q.save(); q.clip(); q.strokeStyle = on ? b : '#54183f'; q.lineWidth = Math.max(.7, r * .05); for (let j = -3; j <= 3; j++) { q.beginPath(); q.ellipse(0, 0, Math.abs(j) / 3.4 * r + .01, r, 0, j < 0 ? Math.PI / 2 : -Math.PI / 2, j < 0 ? Math.PI * 1.5 : Math.PI / 2); q.stroke(); } q.restore();
+        q.beginPath(); q.arc(0, 0, r * .7, 0, 7); q.fillStyle = on ? '#fff6dc' : '#8a4668'; q.fill(); q.globalAlpha = on ? 1 : .3; emoji(q, o.trio[i].emoji, 0, 0, r * .98); q.globalAlpha = 1; return c; };
+      // Les câbles et les lampions éteints, d'un bloc.
+      const fils = mk(w * z, h * z), q = fils.getContext('2d'); q.scale(z, z); q.strokeStyle = '#5a1446'; q.lineWidth = Math.max(1.1, S.s * .02); const lignes = [];
+      for (let l = 0; l < S.l; l++) { const p = P.find(p => p[2] === l), u = p[0] / w * 2 - 1, y0 = p[1] - (1 - u * u) * fleche - r * 1.2, y = x => { const u = x / w * 2 - 1; return y0 + (1 - u * u) * fleche; }; q.beginPath(); for (let x = -4; x <= w + 4; x += 8) q.lineTo(x, y(x)); q.stroke(); lignes.push(y); }
+      const eteints = {}; o.trio.forEach((_, i) => { const [x, y] = P[i], e = o.trio[i].emoji; q.drawImage(eteints[e] = eteints[e] || lampe(i, false), x - r * 2, y - r * 2, r * 4, r * 4); });
+      soiree = { o, w, h, plein, F, S, r, P, fils, lignes, lampe, on: [] };
+    }
+    const s = soiree, F = s.F, k = F.k, r = s.r, X = x => F.ox + x * k, Y = y => F.oy + y * k; clearTimeout(s.bye); s.bye = setTimeout(() => { if (soiree === s) soiree = null; }, 1500);
+    g.globalAlpha = 1; g.drawImage(F.fond, 0, 0, w, h); soleil(g, [1, 1], X(195), Y(430 + 150 * nuit), 92 * k); g.drawImage(F.ciel, 0, 0, w, h); g.drawImage(F.plage, 0, 0, w, h);
+    g.save(); g.translate(F.ox, F.oy); g.scale(k, k); if (pic['objets-chaud']) { const [x, y, W, H, , , L, A] = COUPE.voile; g.save(); g.translate(96 + t * 4, 518); g.rotate(Math.sin(t * 1.3) * .02); g.drawImage(pic['objets-chaud'], x, y, W, H, -L / 2 * .8, -A * .8, L * .8, A * .8); g.restore(); } g.restore();
+    // La nuit : le ciel vire au violet, les premières étoiles.
+    g.save(); g.globalCompositeOperation = 'multiply'; g.globalAlpha = .84 * nuit; const v = g.createLinearGradient(0, 0, 0, h); v.addColorStop(0, '#3a1c78'); v.addColorStop(.55, '#a04a92'); v.addColorStop(1, '#5a2a78'); g.fillStyle = v; g.fillRect(0, 0, w, h); g.restore();
+    { const q = des(19); g.fillStyle = '#fff3d6'; for (let j = 0; j < 46; j++) { const x = q() * w, y = q() * h * .5, d = .6 + q() * 1.1, a = nuit * (.5 + .5 * Math.sin(t * 2 + j * 2)); g.globalAlpha = Math.max(0, a); g.beginPath(); g.arc(x, y, d, 0, 7); g.fill(); } g.globalAlpha = 1; }
+    // Le feu de camp, sur le sable, une fois la liste au complet.
+    const feu = out(clamp(f / .6)); { const x = w / 2, y = h - 46 * k, e = k * 1.05; g.save(); g.translate(x, y); g.scale(e, e); if (feu) { const l = g.createRadialGradient(0, -20, 6, 0, -10, 230); l.addColorStop(0, 'rgba(255,190,90,.62)'); l.addColorStop(.4, 'rgba(255,120,60,.24)'); l.addColorStop(1, 'rgba(255,100,60,0)'); g.globalCompositeOperation = 'lighter'; g.globalAlpha = feu * (.9 + .1 * Math.sin(t * 17)); g.fillStyle = l; g.fillRect(-230, -240, 460, 300); g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1; }
+      g.lineCap = 'round'; [[-26, 6, 24, -5], [26, 6, -24, -5], [-30, 2, 30, 4]].forEach(([a, b, c, d]) => { g.strokeStyle = '#3c0c30'; g.lineWidth = 11; g.beginPath(); g.moveTo(a, b); g.lineTo(c, d); g.stroke(); g.strokeStyle = '#8a3a3c'; g.lineWidth = 6.500; g.stroke(); });
+      [['#ff4a2e', 27, 82], ['#ff9a2e', 19, 58], ['#ffe07a', 11, 34]].forEach(([c, L, H], j) => { const m = feu * (1 + .1 * Math.sin(t * 13 + j * 2)), p = Math.sin(t * 9 + j) * 5; g.fillStyle = c; g.beginPath(); g.moveTo(-L, 0); g.bezierCurveTo(-L * 1.2, -H * .4 * m, -L * .3 + p, -H * .5 * m, p * 1.4, -H * m); g.bezierCurveTo(L * .4 + p, -H * .6 * m, L * 1.250, -H * .36 * m, L, 0); g.quadraticCurveTo(0, 9, -L, 0); if (feu) g.fill(); }); g.restore();
+      if (feu) { const q = des(33); for (let j = 0; j < 34; j++) { const a = q(), v = 70 + q() * 90, u = (f * v / 330 + q()) % 1, x2 = x + (a - .5) * 50 + Math.sin(u * 9 + j) * 20 * u; if (f < u * .8) continue; g.globalAlpha = (1 - u) * .95; g.fillStyle = j % 3 ? '#ffb04a' : '#fff0b0'; g.beginPath(); g.arc(x2, y - 40 - u * 330, 1 + q() * 1.5, 0, 7); g.fill(); } g.globalAlpha = 1; } }
+    // Les guirlandes.
+    const vue = clamp((t - .1) / .4); g.globalAlpha = vue; g.drawImage(s.fils, 0, 0, w, h); g.globalAlpha = 1; if (s.S.s > 36) { const pas = s.S.s / 4, vif = f > 0 ? 1 : nuit * .75; s.lignes.forEach((y, l) => { for (let x = pas * .5, j = 0; x < w; x += pas, j++) { const a = vif * (f > 0 && (Math.floor(t * 5) + j + l) % 3 === 0 ? 1 : .62); g.globalAlpha = a * vue; g.fillStyle = '#ffe6a0'; g.beginPath(); g.arc(x, y(x) + 2, 1.9, 0, 7); g.fill(); } }); g.globalAlpha = 1; }
+    const lampe = i => s.on[i] = s.on[i] || s.lampe(i, true), place = (c, i) => { const [x, y] = s.P[i]; c.drawImage(lampe(i), x - r * 2, y - r * 2, r * 4, r * 4); s.on[i] = null; }, B = rangs(g, o, w, h, S, hit, t, place), C = !B && pose(o, w, h, hit, t, .5, place);
+    if (B) { // une longue liste : une guirlande entière s'allume d'un coup
+      B.montre(g, .1, (l, q) => { g.globalAlpha = q < .05 ? .7 : q < .1 ? .4 : 1; B.rangee(g, l); });
+      if (f > 0) { g.save(); g.globalCompositeOperation = 'lighter'; B.chacune(g, l => { const a = Math.max(0, Math.sin(f * 4.4 - l * .7)) ** 6; if (a > .05) { g.globalAlpha = a * .4; B.rangee(g, l); } }); g.restore(); }
+    }
+    if (C) g.drawImage(C.c, 0, 0, w, h);
+    for (let i = B ? N : C ? C.n : 0; i < N; i++) { const q = t - hit[i]; if (q < 0) break; const [x, y] = s.P[i], e = 1 + .16 * Math.exp(-q * 7) * Math.cos(q * 20), L = r * 4 * e; g.globalAlpha = q < .06 ? .7 : q < .1 ? .4 : 1; g.drawImage(lampe(i), x - L / 2, y - L / 2, L, L); g.globalAlpha = 1; }
+    if (f > 0 && !B) { g.save(); g.globalCompositeOperation = 'lighter'; o.trio.forEach((_, i) => { const [x, y] = s.P[i], a = Math.max(0, Math.sin(f * 4.4 - x / w * 3 - s.P[i][2] * .7)) ** 6; if (a < .05) return; g.globalAlpha = a * .34; g.fillStyle = '#ffc070'; g.beginPath(); g.arc(x, y, r * 1.2, 0, 7); g.fill(); }); g.restore(); }
+    // Le titre de la plage.
+    const a = out(clamp((t - .12) / .42)), m = o.titre.toUpperCase(), enc = TON.encre[2], y0 = h * .165, pop = f > 0 && f < .5 ? 1 + .07 * Math.sin(f / .5 * Math.PI) : 1; g.save(); g.translate(w / 2, y0 - (1 - a) * h * .1); g.scale(pop, pop); g.globalAlpha = clamp(t / .25); g.textAlign = 'center'; g.textBaseline = 'alphabetic'; g.lineJoin = 'round'; let T = 74 * w / 390; do g.font = `400 ${T}px KSud, ${SYS}`; while (g.measureText(m).width > w - 44 && --T > 16);
+    g.strokeStyle = g.fillStyle = enc; g.lineWidth = T * .13; g.strokeText(m, 0, 0); g.fillText(m, T * .03, T * .05); g.fillStyle = '#fff'; g.fillText(m, 0, 0); g.shadowColor = 'rgba(60,10,60,.6)'; g.shadowBlur = 8; titre(g, o.sous, 0, 30, w - 40, 21, n => `400 ${n}px KSudTexte, ${SYS}`); g.restore(); g.globalAlpha = 1;
+  }
   /* ---------- Passages ---------- */
   // Une vague traverse l'écran et laisse la page suivante derrière elle : vers le haut pour un menu, de côté d'un menu à l'autre.
   function passage({ to, W, H, back, big }, P) {
@@ -275,6 +317,13 @@
       done: (c, o, t) => { conga(c, o, t, .3, 0); conga(c, o, t + .1, .26, 1); vague(c, o, t, .1, 1); piano(c, o, t + .17, [-9, -2, 2, 7], .07, .8); vibes(c, o, t + .17, 10, .1, .3); vibes(c, o, t + .29, 14, .12, .7); },
       stamp: (c, o, t, i) => { planche(c, o, t, .42); vibes(c, o, t + .03, [7, 10, 14][i], .16, .7); vibes(c, o, t + .11, [14, 19, 22][i], .09, .6); },
       // Deux mesures au soleil, 116 à la minute : basse, clavier, congas, claves et une petite phrase de vibraphone.
+      // Le feu de camp : guitare de clavier, congas, une phrase de vibraphone et le bois qui crépite.
+      grande: (c, o, t) => {
+        const B = 60 / 122, at = x => t + x * B; vague(c, o, t, .09, 1.6); [[0, [-4, 0, 3, 7], .9], [1.5, [-4, 0, 3, 8], .5], [2, [-9, -2, 1, 6], .8], [3.5, [-9, -2, 3, 6], .5], [4, [-5, -2, 2, 5], .8], [5.5, [-5, -2, 2, 8], .4], [6, [-4, 0, 3, 7, 12], 2.4]].forEach(([s, n, d]) => piano(c, o, at(s), n, .055, d));
+        [[0, -28, .5], [1.5, -21, .3], [2, -33, .5], [3.5, -26, .25], [4, -29, .5], [5.5, -22, .25], [6, -28, 1.5]].forEach(([s, n, d]) => basse(c, o, at(s), n, .26, d)); [[0, 12], [.75, 15], [1.5, 19], [2, 18], [2.75, 15], [3.5, 13], [4, 14], [4.5, 17], [5, 20], [5.5, 22], [6, 24], [6.04, 19]].forEach(([s, n], i) => vibes(c, o, at(s), n, .1, i > 9 ? 1.6 : .45));
+        for (let i = 0; i < 24; i++) hat(c, o, at(i * .25), i % 4 === 2 ? .06 : .026, .02); [[.5, 1], [.75, 1], [1.5, 0], [1.75, 0], [2.5, 1], [2.75, 1], [3.5, 0], [3.75, 1], [4.5, 1], [4.75, 1], [5.25, 0], [5.5, 0], [5.75, 0], [6, 0]].forEach(([s, u]) => conga(c, o, at(s), .16, u)); [0, 2, 4, 6].forEach(s => kick(c, o, at(s), .24));
+        const r = des(91); for (let i = 0; i < 26; i++) noise(c, o, t + .1 + r() * 3.8, 'bandpass', 1800 + r() * 3600, 2.500, .03 + r() * .05, .008 + r() * .012);
+      },
       party: (c, o, t) => {
         const B = 60 / 116, at = x => t + x * B;
         [[0, [-4, 0, 3, 7], .9], [1.5, [-4, 0, 3, 7], .5], [2, [-4, 0, 2, 7], .8], [3.5, [-5, -2, 2, 5], .5], [4, [-5, -2, 2, 5], .4], [5, [-5, -2, 2, 5, 10], 2.4]].forEach(([s, n, d]) => piano(c, o, at(s), n, .055, d));
@@ -289,7 +338,7 @@
 
   const WIDE = { 1: .331, ',': .236, '.': .236, '…': .708, '\u00a0': .234 };
   Styles.add('sud', {
-    fonts: ['KSud', 'KSudTitre', 'KSudTexte'], long: 5.6, make, quest, turn, band, fin, passage, flair, kit,
+    fonts: ['KSud', 'KSudTitre', 'KSudTexte'], long: 5.6, make, quest, turn, band, fin, grande, passage, flair, kit,
     cut: i => ['0 0 390 34', vague(390, 34, 5 + i * 6)],
     // Chiffres toujours aussi hauts : seule leur largeur s'ajuste à l'écran.
     fit: (t, size) => Math.min(1.16, (innerWidth - 44) / (size * [...t].reduce((a, c) => a + (WIDE[c] || .494), 0))),

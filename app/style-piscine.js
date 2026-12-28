@@ -81,10 +81,10 @@ const Piscine = (() => {
   }
 
   /* ---------- Les lettres et la bouée-flèche, rangées en images que la carte graphique sait lire ---------- */
-  const SIGNES = '0123456789,/….', AV = { 0: .507, 1: .29, 2: .49, 3: .504, 4: .511, 5: .515, 6: .4985, 7: .485, 8: .5005, 9: .499, ',': .251, '.': .25, '/': .41, '…': .7, '\u00a0': .16, '\u202f': .16 }, CASE = 256, EM = 236, RAMPE = 14, MOTS = { [Langues.t('metres')]: [Langues.t('metres').toUpperCase(), 0], [Langues.t('kilometres')]: [Langues.t('kilometres').toUpperCase(), 0] }, EMM = 104;
+  const SIGNES = '0123456789,/….', AV = { 0: .507, 1: .29, 2: .49, 3: .504, 4: .511, 5: .515, 6: .4985, 7: .485, 8: .5005, 9: .499, ',': .251, '.': .25, '/': .41, '…': .7, '\u00a0': .16, '\u202f': .16 }, CASE = 256, EM = 236, RAMPE = 14, MOTS = Object.fromEntries(['metres', 'kilometres', 'feet', 'miles'].map((k, rang) => [Langues.t(k), [Langues.t(k).toUpperCase(), 0, rang]])), PLH = 256 * 4 + 160 * 4, EMM = 104;
   let lettres = null, prete = false;
   function planche() { // chaque trait porte sa distance au bord : on en tire un contour net et un joint régulier
-    const W = 1024, H = CASE * 4 + 320, c = mk(W, H), g = c.getContext('2d', { willReadFrequently: true }), dd = mk(W, H), i = dd.getContext('2d'); g.fillStyle = '#000'; g.fillRect(0, 0, W, H);
+    const W = 1024, H = PLH, c = mk(W, H), g = c.getContext('2d', { willReadFrequently: true }), dd = mk(W, H), i = dd.getContext('2d'); g.fillStyle = '#000'; g.fillRect(0, 0, W, H);
     const tout = f => { [...SIGNES].forEach((s, k) => f(s, (k % 4 + .5) * CASE, ((k >> 2) + .5) * CASE + EM * .4, EM)); Object.values(MOTS).forEach(([m], k) => f(m, W / 2, CASE * 4 + 160 * k + 80 + EMM * .4, EMM)); };
     g.font = `400 100px ${FACE}`; Object.values(MOTS).forEach(m => { m[1] = g.measureText(m[0]).width / 100; }); // largeur du mot, en corps
     [g, i].forEach(q => { q.textAlign = 'center'; q.textBaseline = 'alphabetic'; q.lineJoin = 'round'; });
@@ -187,7 +187,7 @@ void main(){
  if(p.y>uHb-.5){float kb=p.y-uHb,d=abs(mod(p.x-uW*.5+49.,98.)-49.);vec3 m=vec3(1.,.886,.735)*(.985+.05*(texture2D(sV,p/9.).x-.5)+.05*(texture2D(sV,p/140.).y-.5));
   m*=1.-.32*exp(-d*d/.5)*step(kb,40.);m*=1.-.38*exp(-(kb-40.)*(kb-40.)/.6);m*=1.-.30*exp(-max(kb-1.,0.)/2.2)+.10*exp(-(kb-6.)*(kb-6.)/6.);im=mix(im,m,smoothstep(-.5,.5,kb*uZ));}
  im=im*(1.+im/7.)/(1.+im*.32)*1.14;gl_FragColor=vec4(pow(clamp(im,0.,1.),vec3(1./2.2)),1.);}`
-    .replace(/\bEMM\b/g, EMM.toFixed(1)).replace(/\bEM\b/g, EM.toFixed(1)).replace(/\bRP\b/g, (2 * RAMPE).toFixed(1)).replace(/\bPL\b/g, `vec2(1024.,${(CASE * 4 + 320).toFixed(1)})`);
+    .replace(/\bEMM\b/g, EMM.toFixed(1)).replace(/\bEM\b/g, EM.toFixed(1)).replace(/\bRP\b/g, (2 * RAMPE).toFixed(1)).replace(/\bPL\b/g, `vec2(1024.,${PLH.toFixed(1)})`);
   const NOMS = ['uE', 'uZ', 'uT', 'uHb', 'uW', 'uEau', 'uCiel', 'uC0', 'uC1', 'uC2', 'uN', 'uFr', 'uB', 'uClair', 'uEm', 'uG', 'uNum', 'uMot', 'uMotUv', 'uF', 'uO', 'uK', 'sL', 'sV', 'sM', 'sF'];
 
   let G = null, essai = false, Q = 2, lumiere = null;
@@ -237,7 +237,7 @@ void main(){
     gl.uniform2f(U.uE, o.y0, o.h); gl.uniform1f(U.uZ, Q); gl.uniform1f(U.uT, o.temps || temps()); gl.uniform1f(U.uHb, o.hb === undefined ? 9999 : o.hb); gl.uniform1f(U.uW, o.w);
     gl.uniform3fv(U.uEau, T.eau); gl.uniform3fv(U.uCiel, T.ciel); gl.uniform3f(U.uC0, ...T.c.slice(0, 3)); gl.uniform3f(U.uC1, ...T.c.slice(3, 6)); gl.uniform3f(U.uC2, ...T.c.slice(6)); gl.uniform3fv(U.uN, T.n.map(v => v * T.force)); gl.uniform3fv(U.uFr, T.frise); gl.uniform3fv(U.uB, T.f); gl.uniform1f(U.uClair, T.clair);
     gl.uniform4fv(U.uG, plat3(n ? signes(n) : [], 7)); gl.uniform1f(U.uEm, n ? n.em : 1); gl.uniform4f(U.uNum, n ? n.x : 0, n ? n.y : 0, n ? large(n.t) * n.em / 2 : -999, n ? n.em * .4 : -999);
-    const M = m && MOTS[m.t]; gl.uniform4f(U.uMot, M ? m.x : 0, M ? m.y : 0, M ? M[1] * m.em / 2 : -999, M ? m.em * .4 : -999); gl.uniform4f(U.uMotUv, M ? m.em : 1, CASE * 4 + 80 + (m && m.t === Langues.t('kilometres') ? 160 : 0), m && m.a !== undefined ? m.a : 1, 0);
+    const M = m && MOTS[m.t]; gl.uniform4f(U.uMot, M ? m.x : 0, M ? m.y : 0, M ? M[1] * m.em / 2 : -999, M ? m.em * .4 : -999); gl.uniform4f(U.uMotUv, M ? m.em : 1, CASE * 4 + 80 + (M ? 160 * M[2] : 0), m && m.a !== undefined ? m.a : 1, 0);
     gl.uniform4f(U.uF, f ? f.x : 0, f ? f.y : 0, f ? f.t : 0, f ? f.a : 0); gl.uniform4fv(U.uO, plat3(o.ondes || [], 4)); gl.uniform4fv(U.uK, plat3((o.calme || []).map(([a, b, x, y]) => [(a + x) / 2, (b + y) / 2, (x - a) / 2, (y - b) / 2]).concat([[-9999, 0, 0, 0], [-9999, 0, 0, 0], [-9999, 0, 0, 0]]), 3));
     gl.drawArrays(gl.TRIANGLES, 0, 3); return [c, 0, c.height - h, w, h];
   }
@@ -346,6 +346,35 @@ void main(){
     const a = out((t - HIT[N - 1] - .4) / .4); if (a > 0) { g.globalAlpha = a; g.textAlign = 'center'; g.textBaseline = 'alphabetic'; g.fillStyle = css(B.encre); g.font = `400 ${petit ? 24 : 28}px ${TITRE}`; Langues.fit(g, Langues.t('endDay'), w - 40); g.fillText(Langues.t('endDay'), w / 2, h - (petit ? 44 : 66) + (1 - a) * 14); g.globalAlpha = 1; }
   }
 
+  /* ---------- La grande fête : une bouée par lieu tombe à l'eau, puis une longue vague les soulève toutes ---------- */
+  let bain = null;
+  function grande(g, w, h, t, o, { out, semis, tombe, rangs, titre, dice, emoji }) {
+    charge(); const N = o.trio.length, court = h < 740, bas = court ? 96 : 122, em = court ? 92 : 118, S = semis(N, 14, 160, w - 28, h - 160 - bas - (N > 40 && court ? 26 : 12), 104), HIT = tombe(N, S.c), end = HIT[N - 1], f = t - end - .2, n = HIT.filter(x => t >= x).length, r = Math.max(5, Math.round(S.s * .45)), B = BASSIN.froid, T = temps(), pas = n ? t - HIT[n - 1] : 1, z = Math.min(3, devicePixelRatio || 1);
+    if (!bain || bain.o !== o || bain.r !== r) bain = { o, r, pots: new Map() };
+    const moi = bain; clearTimeout(moi.bye); moi.bye = setTimeout(() => { if (bain === moi) bain = null; }, 1500);
+    // Chaque bouée et son emoji, dessinés une fois.
+    const ronde = i => { const e = o.trio[i].emoji, key = e + i % 5; if (!moi.pots.has(key)) { const a = anneau(r, i % 5), W = a.t, c = mk(W * z, W * z), q = c.getContext('2d'); q.scale(z, z); q.drawImage(a, 0, 0, W, W); emoji(q, e, W / 2, W / 2, r * .86); c.t = W; moi.pots.set(key, c); } return moi.pots.get(key); };
+    const chocs = (N > 40 ? HIT.map((a, i) => i % S.c === S.c >> 1 ? a : 99) : HIT).map((a, i) => [...S.at(i), t - a, t > a && t - a < 1.6 ? 2.6 * Math.exp(-(t - a) * 1.8) * smooth(0, .06, t - a) : 0]).filter(c => c[3] > .05).slice(-3); if (f > 0 && f < 2.6) chocs.push([w / 2, h - bas / 2, f, 6 * Math.exp(-f * 1.2) * smooth(0, .08, f)]);
+    const nb = `${o.total - N + n}/${o.total}`, taille = Math.min(em, (w - 90) / large(nb));
+    if (prete) { const e = { w, h, y0: 0, temps: T, ton: bassin(900), num: { t: nb, x: w / 2, y: h - bas / 2 - 14, em: taille * (1 + .07 * Math.max(0, 1 - pas / .22)) }, ondes: chocs, calme: [[-40, 62, w + 40, 150]] }; if (G) { const [c, a, b, W, H] = peint(e); g.drawImage(c, a, b, W, H, 0, 0, w, h); } else simple(g, e); } else { g.fillStyle = css(B.c[0]); g.fillRect(0, 0, w, h); }
+    const a = out((t - .25) / .4); g.globalAlpha = a; g.fillStyle = css(B.encre); g.textAlign = 'center'; g.textBaseline = 'alphabetic'; titre(g, o.titre, w / 2, 110, w - 40, 31, n => `400 ${n}px ${TITRE}`); titre(g, o.sous, w / 2, 138, w - 40, 20, n => `400 ${n}px ${TEXTE}`); g.globalAlpha = 1;
+    const Q = rangs(g, o, w, h, S, HIT, t, (c, i) => { const [x, y] = S.at(i), b = ronde(i), W = b.t; ombre(c, x + r * .12, y + r * .22, r, .32); c.save(); c.translate(x, y); c.rotate(Math.sin(i * 1.7) * .06); c.drawImage(b, -W / 2, -W / 2, W, W); c.restore(); });
+    if (Q) { // une longue liste : une ligne d'eau de bouées par plongeon, qui flotte d'un bloc
+      Q.chacune(g, (l, y) => {
+        const k = Q.quand(l); if (k < -.24) return; const q = clamp((k + .24) / .24), chute = 1 - q * q, u = f > 0 ? Math.exp(-(((f * 330 - (h - y)) / 95) ** 2)) + Math.exp(-(((f * 330 - 560 - (h - y)) / 95) ** 2)) * .7 : 0, e = 1 + chute * .3 + u * .03;
+        g.globalAlpha = clamp(q * 4); g.translate(w / 2 + (k > 0 ? Math.sin(T * .8 + l * 1.3) * r * .09 : 0), y - chute * Math.min(60, S.dy * 1.3) + (k > 0 ? Math.sin(T * 1.5 + l * .8) * r * .06 : 0) - u * r * .45); g.scale(e, e); g.translate(-w / 2, -y); Q.rangee(g, l);
+      });
+      for (let l = 0; l < Q.l; l++) { const k = Q.quand(l), y = Q.milieu(l); if (k <= 0 || k >= .6) continue; const j = dice(31 + l * 7), a = new Path2D(), b = new Path2D(); for (let e = 0; e < 36; e++) { const x = 10 + j() * (w - 20), v = 60 + j() * 120, d = (1 + j() * 2.2) * (1 - k / .6), Y = y - v * k + 260 * k * k; const p = e % 3 ? a : b; p.moveTo(x + d, Y); p.arc(x, Y, d, 0, TAU); } g.fillStyle = '#fff'; g.fill(a); g.fillStyle = '#c9f6fb'; g.fill(b); }
+    } else o.trio.forEach((_, i) => {
+      const k = t - HIT[i]; if (k < -.24) return; const [x, y] = S.at(i), q = clamp((k + .24) / .24), chute = 1 - q * q, vit = k > 0 ? Math.exp(-k * 2.8) * Math.sin(k * 12) * .1 : 0, u = f > 0 ? Math.exp(-(((f * 330 - (h - y)) / 95) ** 2)) + Math.exp(-(((f * 330 - 560 - (h - y)) / 95) ** 2)) * .7 : 0; // deux houles remontent le bassin
+      const X = x + (k > 0 ? Math.sin(T * .8 + i * 2) * r * .035 : 0), Y = y - chute * 120 + (k > 0 ? Math.sin(T * 1.5 + i) * r * .035 : 0) - u * r * .3, L = (1 + chute * .7 + u * .13) * (1 - vit), c = ronde(i), W = c.t * L;
+      ombre(g, x + r * (.12 + chute * .7 + u * .2), y + r * (.22 + chute * 1.3 + u * .3), r * (1 + chute * .2), .32 * (1 - chute * .6)); g.save(); g.globalAlpha = clamp(q * 4); g.translate(X, Y); g.rotate(Math.sin(T * .9 + i * 1.7) * .06 + u * .22); g.drawImage(c, -W / 2, -W / 2, W, W); g.restore();
+      if (k > 0 && k < .6) { const j = dice(31 + i * 7), m = r / 60; for (let e = 0; e < (r > 26 ? 20 : 8); e++) { const an = j() * TAU, v = (70 + j() * 130) * m, R = r * .9 + v * k * (1.4 - k), y2 = (-190 * k * (.4 + j()) + 420 * k * k) * m, d = Math.max(.7, (1.6 + j() * 3.4) * m) * (1 - k / .6); g.fillStyle = e % 3 ? '#fff' : '#c9f6fb'; g.beginPath(); g.arc(x + Math.cos(an) * R, y + Math.sin(an) * R * .8 + y2 * .5, d, 0, TAU); g.fill(); } }
+    });
+    // Le grand plongeon : des gerbes d'eau montent du bord.
+    if (f > 0 && f < 1.5) { const j = dice(77); for (let e = 0; e < 120; e++) { const x = j() * w, v = 330 + j() * 420, D = j() * .22, q = f - D, d = 1.6 + j() * 4.6; if (q < 0) continue; const y = h + 10 - v * q * 1.5 + 620 * q * q; if (y > h + 10) continue; g.globalAlpha = .9; g.fillStyle = 'rgba(8,80,120,.25)'; g.beginPath(); g.arc(x + 1.5, y + 2.5, d, 0, TAU); g.fill(); g.fillStyle = e % 4 ? '#fff' : '#c9f6fb'; g.beginPath(); g.arc(x + (j() - .5) * 60 * q, y, d, 0, TAU); g.fill(); } }
+    g.globalAlpha = 1;
+  }
   /* ---------- Passages : une ligne d'eau traverse l'écran, la page suivante se découvre derrière elle ---------- */
   function passage({ to, W, H, back, big }, P) {
     const A = big ? 13 : 7, long = big ? W : H, loin = big ? H : W, ep = 100, z = Math.min(2, devicePixelRatio || 1), fil = v => A * Math.sin(v / 58) + A * .4 * Math.sin(v / 27 + 1), c = mk((long + 84) * z, ep * z), g = c.getContext('2d'); g.scale(z, z); g.translate(42, 0);
@@ -371,6 +400,11 @@ void main(){
       done: (c, o, t) => { plouf(c, o, t, .36); acier(c, o, t + .14, 7, .12, .4); acier(c, o, t + .24, 16, .13, .7); },
       stamp: (c, o, t, i) => { plouf(c, o, t, .42); acier(c, o, t + .06, [4, 7, 12][i], .15, .5); },
       // Une petite ritournelle à nous, balancée, sur trois accords.
+      grande: (c, o, t) => { // un grand plongeon, puis la ritournelle au tambour d'acier, plus longue
+        plouf(c, o, t, .6); noise(c, o, t + .05, 'bandpass', [2800, 700], .6, .2, .9, .05); const B = .14, D = t + .3;
+        [[0, 12], [2, 16], [3, 19], [5, 17], [6, 16], [8, 14], [10, 17], [11, 21], [13, 19], [14, 17], [16, 16], [17, 19], [18, 24], [20, 23], [22, 24]].forEach(([s, n], i, l) => { const f = i === l.length - 1; acier(c, o, D + s * B, n, .15, f ? 1.4 : .42); if (i % 2 === 0) acier(c, o, D + s * B, n - (f ? 5 : 3), .065, f ? 1.3 : .34); });
+        [[0, -21], [3, -14], [6, -21], [8, -16], [11, -9], [14, -14], [16, -21], [18, -14], [20, -14], [22, -21]].forEach(([s, n]) => basse(c, o, D + s * B, n, .2, s === 22 ? 1 : .3)); for (let i = 0; i < 22; i++) maraca(c, o, D + i * B, i % 4 === 2 ? .06 : .026); clapot(c, o, D + 22.5 * B, .08, .6);
+      },
       party: (c, o, t) => {
         const B = .148; [[0, 12], [1.5, 16], [3, 14], [4, 9], [6, 11], [7, 14], [8, 12], [9.5, 7], [11, 9], [12, 16], [13, 14], [14, 11], [16, 12]].forEach(([s, n], i, l) => { const f = i === l.length - 1; acier(c, o, t + s * B, n, .15, f ? 1.3 : .42); if (i % 2 === 0 || f) acier(c, o, t + s * B, n - (f ? 5 : 3), .06, f ? 1.2 : .34); });
         [[0, -21], [3, -14], [4, -16], [7, -9], [8, -21], [11, -14], [12, -14], [14, -17], [16, -21]].forEach(([s, n]) => basse(c, o, t + s * B, n, .2, s === 16 ? .9 : .3));
@@ -378,10 +412,10 @@ void main(){
       }
     };
   }
-  return { make, quest, turn, band, fin, passage, kit };
+  return { make, quest, turn, band, fin, grande, passage, kit };
 })();
 Styles.add('piscine', {
   fonts: ['KPiscineChiffres', 'KPiscineTitre', 'KPiscineTexte'], long: 5, pane: true,
-  make: Piscine.make, quest: Piscine.quest, turn: Piscine.turn, band: Piscine.band, fin: Piscine.fin, passage: Piscine.passage, kit: Piscine.kit,
+  make: Piscine.make, quest: Piscine.quest, turn: Piscine.turn, band: Piscine.band, fin: Piscine.fin, grande: Piscine.grande, passage: Piscine.passage, kit: Piscine.kit,
   fly: [720, 'cubic-bezier(.4, .2, .15, 1)'],
 });

@@ -1,5 +1,5 @@
 /* © 2026 Léo Fournier. All rights reserved. */
-const VERSION = '3.4.7';
+const VERSION = '3.5';
 const KEY = 'kocchi';
 const $ = id => document.getElementById(id);
 const note = $('note');
@@ -7,8 +7,22 @@ const note = $('note');
 /* ---------- Mémoire du téléphone ---------- */
 let state = { places: [], status: {}, current: null, test: null };
 let saveFailed = false;
+// Des listes toujours lisibles, même si l'enregistrement ou le fichier est abîmé.
+function propres(lists) {
+  const vues = new Set(['vrac']);
+  return (Array.isArray(lists) ? lists : []).filter(l => l && typeof l.id === 'string' && l.id && typeof l.name === 'string' && l.name.trim() && !vues.has(l.id) && vues.add(l.id)).map(l => ({ id: l.id, name: [...l.name.trim()].slice(0, 40).join('') }));
+}
+const pareil = (a, b) => a.normalize('NFC').toLowerCase() === b.normalize('NFC').toLowerCase(); // deux noms de liste
 function load() {
-  try { Object.assign(state, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch { /* première ouverture */ }
+  try {
+    const lu = localStorage.getItem(KEY);
+    if (lu === null) return; // première ouverture, ou mémoire vidée par le téléphone : on garde ce qui est à l'écran
+    state = { places: [], status: {}, current: null, test: null, ...JSON.parse(lu) }; // tout est relu : ce qu'un autre onglet a effacé ne revient pas
+  } catch { /* enregistrement illisible */ }
+  if (!Array.isArray(state.places)) state.places = [];
+  if (!state.status || typeof state.status !== 'object') state.status = {};
+  if (state.lists) state.lists = propres(state.lists);
+  if (state.dans && (typeof state.dans !== 'object' || Array.isArray(state.dans))) state.dans = {};
   if (state.current && !byId(state.current)) state.current = null;
 }
 function save() {
@@ -18,8 +32,19 @@ function save() {
 const pool = () => state.test ? state.test.places : state.places;
 const status = () => state.test ? state.test.status : state.status;
 const byId = id => pool().find(p => p.id === id);
-const count = s => pool().filter(p => status()[p.id] === s).length;
-const todo = () => pool().filter(p => !status()[p.id]);
+const count = (s, l = pool()) => l.filter(p => status()[p.id] === s).length;
+const todo = (l = pool()) => l.filter(p => !status()[p.id]);
+// Listes facultatives, rangées à côté des lieux, qui ne changent pas : une version d'avant les ignore sans rien perdre.
+// state.lists = [{ id, name }] ; state.dans = { lieu: liste } ; state.suivie = liste suivie, 'vrac' (les lieux sans liste), ou rien (tous les lieux).
+const listes = () => state.test || !Array.isArray(state.lists) ? [] : state.lists;
+const existe = l => l === 'vrac' && listes().length || listes().some(x => x.id === l) ? l : null;
+const rang = id => existe((state.dans || {})[id]) || 'vrac';
+const du = l => l ? pool().filter(p => rang(p.id) === l) : pool();
+const suivie = () => { const l = existe(state.suivie); return l && du(l).length ? l : null; };
+const suivis = () => du(suivie()); // ce que montrent l'écran de choix, son score et la fête
+const nom = l => !l ? T('allPlaces') : l === 'vrac' ? T('loose') : listes().find(x => x.id === l).name;
+const bilan = l => `${count('done', l)} / ${l.length}`;
+const ensembles = () => [null, ...listes().map(l => l.id), ...(du('vrac').length ? ['vrac'] : [])];
 load();
 // Appli fermée pendant un essai : on rouvre sur l'écran de départ, avec la vraie quête mise de côté s'il y en avait une.
 let stays = false; // simple changement de langue : l'essai continue
@@ -33,10 +58,10 @@ if (state.test && !stays) {
 // Réglages d'apparence : à part, pour ne jamais toucher aux lieux ni au score.
 const MENUS = ['kocchi', 'soleil', 'mandarine', 'flamant', 'pomme', 'lagon', 'azur', 'cobalt', 'violette', 'prune', 'foret'];
 const NOMBRES = ['1', '3', '5', 'all']; // lieux proposés à la fois
-let look = { style: 'chiffre', menu: 'kocchi', son: true, nombre: '3' };
+let look = { style: 'chiffre', menu: 'kocchi', son: true, nombre: '3', unite: /^en-(US|LR)\b/i.test(navigator.language) ? 'mi' : 'm' }; // unité : celle du pays du téléphone, au premier lancement
 const sound = (what, ...more) => { if (look.son) Son.play(Skin.name, what, ...more); };
 try { Object.assign(look, JSON.parse(localStorage.getItem('kocchi-look') || '{}')); } catch { /* réglages par défaut */ }
-function dress(more) { Object.assign(look, more); if (!MENUS.includes(look.menu)) look.menu = 'kocchi'; if (!NOMBRES.includes(look.nombre)) look.nombre = '3'; try { localStorage.setItem('kocchi-look', JSON.stringify(look)); } catch { /* le temps de la visite */ } document.body.dataset.menu = look.menu; Skin.set(look.style); }
+function dress(more) { Object.assign(look, more); if (!MENUS.includes(look.menu)) look.menu = 'kocchi'; if (!NOMBRES.includes(look.nombre)) look.nombre = '3'; Geo.miles = look.unite === 'mi'; document.body.dataset.unite = Geo.miles ? 'mi' : 'm'; try { localStorage.setItem('kocchi-look', JSON.stringify(look)); } catch { /* le temps de la visite */ } document.body.dataset.menu = look.menu; Skin.set(look.style); }
 dress({});
 
 /* ---------- Position et boussole ---------- */
@@ -119,7 +144,7 @@ function heading() {
 
 /* ---------- Petits outils d'affichage ---------- */
 // Espace insécable devant la ponctuation double, pour ne pas la renvoyer à la ligne.
-const nb = t => typeof t === 'string' ? t.replace(/ ([:;?!»])/g, '\u00a0$1').replace(/« /g, '«\u00a0').replace(/(\d) (?=h\b|€|¥|km\b|m\b|min\b)/g, '$1\u00a0') : t;
+const nb = t => typeof t === 'string' ? t.replace(/ ([:;?!»])/g, '\u00a0$1').replace(/« /g, '«\u00a0').replace(/(\d) (?=h\b|€|¥|km\b|m\b|mi\b|ft\b|min\b)/g, '$1\u00a0') : t;
 function el(tag, props = {}, ...kids) {
   const n = document.createElement(tag);
   for (const [k, v] of Object.entries(props)) {
@@ -143,7 +168,8 @@ function chevron(fn, label = T('back')) {
 }
 const put = (n, text) => { text = nb(text); if (n && n.textContent !== text) n.textContent = text; };
 const say = text => { $('live').textContent = text; };
-const far = d => Geo.metres(d).join(' ');
+const precision = () => Geo.miles ? { n: Geo.nombre(me.acc), u: Geo.unite(me.acc) } : { n: Math.round(me.acc), u: 'm' }; // celle du GPS
+const far = d => Geo.courte(d).join(' ');
 const label = p => [el('b', {}, p.name), p.desc && el('span', {}, p.desc)].filter(Boolean);
 const mapsUrl = p => `https://www.google.com/maps/dir/?api=1&destination=${p.lat},${p.lng}&travelmode=${me && Geo.distance(me, p) > 2000 ? 'transit' : 'walking'}`;
 
@@ -182,11 +208,11 @@ const seen = p => counts.has(p.id) ? counts.get(p.id).v : null;
 const width = n => Skin.fit(n) || (n.length < 3 ? 1 : n.length === 3 ? .676 : .44);
 // Là-haut garde des chiffres toujours aussi hauts : seule leur largeur change.
 const scale = (n, k = 1) => `scale(${width(n) * k}, ${(Skin.fit(n) ? 1 : width(n)) * k})`;
+const MOTS = { m: 'metres', km: 'kilometres', ft: 'feet', mi: 'miles' };
 function digits(d) {
-  if (d === null) return ['…', ''];
-  if (d < 999.5) return [String(Math.round(d)), T('metres')];
-  const km = d / 1000;
-  return [km < 9.95 ? Langues.decimal(km) : Math.round(km).toLocaleString('fr-FR'), T('kilometres')];
+  if (d === null) return ['…', '', '', ''];
+  const u = Geo.unite(d);
+  return [Geo.nombre(d), T(MOTS[u]), u, Geo.loin(d) ? u : '']; // le nombre, l'unité en toutes lettres, en abrégé, et en abrégé seulement au loin
 }
 
 /* ---------- État de l'écran ---------- */
@@ -204,6 +230,9 @@ let inSafari = false;     // il a choisi de rester dans Safari (gardé le temps 
 try { inSafari = !!sessionStorage.getItem('kocchi-safari'); } catch { /* tant pis */ }
 let tab = 'todo', query = '';
 let choisis = null;       // lieux cochés dans la liste, null hors sélection
+let vueListe = null;      // liste ouverte dans « Mes lieux », null pour tous les lieux
+let pour = null;          // liste que l'on remplit en cochant des lieux
+let rangement = null, nommer = null; // ce que rangent ou nomment les pages « ranger » et « nouvelle »
 let busy = false;         // une bande s'ouvre ou se referme
 let told = null;          // { text, until } : message passager
 let scrolled = 0;         // place dans la liste, pour y revenir
@@ -283,7 +312,7 @@ function melt(g, how = {}) {
   Passage.run(Skin.name, { to, from, ...how }).then(done);
 }
 // À quelle profondeur est chaque écran : descendre et revenir n'ont pas le même sens.
-const DEPTH = { menu: 1, more: 1, list: 2, look: 2, settings: 2, style: 3, tint: 3, offer: 3, place: 3, add: 2, neuf: 3, emoji: 4 };
+const DEPTH = { menu: 1, more: 1, lieux: 1.5, suivre: 1, list: 2, look: 2, settings: 2, style: 3, tint: 3, offer: 3, unit: 3, place: 3, add: 2, neuf: 3, emoji: 4, ranger: 4, nouvelle: 5 };
 function route(a, b) {
   const x = DEPTH[a] || 0, y = DEPTH[b] || 0;
   return { back: y < x, big: !x !== !y || (!x && a !== b) };
@@ -294,7 +323,7 @@ function draw(plain) {
   const m = mode(), key = page || m, g = plain === true || (was === key && key !== 'choose' && key !== 'place') ? null : ghost(), how = route(was, key);
   const was0 = was;
   was = key;
-  if (key !== 'list' || choisis) document.querySelector('.fait')?.remove(); // il couvrirait les boutons du bas
+  if (!['list', 'lieux'].includes(key) || choisis) document.querySelector('.fait')?.remove(); // il couvrirait les boutons du bas
   if (page) {
     fillPage(pages[page](), was0 === page);
     show('page');
@@ -361,7 +390,7 @@ const corps = (n = $('page')) => n.querySelector('.corps');
 function fillPage([back, title, ...rest], stay) {
   const at = stay && corps() ? corps().scrollTop : 0;
   const a = c => rest.filter(n => n && n.classList.contains(c)), droite = a('droite'), pied = a('pied');
-  $('page').replaceChildren(el('div', { class: 'tete' }, back, title, ...droite), el('div', { class: 'corps' }, ...rest.filter(n => n && !droite.includes(n) && !pied.includes(n))), ...pied);
+  $('page').replaceChildren(el('div', { class: 'tete', 'data-titre': title.textContent }, back, title, ...droite), el('div', { class: 'corps' }, ...rest.filter(n => n && !droite.includes(n) && !pied.includes(n))), ...pied);
   $('page').classList.remove('tous');
   $('page').hidden = false;
   fitTitle();
@@ -370,23 +399,26 @@ function fillPage([back, title, ...rest], stay) {
 // Le titre tient sur une ligne ; un nom vraiment long en prend deux, plus petites.
 function fitTitle() {
   const h = $('page').querySelector('h1');
-  if (!h || $('page').hidden) return;
+  if (!h || $('page').hidden || h.querySelector('.suivre')) return; // le nom de la liste suivie se coupe tout seul
   h.style.fontSize = '';
   h.classList.remove('long', 'plein');
   const r = document.createRange();
   r.selectNodeContents(h);
   let size = parseFloat(getComputedStyle(h).fontSize);
-  const lines = () => new Set([...r.getClientRects()].map(b => Math.round(b.top))).size;
+  // Deux rectangles à moins d'une demi-lettre l'un de l'autre sont sur la même ligne (le nom d'une liste a le sien, un peu décalé).
+  const lines = () => { const y = [...r.getClientRects()].map(b => (b.top + b.bottom) / 2).sort((a, b) => a - b); return y.filter((v, i) => !i || v - y[i - 1] > size / 2).length; };
   while (size > 21 && lines() > 1) h.style.fontSize = (size -= 1) + 'px';
   h.classList.toggle('long', lines() > 1);
   h.classList.toggle('plein', r.getBoundingClientRect().right > innerWidth - 104);
 }
 function open(p) {
   page = p;
-  choisis = null;
+  choisis = pour = null;
   sel = null;
   draw();
+  if (!p && indice && [...document.querySelectorAll('.suivre')].some(n => n.offsetParent)) { indice = false; tell(T('followHint')); }
 }
+let indice = false; // première liste créée : on dit une fois où la choisir
 function tell(text) { told = { text, until: Date.now() + 3000 }; tick(); setTimeout(tick, 3100); }
 // Si la bande de la nouvelle version attend derrière le message, elle laisse d'abord passer ce toucher.
 addEventListener('pointerdown', () => { if (told) { told = null; if (neuve) setTimeout(tick, 350); else tick(); } }, true);
@@ -413,6 +445,8 @@ function langues() {
   hush(); // le panneau arrive sous le doigt : un double toucher ne choisit rien
   box.querySelector('[aria-pressed=true]').focus({ preventScroll: true });
 }
+// Le score, quand il y a des listes : il dit laquelle est suivie et mène au choix.
+const listeBtn = (cls = 'score') => el('button', { type: 'button', class: cls + ' suivre', 'aria-label': `${T('follow')} ${nom(suivie())}, ${bilan(suivis())}`, onclick: () => { if (!busy) open('suivre'); } }, suivie() && el('span', { class: 'nomliste' }, nom(suivie())), el('span', {}, bilan(suivis())), bas());
 const menuBtn = () => btn(motMenu(), () => open('menu'), 'menu');
 // Lieux ajoutés à la main et pas encore vus dans la liste : un petit chiffre guide jusqu'à eux.
 let frais = []; // ceux que la liste montre en premier pendant cette visite
@@ -447,7 +481,7 @@ const sheets = {
       langBtn(),
       menuBtn(),
       p ? mid(el('h1', {}, p.name), p.desc && el('p', {}, p.desc))
-        : mid(el('p', { class: 'big' }, String(todo().length)), el('p', {}, el('b', {}, T('toFind', { n: todo().length })))),
+        : mid(el('p', { class: 'big' }, String(todo(suivis()).length)), el('p', {}, el('b', {}, T('toFind', { n: todo(suivis()).length }))), suivie() && el('p', {}, nom(suivie()))),
       btn(T(p ? 'resume' : 'start'), startSensors, 'go')];
   },
 
@@ -456,7 +490,8 @@ const sheets = {
     return [
       chevron(() => { open('list'); corps().scrollTop = scrolled; }),
       state.test || wantTest ? null : btn(T('del'), () => demande([p.id], () => { open('list'); corps().scrollTop = scrolled; }), 'menu'),
-      mid(el('p', { class: 'big', id: 'pnum' }), el('p', { id: 'pdir' }), el('p', { class: 'label' }, ...label(p)), p.note && el('p', {}, p.note)),
+      mid(el('p', { class: 'big', id: 'pnum' }), el('p', { id: 'pdir' }), el('p', { class: 'label' }, ...label(p)), p.note && el('p', {}, p.note),
+        state.test || wantTest ? null : btn(el('span', {}, `${T('list')}${Langues.code === 'fr' ? '\u00a0' : ''}: `, el('b', {}, rang(p.id) === 'vrac' ? T('noList') : nom(rang(p.id))), ' ›'), () => { const id = p.id, fiche = () => { page = null; sel = id; draw(); }; rangement = { ids: [id], retour: fiche, apres: l => { place([id], l); fiche(); } }; open('ranger'); }, 'rangee')),
       btn(T('goThere'), () => take(p), 'go'),
       btn(T(done ? 'reopen' : 'already'), () => {
         const book = state.test || state;
@@ -472,8 +507,12 @@ const sheets = {
 
 /* ---------- Menu, lieux, et suppléments d'une quête ---------- */
 const fold = t => t.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
+// L'emoji d'un lieu porte un liseré clair : une tour rouge se voit aussi sur un menu rouge.
+const intitule = p => [el('span', { class: 'liser' }, p.emoji), ` ${p.name}`];
 const item = (text, value, fn, own) => el(fn ? 'button' : 'div', { class: 'item', ...(fn ? { type: 'button', onclick: fn } : {}), ...(own ? { 'data-own': '' } : {}) }, el('span', {}, text), value && el('span', { class: 'value' }, value));
 const check = () => { const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg'), q = document.createElementNS('http://www.w3.org/2000/svg', 'path'); s.setAttribute('viewBox', '0 0 24 24'); s.setAttribute('class', 'on'); q.setAttribute('d', 'M4 12.5 9.5 18 20 6.5'); s.append(q); return s; };
+// Une ligne qui mène à une autre page (le style de base y met une petite flèche).
+const va = (...a) => { const n = item(...a); n.classList.add('va'); return n; };
 // Ajout d'un lieu : ce qui est tapé, trouvé, puis en cours d'ajout.
 const idDe = p => p.lat.toFixed(5) + ',' + p.lng.toFixed(5);
 // Demande au téléphone de ne pas effacer les lieux pour faire de la place.
@@ -495,12 +534,14 @@ function loupe() {
   s.setAttribute('viewBox', '0 0 24 24'); s.setAttribute('class', 'loupe'); q.setAttribute('d', 'M10.5 3.5a7 7 0 1 0 0 14 7 7 0 0 0 0-14ZM15.8 15.8 21 21'); s.append(q);
   return s;
 }
+const bas = () => { const s = check(); s.setAttribute('class', 'bas'); s.firstChild.setAttribute('d', 'M5 9 12 16 19 9'); return s; };
 const pages = {
   add: () => {
     const rows = el('div');
-    const choisir = p => { neuf = { ...p, ...state.places.find(x => x.id === idDe(p)) }; open('neuf'); }; // déjà dans la liste : on garde ce qui est écrit
+    const choisir = p => { const deja = state.places.find(x => x.id === idDe(p)); neuf = { ...p, ...deja, liste: deja ? rang(deja.id) : suivie() || 'vrac' }; open('neuf'); }; // déjà dans la liste : on garde ce qui est écrit
     const montre = (l, vide) => rows.replaceChildren(...l.map(p => el('button', { type: 'button', class: 'item trouve', onclick: () => choisir(p) }, el('i', {}, Emojis.pose(p.emoji)), el('b', {}, p.name, el('small', {}, [p.desc, p.ville].filter(Boolean).join(' · '))), autour() && el('span', { class: 'value' }, far(Geo.distance(autour(), p))))), ...(l.length ? [] : [el('p', { class: 'vide' }, vide)]));
-    const accueil = () => { montre([], T('typeHint')); if (!autour() && !demandee && geoError !== 'denied' && navigator.geolocation) rows.append(el('p', { class: 'vide' }, T('nearHint'))); };
+    // La phrase sur la position vient en premier : plus bas, la question d'iOS la cacherait.
+    const accueil = () => { montre([], T('typeHint')); if (!autour() && !demandee && geoError !== 'denied' && navigator.geolocation) rows.prepend(el('p', { class: 'vide' }, T('nearHint'))); };
     const cherche = () => {
       clearTimeout(minuterie);
       const q = tape.trim(), l = Lieux.lien(q);
@@ -536,9 +577,10 @@ const pages = {
     el('label', { class: 'champ' }, T('nameField'), el('input', { type: 'search', value: neuf.name, oninput: e => { neuf.name = e.target.value; } })),
     el('label', { class: 'champ' }, T('about2'), el('input', { type: 'search', value: neuf.desc, placeholder: T('optional'), oninput: e => { neuf.desc = e.target.value; } })),
     el('label', { class: 'champ' }, T('noteField'), el('input', { type: 'search', value: neuf.note || '', placeholder: T('optional'), oninput: e => { neuf.note = e.target.value; } })),
+    va(T('list'), neuf.liste === 'vrac' || !existe(neuf.liste) ? T('noList') : nom(neuf.liste), () => { rangement = { ids: [], ou: existe(neuf.liste) || 'vrac', retour: () => open('neuf'), apres: l => { neuf.liste = l; open('neuf'); } }; open('ranger'); }),
     btn(T('addIt'), () => { const p = { id: idDe(neuf), lat: neuf.lat, lng: neuf.lng, emoji: neuf.emoji, name: neuf.name.trim() || T('myPlace'), desc: neuf.desc.trim(), note: (neuf.note || '').trim() };
       state.places = [...state.places.filter(x => x.id !== p.id), p]; if (!state.status[p.id]) state.neufs = [...nouveaux().filter(id => id !== p.id), p.id];
-      save(); garde(); reset(); trouve = null; tape = ''; open(null);
+      place([p.id], neuf.liste); garde(); reset(); trouve = null; tape = ''; open(null);
       const n = [...document.querySelectorAll('.pastille')].find(n => !n.closest('.ghost')); if (n) play(n, { scale: [0, 1.35, 1], offset: [0, .6, 1] }, 380, { delay: 700 }); }, 'ajouter')],
   emoji: () => [chevron(() => open('neuf')), el('h1', {}, 'Emoji'),
     el('div', { class: 'grille' }, ...EMOJIS.map(e => el('button', { type: 'button', 'aria-pressed': String(e === neuf.emoji), onclick: () => { neuf.emoji = e; open('neuf'); } }, Emojis.pose(e))))],
@@ -547,27 +589,27 @@ const pages = {
     chevron(() => open(null)),
     el('h1', {}, T('menu')),
     state.test || wantTest ? item(T('endTest'), '', endTest) : null,
-    pool().length ? item(marque(T(state.test ? 'tests' : 'places')), `${count('done')} / ${pool().length}`, () => {
-      frais = nouveaux();
-      if (frais.length) { tab = 'todo'; query = ''; state.neufs = []; save(); } // vus : le chiffre s'en va
-      open('list');
+    pool().length ? va(marque(T(state.test ? 'tests' : 'places')), `${count('done')} / ${pool().length}`, () => {
+      if (listes().length) return open('lieux');
+      voir(null);
     }) : null,
-    state.test || wantTest ? null : item(T('addPlace'), '', () => { depuis = 'menu'; trouve = null; tape = ''; open('add'); }),
-    item(T('look'), T('styles')[look.style][0], () => open('look')),
-    item(T('settings'), '', () => open('settings')),
+    state.test || wantTest ? null : va(T('addPlace'), '', () => { depuis = 'menu'; trouve = null; tape = ''; open('add'); }),
+    va(T('look'), T('styles')[look.style][0], () => open('look')),
+    va(T('settings'), '', () => open('settings')),
     el('p', { class: 'fine' }, T('author'), el('br'), T('rights'), el('br'), T('version', { v: VERSION }))
   ].filter(Boolean),
   look: () => [
     chevron(() => open('menu')),
     el('h1', {}, T('look')),
-    item(T('style'), T('styles')[look.style][0], () => open('style')),
-    item(T('colour'), T('colours')[look.menu][0], () => open('tint')),
-    item(T('sounds'), T(look.son ? 'yes' : 'no'), () => { dress({ son: !look.son }); sound('pick'); draw(true); }, 'own')],
+    va(T('style'), T('styles')[look.style][0], () => open('style')),
+    va(T('colour'), T('colours')[look.menu][0], () => open('tint')),
+    item(T('sounds'), T(look.son ? 'yes' : 'no'), () => { dress({ son: !look.son }); sound('pick'); draw(true); }, 'own')].map(n => { if (n.dataset.own === '') { n.classList.add('bascule'); n.setAttribute('aria-pressed', String(look.son)); } return n; }),
   settings: () => [
     chevron(() => open('menu')),
     el('h1', {}, T('settings')),
-    item(T('offer'), T('offers')[look.nombre][0], () => open('offer')),
-    item(T('language'), el('span', { class: 'langue' }, drapeau(Langues.code), T('name')), langues),
+    va(T('offer'), T('offers')[look.nombre][0], () => open('offer')),
+    va(T('distances'), T('units')[look.unite === 'mi' ? 'mi' : 'm'][0], () => open('unit')),
+    va(T('language'), el('span', { class: 'langue' }, drapeau(Langues.code), T('name')), langues),
     state.test || wantTest ? null : item(T('threeTests'), '', startTest),
     item(T('loadFile'), '', () => $('file').click()),
     state.places.length ? item(T('backup'), '', backup) : null,
@@ -586,42 +628,102 @@ const pages = {
     chevron(() => open('settings')),
     el('h1', {}, T('offer')),
     ...NOMBRES.map(k => [k, T('offers')[k]]).map(([k, [name, about]]) => el('button', { type: 'button', class: 'item pick', 'aria-pressed': String(look.nombre === k), onclick: () => { dress({ nombre: k }); picks = null; offset = glisse = 0; draw(true); } },
-      el('span', { class: 'chip ' + Skin.name, 'aria-hidden': 'true' }, k === 'all' ? String(todo().length || '…') : k), el('b', {}, name, el('small', {}, about)), look.nombre === k && check()))],
+      el('span', { class: 'chip ' + Skin.name, 'aria-hidden': 'true' }, k === 'all' ? String(todo(suivis()).length || '…') : k), el('b', {}, name, el('small', {}, about)), look.nombre === k && check()))],
+  unit: () => [
+    chevron(() => open('settings')),
+    el('h1', {}, T('distances')),
+    ...['m', 'mi'].map(k => [k, T('units')[k]]).map(([k, [name, about]]) => el('button', { type: 'button', class: 'item pick', 'aria-pressed': String(Geo.miles === (k === 'mi')), onclick: () => { dress({ unite: k }); draw(true); } },
+      el('span', { class: 'chip mesure ' + Skin.name, 'aria-hidden': 'true' }, k === 'mi' ? '394' : '120'), el('b', {}, name, el('small', {}, about)), Geo.miles === (k === 'mi') && check()))],
   tint: () => [
     chevron(() => open('look')),
     el('h1', {}, T('colour')),
     ...MENUS.map(k => [k, T('colours')[k]]).map(([k, [name, about]]) => el('button', { type: 'button', class: 'item pick', 'aria-pressed': String(look.menu === k), onclick: () => { dress({ menu: k }); draw(true); } },
       el('span', { class: 'drop', 'data-menu': k, 'aria-hidden': 'true' }, el('i')), el('b', {}, name, el('small', {}, about)), look.menu === k && check()))],
+  // Avec des listes, « Mes lieux » s'ouvre sur elles. Sans liste, il mène droit aux lieux, comme avant.
+  lieux: () => [
+    chevron(() => open('menu')),
+    el('h1', {}, T('places')),
+    ...ensembles().map(l => { const lot = du(l), n = nouveaux().filter(id => l && rang(id) === l).length; return va(n ? el('span', { class: 'marque' }, nom(l), pastille(n)) : nom(l), bilan(lot), () => voir(l)); }),
+    item(T('newList'), '+', () => { nommer = { retour: 'lieux', apres: id => { vueListe = id; remplir(id); } }; open('nouvelle'); })],
   list: () => {
-    const rows = el('div'), tabs = el('div', { class: 'segments' });
+    const rows = el('div'), tabs = el('div', { class: 'segments' }), vue = state.test ? null : vueListe = existe(vueListe), vraie = vue && vue !== 'vrac';
+    // `pour` : on choisit des lieux à mettre dans cette liste ; ceux qui y sont déjà ne sont pas montrés.
+    const lot = pour ? pool().filter(p => rang(p.id) !== pour) : du(vue);
     const fill = () => {
-      tabs.replaceChildren(...[['todo', T('tabTodo'), todo().length], ['done', T('tabDone'), count('done')], ['skip', T('tabSkip'), count('skip')]].map(([k, name, n]) =>
+      tabs.replaceChildren(...[['todo', T('tabTodo'), todo(lot).length], ['done', T('tabDone'), count('done', lot)], ['skip', T('tabSkip'), count('skip', lot)]].map(([k, name, n]) =>
         el('button', { type: 'button', 'aria-pressed': String(tab === k), onclick: () => { tab = k; fill(); } }, `${name} ${n}`)));
       const q = fold(query.trim());
-      const list = pool().filter(p => (status()[p.id] || 'todo') === tab && fold(`${p.name} ${p.desc} ${p.emoji} ${p.note}`).includes(q));
+      const list = lot.filter(p => (status()[p.id] || 'todo') === tab && fold(`${p.name} ${p.desc} ${p.emoji} ${p.note}`).includes(q));
       if (me) list.sort((a, b) => Geo.distance(me, a) - Geo.distance(me, b));
       list.sort((a, b) => frais.includes(b.id) - frais.includes(a.id)); // les nouveaux d'abord
       if (choisis) rows.replaceChildren(...list.map(p => {
         const b = el('button', { type: 'button', class: 'item coche', 'aria-pressed': String(choisis.has(p.id)), onclick: () => { if (document.activeElement !== b) document.activeElement?.blur(); if (!choisis.delete(p.id)) choisis.add(p.id); b.setAttribute('aria-pressed', String(choisis.has(p.id))); compte(); } },
-          el('i', { class: 'cochecase' }, check()), el('span', {}, `${p.emoji} ${p.name}`), me && el('span', { class: 'value' }, far(Geo.distance(me, p))));
+          el('i', { class: 'cochecase' }, check()), el('span', {}, ...intitule(p), pour && rang(p.id) !== 'vrac' && el('small', {}, nom(rang(p.id)))), me && el('span', { class: 'value' }, far(Geo.distance(me, p))));
         return b;
       }));
-      else rows.replaceChildren(...list.map(p => item(frais.includes(p.id) ? el('span', { class: 'marque' }, `${p.emoji} ${p.name}`, pastille()) : `${p.emoji} ${p.name}`, me && far(Geo.distance(me, p)), () => { page = null; sel = p.id; scrolled = corps().scrollTop; draw(); })));
+      else rows.replaceChildren(...list.map(p => va(frais.includes(p.id) ? el('span', { class: 'marque' }, el('span', {}, ...intitule(p)), pastille()) : el('span', {}, ...intitule(p)), me && far(Geo.distance(me, p)), () => { page = null; sel = p.id; scrolled = corps().scrollTop; draw(); })));
       if (!list.length) rows.append(item(T(q ? 'noMatch' : 'nothing')));
     };
-    // Le bouton du bas compte tous les lieux cochés, ceux des autres onglets compris.
-    const pied = choisis && el('button', { type: 'button', class: 'go pied', onclick: () => demande([...choisis], () => { const y = corps().scrollTop; open('list'); corps().scrollTop = y; }) });
-    const compte = () => { pied.disabled = !choisis.size; put(pied, choisis.size ? T('delMany', { n: choisis.size }) : T('delHint')); };
+    // Les boutons du bas comptent tous les lieux cochés, ceux des autres onglets compris.
+    const reste = () => { const y = corps().scrollTop; open('list'); corps().scrollTop = y; };
+    const ranger = choisis && el('button', { type: 'button', class: (pour ? 'go' : 'second') + ' pied', onclick: () => { const ids = [...choisis]; if (pour) { const l = pour; vueListe = l; range(ids, l, () => open('list')); } else { rangement = { ids, retour: () => { open('list'); choisis = new Set(ids); draw(); }, apres: l => range(ids, l, () => open('list')) }; open('ranger'); } } });
+    const pied = choisis && !pour && el('button', { type: 'button', class: 'go pied', onclick: () => demande([...choisis], reste) });
+    const compte = () => {
+      const n = choisis.size;
+      ranger.disabled = !n;
+      put(ranger, n ? T('put', { n }) : T('putHint'));
+      if (pour) return;
+      ranger.hidden = !n;
+      pied.disabled = !n;
+      put(pied, n ? T('delMany', { n }) : T('selHint'));
+    };
     if (choisis) compte();
     fill();
     return [
-      chevron(() => open('menu')),
-      el('h1', {}, T(state.test ? 'test' : 'places')),
+      chevron(() => { if (pour) open('list'); else open(listes().length ? 'lieux' : 'menu'); }),
+      el('h1', {}, state.test ? T('test') : pour ? titre(pour) : listes().length ? titre(vue) : T('places')),
+      // En haut, pour ne pas faire défiler tous les lieux.
+      choisis || state.test || wantTest || !lot.length && !vraie ? null : vraie ? pool().some(p => rang(p.id) !== vue) && item(T('addTo'), '+', () => remplir(vue)) : !listes().length && item(T('newList'), '+', () => { nommer = { retour: 'list', apres: id => { vueListe = id; remplir(id); } }; open('nouvelle'); }),
       el('input', { type: 'search', placeholder: T('search'), 'aria-label': T('searchPlace'), value: query, oninput: e => { query = e.target.value; fill(); } }),
       tabs, rows,
-      state.test || wantTest || !pool().length ? null : el('button', { type: 'button', class: 'droite', onclick: () => { choisis = choisis ? null : new Set(); draw(true); $('page').querySelector('.droite').focus({ preventScroll: true }); } }, T(choisis ? 'cancel' : 'select')),
-      pied];
+      vraie && !choisis && el('div', { class: 'gestion' },
+        item(T('rename'), '', () => { nommer = { id: vue, retour: 'list', apres: () => open('list') }; open('nouvelle'); }),
+        item(T('delList'), '', () => jeter(vue))),
+      state.test || wantTest || !lot.length ? null : el('button', { type: 'button', class: 'droite', onclick: () => { if (pour) return open('list'); choisis = choisis ? null : new Set(); draw(true); $('page').querySelector('.droite')?.focus({ preventScroll: true }); } }, T(choisis ? 'cancel' : 'select')),
+      ranger, pied];
   },
+  // Dans quelle liste ranger : un lieu en cours d'ajout, celui d'une fiche, ou plusieurs lieux cochés.
+  ranger: () => {
+    const { ids, retour, apres } = rangement, ou = rangement.ou !== undefined ? rangement.ou : ids.every(id => rang(id) === rang(ids[0])) ? rang(ids[0]) : null;
+    return [chevron(retour), el('h1', {}, T('whichList')),
+      ...['vrac', ...listes().map(l => l.id)].map(l => el('button', { type: 'button', class: 'item pick', 'aria-pressed': String(ou === l), onclick: () => apres(l) },
+        el('b', {}, l === 'vrac' ? T('noList') : nom(l), el('small', {}, l === 'vrac' ? T('loose') : T('placesIn', { n: du(l).length }))), ou === l && check())),
+      item(T('newList'), '+', () => { nommer = { retour: 'ranger', apres }; open('nouvelle'); })];
+  },
+  // Créer une liste, ou changer son nom.
+  nouvelle: () => {
+    const { id, retour, apres } = nommer, avant = id ? nom(id) : '';
+    const fini = () => {
+      const name = champ.value.trim().replace(/\s+/g, ' ');
+      if (!name) return;
+      const meme = listes().find(l => l.id !== id && pareil(l.name, name));
+      if (meme) { if (!id) return apres(meme.id); say(T('sameList')); return tell(T('sameList')); } // deux listes du même nom ne se distingueraient plus
+      const l = id || 'l' + Date.now().toString(36);
+      if (!listes().length) indice = true;
+      state.lists = id ? listes().map(x => x.id === id ? { ...x, name } : x) : [...listes(), { id: l, name }];
+      save();
+      apres(l);
+    };
+    const champ = el('input', { type: 'search', value: avant, maxlength: 40, enterkeyhint: 'done', oninput: () => { ok.disabled = !champ.value.trim(); }, onkeydown: e => { if (e.key === 'Enter' && !e.isComposing && e.keyCode !== 229) fini(); } });
+    const ok = el('button', { type: 'button', class: 'ajouter', onclick: fini }, T(id ? 'saveName' : 'create'));
+    ok.disabled = !avant;
+    return [chevron(() => open(retour)), el('h1', {}, T(id ? 'rename' : 'newList')), el('label', { class: 'champ cherche' }, T('listName'), champ), ok];
+  },
+  suivre: () => [
+    chevron(() => open(null)),
+    el('h1', {}, T('follow')),
+    ...ensembles().filter(l => !l || du(l).length).map(l => el('button', { type: 'button', class: 'item pick', 'aria-pressed': String(suivie() === l), onclick: () => { state.suivie = l; save(); reset(); open(null); } },
+      el('b', {}, nom(l), el('small', {}, bilan(du(l)))), suivie() === l && check()))],
   more: () => {
     const p = byId(state.current);
     return [
@@ -631,31 +733,92 @@ const pages = {
       p.note && el('p', {}, p.note),
       item(T('skip'), '', () => { page = null; leave('skip'); }),
       el('a', { class: 'item', href: mapsUrl(p), target: '_blank', rel: 'noopener noreferrer' }, T('maps')),
-      item(motMenu(), '', () => open('menu'))].filter(Boolean);
+      va(motMenu(), '', () => open('menu'))].filter(Boolean);
   }
 };
 
+/* ---------- Listes ---------- */
+// Ouvre une liste. Les lieux ajoutés depuis la dernière fois y passent en premier, puis le chiffre s'en va.
+function voir(l) {
+  if (l !== vueListe) { tab = 'todo'; query = ''; } // la recherche d'une liste ne cache pas les lieux d'une autre
+  vueListe = l;
+  frais = nouveaux().filter(id => !l || rang(id) === l);
+  if (frais.length) { tab = 'todo'; query = ''; state.neufs = nouveaux().filter(id => !frais.includes(id)); save(); }
+  open('list');
+}
+const titre = l => el('span', { class: nom(l).length > 14 ? 'court long' : 'court' }, nom(l));
+function toutVoir() { state.suivie = null; save(); reset(); draw(); }
+function remplir(l) {
+  sel = null;
+  was = 'lieux'; // on entre dans la liste, sans repasser par l'écran principal
+  tab = 'todo';
+  query = '';
+  pour = l;
+  choisis = new Set();
+  page = 'list';
+  draw();
+}
+function place(ids, l) {
+  const dans = { ...state.dans };
+  ids.forEach(id => { if (l === 'vrac') delete dans[id]; else dans[id] = l; });
+  if (state.dans || Object.keys(dans).length) state.dans = dans;
+  save();
+  picks = null;
+}
+// Range plusieurs lieux d'un coup, avec de quoi annuler.
+function range(ids, l, apres) {
+  const avant = ids.map(id => [id, rang(id)]);
+  place(ids, l);
+  apres();
+  annonce(T('moved', { n: ids.length }), () => avant.forEach(([id, l]) => place([id], existe(l) || 'vrac')));
+}
+// Supprimer une liste ne supprime aucun lieu : ils reviennent en vrac.
+function jeter(l) {
+  const n = du(l).length;
+  question(T('delListAsk', { name: nom(l) }), n ? T('delListNote', { n }) : T('delListEmpty'), T('keepList'), () => {
+    const i = listes().findIndex(x => x.id === l), liste = listes()[i], ids = du(l).map(p => p.id), suivait = state.suivie === l, fetes = (state.grandes || {})[l];
+    place(ids, 'vrac');
+    state.lists = listes().filter(x => x.id !== l);
+    if (suivait) state.suivie = null;
+    if (fetes) delete state.grandes[l];
+    save();
+    vueListe = null;
+    open(listes().length ? 'lieux' : 'list');
+    annonce(T('listGone'), () => { state.lists = [...listes().slice(0, i), liste, ...listes().slice(i)]; place(ids.filter(id => rang(id) === 'vrac'), l); if (suivait && !state.suivie) state.suivie = l; if (fetes) state.grandes = { ...state.grandes, [l]: fetes }; save(); if (page === 'list') page = 'lieux'; });
+  });
+}
+
 /* ---------- Suppression de lieux ---------- */
 // La question monte du bas de l'écran, aux couleurs du menu et dans l'écriture du style.
-function demande(ids, apres) {
+function question(titre, texte, garder, faire) {
   if (document.querySelector('.confirme')) return;
-  const from = document.activeElement, p = ids.length === 1 && byId(ids[0]), n = ids.length, fait = count('done'), total = pool().length;
-  const shut = () => { box.remove(); if (from && from.isConnected) from.focus({ preventScroll: true }); };
-  const garder = btn(T('delKeep', { n }), shut, 'second');
+  const from = document.activeElement, shut = () => { box.remove(); if (from && from.isConnected) from.focus({ preventScroll: true }); };
+  const non = btn(garder, shut, 'second');
   const box = el('div', { class: 'confirme', role: 'dialog', 'aria-modal': 'true', 'aria-labelledby': 'delq', 'aria-describedby': 'dels', onkeydown: e => { if (e.key === 'Escape') shut(); } }, el('button', { type: 'button', class: 'dehors', 'aria-label': T('close'), onclick: shut }),
-    el('div', { class: 'question' }, el('div', { class: 'mid' }, el('h1', { id: 'delq' }, p ? T('delOne', { n, name: p.name }) : T('delSome', { n })),
-      el('p', { id: 'dels' }, n === total ? T('delEmpty') : T('delScore', { a: `${fait} / ${total}`, b: `${fait - ids.filter(id => status()[id] === 'done').length} / ${total - n}` }))),
-    garder, btn(T('del'), () => { box.remove(); retire(ids, apres); }, 'go')));
+    el('div', { class: 'question' }, el('div', { class: 'mid' }, el('h1', { id: 'delq' }, titre), el('p', { id: 'dels' }, texte)), non, btn(T('del'), () => { box.remove(); faire(); }, 'go')));
   document.body.append(box);
   hush(); // le panneau arrive sous le doigt : un double toucher ne supprime rien
-  garder.focus({ preventScroll: true });
+  non.focus({ preventScroll: true });
+}
+function demande(ids, apres) {
+  const p = ids.length === 1 && byId(ids[0]), n = ids.length, l = suivie() && ids.every(id => rang(id) === suivie()) && du(suivie()).length > ids.length ? suivis() : pool(), fait = count('done', l), total = l.length; // le score affiché à l'écran principal
+  question(p ? T('delOne', { n, name: p.name }) : T('delSome', { n }),
+    n === total ? T('delEmpty') : T('delScore', { a: `${fait} / ${total}`, b: `${fait - ids.filter(id => status()[id] === 'done').length} / ${total - n}` }), T('delKeep', { n }), () => retire(ids, apres));
 }
 let bandeau = 0;
+// Ce qui vient d'être fait, en bas de la liste, avec un bouton pour revenir en arrière.
+function annonce(texte, defaire) {
+  const fin = () => { clearTimeout(bandeau); document.querySelector('.fait')?.remove(); };
+  fin();
+  document.body.append(el('div', { class: 'fait' }, el('span', {}, texte), btn(T('undo'), () => { fin(); defaire(); save(); reset(); draw(true); })));
+  bandeau = setTimeout(fin, 10000);
+  say(texte);
+}
 function retire(ids, apres) {
   // De quoi tout remettre à sa place, sans toucher à ce qui aurait changé entre-temps.
-  const avant = { places: state.places, status: { ...state.status }, trio: state.trio || [], neufs: state.neufs || [], current: state.current }, garde = l => l.filter(id => !ids.includes(id));
+  const avant = { places: state.places, status: { ...state.status }, dans: { ...state.dans }, trio: state.trio || [], neufs: state.neufs || [], current: state.current }, garde = l => l.filter(id => !ids.includes(id));
   state.places = state.places.filter(p => !ids.includes(p.id));
-  ids.forEach(id => delete state.status[id]);
+  ids.forEach(id => { delete state.status[id]; if (state.dans) delete state.dans[id]; });
   if (state.trio) state.trio = garde(state.trio);
   if (state.neufs) state.neufs = garde(state.neufs);
   if (ids.includes(state.current)) state.current = null;
@@ -663,21 +826,13 @@ function retire(ids, apres) {
   save();
   reset();
   apres();
-  const n = ids.length, texte = T('deleted', { n }), fin = () => { clearTimeout(bandeau); document.querySelector('.fait')?.remove(); };
-  fin();
-  document.body.append(el('div', { class: 'fait' }, el('span', {}, texte), btn(T('undo'), () => {
-    fin();
+  annonce(T('deleted', { n: ids.length }), () => {
     const la = new Set(state.places.map(p => p.id)), rendus = ids.filter(id => !la.has(id)), rang = new Map(avant.places.map((p, i) => [p.id, i]));
     state.places = [...state.places, ...avant.places.filter(p => rendus.includes(p.id))].sort((a, b) => (rang.get(a.id) ?? Infinity) - (rang.get(b.id) ?? Infinity));
-    rendus.forEach(id => { if (avant.status[id]) state.status[id] = avant.status[id]; });
+    rendus.forEach(id => { if (avant.status[id]) state.status[id] = avant.status[id]; if (existe(avant.dans[id])) place([id], avant.dans[id]); });
     ['trio', 'neufs'].forEach(k => { const l = avant[k].filter(id => rendus.includes(id)); if (l.length) state[k] = [...(state[k] || []), ...l]; });
     if (!state.current && rendus.includes(avant.current)) state.current = avant.current;
-    save();
-    reset();
-    draw(true);
-  })));
-  bandeau = setTimeout(fin, 10000);
-  say(texte);
+  });
 }
 
 /* ---------- Actions ---------- */
@@ -857,35 +1012,51 @@ $('done').addEventListener('click', () => { if (!busy) leave('done'); });
 
 function leave(mark) {
   const p = byId(state.current), before = status()[p.id];
-  undo = { id: p.id, before };
   const book = state.test || state;
+  undo = { id: p.id, before, grandes: book.grandes };
   if (mark === 'done' && before !== 'done') book.trio = [...(book.trio || []), p.id];
   if (before !== 'done') status()[p.id] = mark; // passer une quête déjà faite ne retire pas le point
   state.current = null;
   // Un lieu refait plusieurs fois ne compte qu'une fois.
-  const trio = [...new Set(book.trio || [])].map(byId).filter(q => q && status()[q.id] === 'done'), last = mark === 'done' && trio.length > 0 && !todo().length, full = trio.length >= rythme() || last, party = full && !calm.matches; // autant de lieux qu'à l'écran de choix, ou les derniers de la liste
-  if (full) book.trio = [];
+  // Quand la liste suivie se termine, la fête ne montre que ses lieux et son score ; les autres attendent la prochaine.
+  const faits = [...new Set(book.trio || [])].map(byId).filter(q => q && status()[q.id] === 'done'), dedans = q => rang(q.id) === suivie(), finie = mark === 'done' && dedans(p) && todo().length > 0 && !todo(suivis()).length;
+  const trio = finie ? faits.filter(dedans) : faits, cadre = suivie() && trio.every(dedans) ? suivis() : pool(), last = mark === 'done' && trio.length > 0 && (finie || !todo().length), full = trio.length >= rythme() || last, party = full && !calm.matches; // autant de lieux qu'à l'écran de choix, ou les derniers de la liste
+  if (full) book.trio = faits.filter(q => !trio.includes(q)).map(q => q.id);
+  const grand = party && last && Fete.grande() && fini(book), cle = suivie() || 'tout';
   say(full && trio.length === 3 ? T('saidThree') : full && trio.length > 1 ? `${trio.length} ${T('found', { n: trio.length })}` : T(mark === 'done' ? 'saidDone' : 'saidSkip'));
   if (!party) { if (mark === 'done') sound(full ? 'party' : 'done'); save(); reset(); return draw(); }
-  if (look.son) Son.party(Skin.name, trio.length);
+  if (look.son && !grand) Son.party(Skin.name, trio.length);
   // Assez de lieux terminés, même en plusieurs jours, ou la liste finie : la fête, puis la suite dessous.
   state.current = p.id;
   busy = true;
   document.body.classList.add('busy');
   save();
-  Fete.run({ trio, score: count('done'), total: pool().length, skip: Son.hush, screen: current }, () => {
+  Fete.run({ ...(grand ? { grande: true, son: look.son && (hits => Son.grande(Skin.name, hits)), trio: grand, titre: T('fullList'), sous: `${suivie() ? court(nom(suivie())) + ' · ' : ''}${grand.length} ${T('found', { n: grand.length })}` } : { trio }), score: grand ? grand.length : count('done', cadre), total: grand ? grand.length : cadre.length, skip: Son.hush, screen: current }, () => {
     busy = false;
     document.body.classList.remove('busy');
     state.current = null;
     save();
     reset();
     draw(true);
+  }).then(() => {
+    hush(); // un doigt encore posé ne touche rien sur l'écran suivant
+    // Notée une fois montrée : coupée par la fermeture de l'appli, elle reviendra avec le prochain lieu fini.
+    if (grand) { const b = state.test || state; b.grandes = { ...b.grandes, [cle]: grand.map(q => q.id) }; save(); }
   });
+}
+// La grande fête : liste suivie finie (ou tous les lieux, sans liste), cinq lieux découverts au moins, puis cinq nouveaux depuis la dernière.
+// Rend les lieux à fêter, ou null. Les lieux sans liste ne forment pas une liste : la petite fête leur suffit.
+const ASSEZ = 5, court = n => [...n].length > 28 ? [...n].slice(0, 27).join('').trim() + '…' : n;
+function fini(book) {
+  const l = suivie(), cle = l || 'tout', faits = suivis().filter(p => status()[p.id] === 'done'), vus = new Set([].concat((book.grandes || {})[cle] || []));
+  if (l === 'vrac' || todo(suivis()).length || faits.length < ASSEZ || faits.filter(p => !vus.has(p.id)).length < ASSEZ) return null;
+  return faits;
 }
 function undoLast() {
   const book = state.test || state;
   book.trio = (book.trio || []).filter(id => id !== undo.id);
   if (undo.before) status()[undo.id] = undo.before; else delete status()[undo.id];
+  if (undo.grandes) book.grandes = undo.grandes; else delete book.grandes;
   state.current = undo.id;
   undo = null;
   save();
@@ -903,14 +1074,16 @@ function startTest() {
   reset();
   if (running) draw(); else startSensors();
 }
+// Autant de lieux d'essai que l'écran de choix en montre, tous à quelques minutes à pied.
+const ESSAI = () => rythme() > 3 ? [80, 120, 160, 200, 250] : [80, 150, 250];
 function makeTest() {
   wantTest = 0;
   undo = null;
   const start = Math.random() * 360;
   state.test = {
     held, status: {},
-    places: [80, 150, 250].map((d, i) => ({
-      id: 'essai-' + (i + 1), ...Geo.move(me, start + i * 120, d), emoji: '🎯', name: T('testName', { n: i + 1 }),
+    places: ESSAI().map((d, i, l) => ({
+      id: 'essai-' + (i + 1), ...Geo.move(me, start + i * 360 / l.length, d), emoji: '🎯', name: T('testName', { n: i + 1 }),
       desc: '', note: T('testNote')
     }))
   };
@@ -947,7 +1120,7 @@ function eraseAll() {
 }
 async function backup() {
   const name = `${T('backupFile')}-${new Date().toLocaleDateString('sv')}.json`;
-  const file = new File([JSON.stringify({ kocchi: 1, places: state.places, status: state.status })], name, { type: 'application/json' });
+  const file = new File([JSON.stringify({ kocchi: 1, places: state.places, status: state.status, ...(state.lists?.length ? { lists: state.lists, dans: state.dans } : {}) })], name, { type: 'application/json' });
   if (navigator.canShare && navigator.canShare({ files: [file] })) {
     try { return await navigator.share({ files: [file] }); } catch (e) { if (e.name === 'AbortError') return; }
   }
@@ -962,7 +1135,7 @@ function readBackup(text) {
   const places = b.places.filter(p => p && typeof p.id === 'string' && Number.isFinite(p.lat) && Number.isFinite(p.lng) && p.name)
     .map(p => ({ id: p.id, lat: p.lat, lng: p.lng, emoji: str(p.emoji) || '📍', name: String(p.name), desc: str(p.desc), note: str(p.note) }));
   const marks = Object.entries(b.status || {}).filter(([, v]) => v === 'done' || v === 'skip');
-  return { places, ignored: 0, marks };
+  return { places, ignored: 0, marks, lists: propres(b.lists), dans: Object.entries(b.dans || {}) };
 }
 $('file').addEventListener('change', async () => {
   const input = $('file'), f = input.files[0];
@@ -980,19 +1153,29 @@ $('file').addEventListener('change', async () => {
     return tell(T('badFile'));
   }
   // Fusion : un petit fichier de nouveautés complète la liste, la progression est gardée.
-  const merged = new Map(state.places.map(p => [p.id, p])), before = merged.size;
+  const merged = new Map(state.places.map(p => [p.id, p])), before = merged.size, connus = new Set(merged.keys());
   // Une ligne « ❌ Nom » retire le lieu placé au même endroit.
   let gone = 0;
   res.places = res.places.filter(p => {
     if (p.emoji !== '❌') return true;
     if (merged.delete(p.id)) gone++;
     delete state.status[p.id];
+    if (state.dans) delete state.dans[p.id];
     if (state.current === p.id) state.current = null;
     return false;
   });
   res.places.forEach(p => merged.set(p.id, p));
   state.places = [...merged.values()];
   (res.marks || []).forEach(([id, v]) => { if (merged.has(id) && state.status[id] !== 'done') state.status[id] = v; });
+  // Les listes d'une sauvegarde reviennent aussi ; un lieu déjà rangé garde sa place.
+  if (res.lists?.length) {
+    const ici = Array.isArray(state.lists) ? [...state.lists] : [], sous = new Map(), dans = { ...state.dans };
+    res.lists.forEach(l => { let x = ici.find(y => y.id === l.id) || ici.find(y => pareil(y.name, l.name)); if (!x) ici.push(x = l); sous.set(l.id, x.id); });
+    res.dans.forEach(([id, l]) => { if (merged.has(id) && sous.has(l) && !ici.some(x => x.id === dans[id])) dans[id] = sous.get(l); });
+    state.lists = ici;
+    state.dans = dans;
+  }
+  if (res.places.some(p => !connus.has(p.id))) state.suivie = null; // les nouveaux lieux se voient tout de suite, même si on suivait une liste
   if (state.test || wantTest) { state.current = (state.test ? state.test.held : held) || null; state.test = null; wantTest = 0; held = null; }
   undo = null;
   save();
@@ -1012,7 +1195,7 @@ function gpsText() {
   const age = Math.round((Date.now() - me.at) / 1000);
   if (age > 30) return T('gpsLost', { n: age });
   if (me.acc > 1000) return T('gpsRough');
-  if (me.acc > 60) return T('gpsWide', { n: Math.round(me.acc) });
+  if (me.acc > 60) return T('gpsWide', precision());
   return '';
 }
 function whereTo(p) {
@@ -1024,14 +1207,14 @@ let box = '';             // ce que montre l'écran de choix
 function message(key, build) {
   if (box === key) return;
   box = key;
-  fillSheet([menuBtn(), ...build()]);
+  fillSheet([menuBtn(), listes().length && !wantTest && listeBtn('menu lang'), ...build()]);
 }
 function tickChoose() {
   if (wantTest) {
     // Points posés seulement quand la position est fiable, sinon ils tombent trop loin.
     if (me && (me.acc <= 40 || (Date.now() - wantTest > 25000 && me.acc <= 150))) { makeTest(); picks = null; return draw(); }
     message('wait', () => [mid(el('h1', {}, T('waiting')), el('p', { id: 'wait' })), btn(T('cancel'), endTest, 'second')]);
-    return put($('wait'), me ? T('waitNow', { n: Math.round(me.acc) }) : T('waitOut'));
+    return put($('wait'), me ? T('waitNow', precision()) : T('waitOut'));
   }
   if (!me) return message('gps', () => [mid(el('h1', {}, T(geoError ? 'gpsNoneShort' : 'gpsSearch')))]);
   // La liste ne change que si tu as vraiment bougé : elle ne saute pas sous ton doigt.
@@ -1041,7 +1224,7 @@ function tickChoose() {
     const before = picks && picks.map(p => p.id).join(), size = combien();
     if (moved) offset = 0;
     if (!picks || moved) {
-      const all = todo().map(p => [Geo.distance(me, p), p]).sort((a, b) => a[0] - b[0]);
+      const all = todo(suivis()).map(p => [Geo.distance(me, p), p]).sort((a, b) => a[0] - b[0]);
       // Seulement la région où tu es : « 3 autres » ne propose jamais une autre ville.
       const region = all.filter(x => x[0] < 50000), list = (region.length ? region : all).map(x => x[1]);
       if (offset >= list.length) offset = 0;
@@ -1056,12 +1239,15 @@ function tickChoose() {
     const near = picks[0] && Geo.distance(me, picks[0]);
     if (!picks.length) {
       box = '';
-      message('empty', () => [mid(el('p', { class: 'big' }, String(count('done'))), el('p', {}, el('b', {}, T('found', { n: count('done') }))),
+      // Une liste suivie est finie : la suite est ailleurs.
+      if (suivie() && todo().length) message('empty', () => [mid(el('p', { class: 'big' }, String(count('done', suivis()))), el('p', {}, el('b', {}, T('found', { n: count('done', suivis()) }))), el('p', {}, count('skip', suivis()) ? T('skippedAre') : T('listDone', { name: nom(suivie()) }))),
+        undo && btn(T('undoLast'), undoLast, 'second'), btn(T('seeAll'), toutVoir, 'go')]);
+      else message('empty', () => [mid(el('p', { class: 'big' }, String(count('done'))), el('p', {}, el('b', {}, T('found', { n: count('done') }))),
         el('p', {}, T(count('skip') ? 'skippedAre' : 'allDone', { n: count('done') }))),
         undo && btn(T('undoLast'), undoLast, 'second'), state.test && btn(T('endTest'), endTest, 'go')]);
     } else if (near > 50000 && !state.test) {
       box = '';
-      message('away', () => [mid(el('p', { class: 'big' }, digits(near)[0]), el('p', {}, el('b', {}, T('kmAway'))), el('p', {}, T('meanwhile'))), btn(T('testsShort'), startTest, 'go')]);
+      message('away', () => [mid(el('p', { class: 'big' }, digits(near)[0]), el('p', {}, el('b', {}, suivie() ? T('kmAwayList', { u: digits(near)[1], name: nom(suivie()) }) : T('kmAway', { u: digits(near)[1] }))), el('p', {}, T('meanwhile'))), suivie() && btn(T('seeAll'), toutVoir, 'second'), btn(T('testsShort', { n: ESSAI().length }), startTest, 'go')]);
     } else if (size === Infinity) {
       if (box === 'rows' && before === picks.map(p => p.id).join()) return;
       const g = drawing ? null : ghost();
@@ -1086,7 +1272,7 @@ function buildRows() {
   counts.clear();
   const rows = picks.map(p => el('button', { type: 'button', class: 'item pick lieu', onclick: () => { if (busy) return; begin(p); draw(); } },
     el('span', { class: 'chip ' + Skin.name }, el('span'), el('small')), el('b', {}, el('span', {}, p.name), p.desc && el('small', {}, p.desc)), el('i', { class: 'emo', 'aria-hidden': 'true' }, Emojis.pose(p.emoji))));
-  fillPage([el('h1', {}, `${count('done')} / ${pool().length}`),
+  fillPage([el('h1', {}, listes().length ? listeBtn() : bilan(pool())),
     el('span', { class: 'actions' }, undo && btn(T('undo'), undoLast), state.test && btn(T('endTest'), endTest), btn(motMenu(), () => { if (!busy) open('menu'); })), ...rows]);
   $('page').classList.add('tous');
   show('page');
@@ -1096,11 +1282,11 @@ function buildRows() {
 }
 function fillRows() {
   [...corps().children].forEach((row, i) => {
-    const d = Geo.distance(me, picks[i]), [n, u] = digits(d), chip = row.firstChild;
+    const d = Geo.distance(me, picks[i]), [n, , , loin] = digits(d), chip = row.firstChild;
     put(chip.firstChild, n);
-    put(chip.lastChild, u === T('metres') ? '' : 'km');
+    put(chip.lastChild, loin);
     chip.dataset.n = n;
-    chip.classList.toggle('loin', u !== T('metres'));
+    chip.classList.toggle('loin', !!loin);
     chip.classList.toggle('long', n.length > 3);
     chip.style.backgroundColor = rgb(heat(d));
     chip.style.setProperty('--h', rgb(heat(d)));
@@ -1122,9 +1308,9 @@ function buildBands() {
     b.style.height = (i ? rest + (long && i === n - 1 ? 3 : 0) : first) + '%';
     return b;
   }));
-  const size = combien(), more = picks.total > size && T(offset + size < picks.total ? 'others' : 'nearest', { n: size });
+  const size = combien(), reste = picks.total - offset - size, more = picks.total > size && T(reste > 0 ? 'others' : 'nearest', { n: reste > 0 ? Math.min(size, reste) : size });
   $('top').replaceChildren(...[
-    el('span', { class: 'score' }, `${count('done')} / ${pool().length}`),
+    listes().length ? listeBtn() : el('span', { class: 'score' }, bilan(pool())),
     undo && btn(T('undo'), undoLast),
     state.test ? btn(T('endTest'), endTest) : more && btn(more, () => { if (busy) return; offset += size; picks = null; box = ''; tick(); paint(0); }),
     btn(motMenu(), () => { if (!busy) open('menu'); })].filter(Boolean));
@@ -1164,7 +1350,7 @@ function tick() {
   if (told && Date.now() > told.until) told = null;
   const mot = saveFailed ? T('noSave') : told ? told.text : running && !page && (m === 'choose' || m === 'place') ? gpsText().replace(T('gpsSearch'), '') : '';
   // La nouvelle version attend son tour : jamais pendant une quête, ni à la place d'un autre message.
-  const maj = !mot && neuve && !['add', 'neuf', 'emoji'].includes(page) && navigator.onLine && !wantTest && !state.test && !(running && state.current), t = nb(maj ? T(renews ? 'updating' : 'newVersion') : mot);
+  const maj = !mot && neuve && !['add', 'neuf', 'emoji', 'nouvelle', 'ranger'].includes(page) && navigator.onLine && !wantTest && !state.test && !(running && state.current), t = nb(maj ? T(renews ? 'updating' : 'newVersion') : mot);
   // Un toucher déjà parti vers le menu ne doit pas tomber sur la bande qui arrive.
   if (maj && !vue) { vue = true; hush(); say(T('newVersion')); }
   $('note').classList.toggle('maj', maj);
@@ -1192,9 +1378,12 @@ function paint(dt) {
   if (!$('choose').hidden && box === 'bands' && picks) picks.forEach((p, i) => {
     const b = $('bands').children[i], d = seen(p);
     if (!b || d === null) return;
-    const [n, u] = digits(d);
+    const [n, u, , loin] = digits(d);
+    put(b.querySelector('.km'), loin); // avant le nombre : le style Compteur lit les deux
     put(b.querySelector('.big'), n);
-    put(b.querySelector('.km'), u === T('metres') ? '' : 'km');
+    // Lu à voix haute par VoiceOver : l'unité, la direction et le nom.
+    const dit = [`${n} ${u}`, b.querySelector('.dir').textContent, p.name].filter(Boolean).join(', ');
+    if (b.getAttribute('aria-label') !== dit) b.setAttribute('aria-label', dit);
     b.style.background = rgb(heat(d));
     b.style.color = ink(d);
     Skin.band(b, d, rgb(heat(d)), ink(d));
@@ -1202,11 +1391,11 @@ function paint(dt) {
     if (!i) $('top').style.color = ink(d);
   });
   if (m === 'place' && !page && $('pnum')) {
-    const d = seen(byId(sel)), [n, u] = digits(d);
+    const d = seen(byId(sel)), [n, , u] = digits(d);
     $('pnum').hidden = d === null;
     if (!$('pnum').firstChild) $('pnum').append(el('span'), el('small'));
     put($('pnum').firstChild, d === null ? '' : n);
-    put($('pnum').lastChild, d === null ? '' : u === T('metres') ? 'm' : 'km');
+    put($('pnum').lastChild, u);
     if ($('pnum').dataset.tient !== $('pnum').textContent) { $('pnum').dataset.tient = $('pnum').textContent; fitBig(); }
     if (d !== null) { $('sheet').style.background = rgb(heat(d)); $('sheet').style.color = ink(d); }
   }
@@ -1270,7 +1459,7 @@ function sync() {
   if (saveFailed) return; // la mémoire de la page est plus à jour que celle du téléphone
   const before = JSON.stringify(state);
   load();
-  if (JSON.stringify(state) !== before) { page = null; sel = null; undo = null; choisis = null; document.querySelectorAll('.confirme, .fait').forEach(n => n.remove()); reset(); draw(); }
+  if (JSON.stringify(state) !== before) { page = null; sel = null; undo = null; choisis = pour = null; document.querySelectorAll('.confirme, .fait').forEach(n => n.remove()); reset(); draw(); }
 }
 window.addEventListener('storage', e => { if (e.key === KEY) sync(); });
 document.addEventListener('visibilitychange', () => { if (!document.hidden) sync(); });

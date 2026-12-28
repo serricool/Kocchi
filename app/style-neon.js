@@ -193,9 +193,15 @@ const Neon = (() => {
     vague: [[C, 'M6 78Q20 20 60 22Q86 26 82 50Q72 40 62 46Q50 58 66 78'], [C, 'M4 92Q16 84 28 92T52 92T76 92T96 90'], [J, o(86, 14, 8, 0, 330)]],
     balle: [[L, o(50, 50, 40, -84, 264)], [R, 'M24 22Q42 50 24 78'], [R, 'M76 22Q58 50 76 78']],
     cible: [[R, o(50, 50, 42, -84, 264)], [L, o(50, 50, 27, 10, 350)], [R, o(50, 50, 12, 0, 330)]],
+    fromage: [[J, 'M8 56L62 20Q90 24 92 50V84H8Z'], [J, 'M12 56H90'], [O, o(32, 70, 6, 0, 330)], [O, o(62, 71, 7, 0, 330)], [O, o(66, 41, 6, 0, 330)]],
+    camera: [[C, 'M10 48H66V88H10Z'], [C, 'M66 62L92 50V86L66 74'], [R, o(24, 28, 15, -84, 264)], [J, o(56, 28, 15, -84, 264)]],
+    soleil: [[O, 'M22 64A28 28 0 0 1 78 64'], [J, 'M50 24V8'], [J, 'M20 36L10 26'], [J, 'M80 36L90 26'], [C, 'M6 66H94'], [C, 'M20 80H80'], [C, 'M34 93H66']],
+    theatre: [[J, 'M10 14Q50 30 90 14V46Q88 82 50 94Q12 82 10 46Z'], [C, 'M24 44Q33 34 42 44'], [C, 'M58 44Q67 34 76 44'], [R, 'M28 60Q50 88 72 60Q50 70 28 60']],
+    chateau: [[L, 'M12 94V26H22V36H32V26H42V46H58V26H68V36H78V26H88V94H60'], [L, 'M40 94H12'], [O, 'M40 94V76Q50 62 60 76V94'], [R, 'M50 44V8L70 15L50 22'], [C, 'M27 52V64'], [C, 'M73 52V64']],
+    palette: [[J, 'M52 10Q94 12 94 48Q92 66 72 62Q56 62 62 78Q62 92 46 92Q6 88 6 50Q10 12 48 10'], [R, o(30, 34, 6, 0, 330)], [V, o(56, 28, 6, 0, 330)], [C, o(76, 42, 6, 0, 330)], [P, o(24, 60, 6, 0, 330)]],
     etoile: [[J, 'M50 6L63 36L95 39L71 60L78 92L50 75L22 92L29 60L5 39L37 36L48 10'], [R, o(50, 53, 9, 0, 330)]]
   };
-  const WHICH = { disque: '🎧💿📀', sac: '🛍🏬🏪🎁', tasse: '☕🍵🫖🍰🧁🍩🍪', verre: '🍸🍹🍷🥂🥃🍶', chope: '🍺🍻', bol: '🍜🍲🥘🍛🍚🍱🥣🥗🍝', lotus: '🪷🌸🌺🌼🌷💐🏵', portique: '⛩', pagode: '🏯🛕🏠🏡', lanterne: '🏮🎐🎎', arbre: '🌳🌲🌿🍁🍂⛲🏞🦌🌱', musee: '🏛🖼🎨🏦', immeuble: '🌆🌃🏙🏢🗼🌇🌉🏨', habit: '👕👘👔👗🧥👖🧢👚🎽🧍', jeu: '🎮🕹👾🎲🃏', chat: '🐱🐈😺🐶🐕🦊🐾🐷', livre: '📚📖📕📗📘📰', dango: '🍡🍢🍭🍧🍨🍦', poisson: '🐟🍣🍤🐠🐙🦐🦀🦑🐡🥟', grillade: '🥩🍗🍖🍔🌶🥓🌭🍕', crepes: '🥞🍳🧇🍞🥐🥪', voiture: '🚗🏎🚙🏍🚕', eclair: '⚡🔌💡🔋📷📸', basket: '👟👞🥾👠', note: '🎷🎵🎶🎸🎹🎤🥁🎺', outil: '🔧🛠🔨⚙', crayon: '✏🖊🖋✒📝🖌', train: '🚉🚆🚇🚃🚄🚅', bain: '♨🛁🧖', boule: '🪩🎡🎢', bague: '💍💎⌚🕶', couteau: '🔪🍴🍽', sapin: '🎋🎍🎄', vague: '🏖🌊⛱🏝🗻⛰', balle: '⚾⚽🏀🎾🏟', cible: '🎯📍' };
+  const WHICH = { fromage: '🧀', camera: '🎥📽🎬🎞🍿', soleil: '🌅🌄☀🌞', theatre: '🎭🎪', chateau: '🏰🏯', palette: '🎨', disque: '🎧💿📀', sac: '🛍🏬🏪🎁', tasse: '☕🍵🫖🍰🧁🍩🍪', verre: '🍸🍹🍷🥂🥃🍶', chope: '🍺🍻', bol: '🍜🍲🥘🍛🍚🍱🥣🥗🍝', lotus: '🪷🌸🌺🌼🌷💐🏵', portique: '⛩', pagode: '🏯🛕🏠🏡', lanterne: '🏮🎐🎎', arbre: '🌳🌲🌿🍁🍂⛲🏞🦌🌱', musee: '🏛🖼🎨🏦', immeuble: '🌆🌃🏙🏢🗼🌇🌉🏨', habit: '👕👘👔👗🧥👖🧢👚🎽🧍', jeu: '🎮🕹👾🎲🃏', chat: '🐱🐈😺🐶🐕🦊🐾🐷', livre: '📚📖📕📗📘📰', dango: '🍡🍢🍭🍧🍨🍦', poisson: '🐟🍣🍤🐠🐙🦐🦀🦑🐡🥟', grillade: '🥩🍗🍖🍔🌶🥓🌭🍕', crepes: '🥞🍳🧇🍞🥐🥪', voiture: '🚗🏎🚙🏍🚕', eclair: '⚡🔌💡🔋📷📸', basket: '👟👞🥾👠', note: '🎷🎵🎶🎸🎹🎤🥁🎺', outil: '🔧🛠🔨⚙', crayon: '✏🖊🖋✒📝🖌', train: '🚉🚆🚇🚃🚄🚅', bain: '♨🛁🧖', boule: '🪩🎡🎢', bague: '💍💎⌚🕶', couteau: '🔪🍴🍽', sapin: '🎋🎍🎄', vague: '🏖🌊⛱🏝🗻⛰', balle: '⚾⚽🏀🎾🏟', cible: '🎯📍' };
   const which = e => { const c = [...(e || '')][0]; return Object.keys(WHICH).find(k => c && WHICH[k].includes(c)) || 'etoile'; };
   // Le pictogramme de l'emoji dans un carré de côté `z`, centré en (x, y). `on` : force de la lumière.
   function picto(g, e, x, y, z, on = 1) {
@@ -383,6 +389,42 @@ const Neon = (() => {
     g.globalAlpha = 1; g.restore();
   }
 
+  /* ---------- La grande fête : toute la façade s'allume, une enseigne par lieu ---------- */
+  let facade = null;
+  const CASES = [['#0d4c66', '#ffeeb4'], ['#5c0f22', '#ff6a3a'], ['#1c2f86', '#4fe8ff'], ['#4a1266', '#ff7ae0']];
+  function grande(g, w, h, t, o, { semis, tombe, rangs, out, SYS }) {
+    load('tour'); const N = o.trio.length, S = semis(N, 28, 172, 268, 518, 96), hit = tombe(N, S.c), end = hit[N - 1], f = t - end - .2, u = Math.max(w / 390, h / 844), ox = (w - 390 * u) / 2, oy = (h - 844 * u) * .12, dpr = Math.min(2.5, g.canvas.width / w), z = u * dpr;
+    if (!facade || facade.o !== o || facade.w !== w || facade.h !== h || facade.plein !== !!pic.tour) {
+      const c = S.s * .93, r = dice(13), base = mk(w * dpr, h * dpr), b = base.getContext('2d'); b.fillStyle = '#0c4a5a'; b.fillRect(0, 0, base.width, base.height); b.scale(dpr, dpr); b.translate(ox, oy); b.scale(u, u); if (pic.tour) b.drawImage(pic.tour, 0, 0, 390, 844); b.fillStyle = '#062a38'; b.fillRect(26, 165, 272, 530); b.fillStyle = 'rgba(0,0,0,.28)'; b.fillRect(26, 165, 272, 5); b.fillRect(26, 165, 4, 530);
+      facade = { o, w, h, plein: !!pic.tour, c, base, tole: [], signe: new Map(), drops: Array.from({ length: 58 }, () => [r() * 430, r() * 900, 12 + r() * 34, .6 + r() * .9, .25 + r() * .45]) };
+      // Une case : sa tôle, ses rivets, son pictogramme en tubes. Les mêmes servent plusieurs fois.
+      facade.fais = (i, on) => { const j = i % 4, p = which(o.trio[i].emoji), key = on ? [p, j].join() : p; if (!facade.signe.has(key)) { const a = mk(c * 1.4 * z, c * 1.4 * z), q = a.getContext('2d'); q.scale(z, z); q.translate(c * .2, c * .2); if (on) { const l = q.createRadialGradient(c / 2, c / 2, c * .3, c / 2, c / 2, c * .7); const [R, V, B] = hex(CASES[j][1]); l.addColorStop(0, `rgba(${R},${V},${B},.6)`); l.addColorStop(1, `rgba(${R},${V},${B},0)`); q.fillStyle = l; q.fillRect(-c * .2, -c * .2, c * 1.4, c * 1.4); }
+        const v = q.createRadialGradient(c / 2, c * .46, c * .06, c / 2, c / 2, c * .8); v.addColorStop(0, on ? CASES[j][0] : '#123a48'); v.addColorStop(1, on ? '#0a1a2c' : '#07202c'); q.fillStyle = v; q.beginPath(); q.roundRect ? q.roundRect(0, 0, c, c, c * .07) : q.rect(0, 0, c, c); q.fill(); q.strokeStyle = on ? CASES[j][1] : '#24505e'; q.globalAlpha = on ? .8 : 1; q.lineWidth = Math.max(.6, c * .018); q.stroke(); q.globalAlpha = 1; picto(q, o.trio[i].emoji, c / 2, c / 2, c * .82, on ? 1 : 0); if (!on) { q.globalCompositeOperation = 'source-atop'; q.fillStyle = 'rgba(8,40,54,.5)'; q.fillRect(0, 0, c, c); } facade.signe.set(key, a); } return facade.signe.get(key); };
+      o.trio.forEach((_, i) => { const [x, y] = S.at(i); b.drawImage(facade.fais(i, 0), x - c * .7, y - c * .7, c * 1.4, c * 1.4); });
+    }
+    const F = facade, { c } = F, met = (q, i, a = 1) => { const [x, y] = S.at(i); q.globalAlpha = a; q.drawImage(F.fais(i, 1), x - c * .7, y - c * .7, c * 1.4, c * 1.4); q.globalAlpha = 1; }; clearTimeout(F.bye); F.bye = setTimeout(() => { if (facade === F) facade = null; }, 1500);
+    if (!F.liste) F.liste = o.trio.map((_, i) => i); if (F.liste.length) F.fais(F.liste.shift(), 1); // préparées d'avance, une par image
+    g.globalAlpha = 1; g.drawImage(F.base, 0, 0, w, h); g.save(); g.translate(ox, oy); g.scale(u, u);
+    // Le courant saute, puis tout se rallume ensemble.
+    const noir = f > .12 && f < .34, tout = f >= .34 ? lit(f - .34) : 1; const B = rangs(g, o, 390, 844, S, hit, t, (q, i) => met(q, i), { z });
+    if (B) { // une longue liste : une rangée d'enseignes par coup de courant
+      if (!noir && f < .34) B.montre(g, .42, (l, s) => { g.globalAlpha = lit(s); B.rangee(g, l); });
+      else if (!noir) { g.globalAlpha = tout; B.bloc(g); g.globalAlpha = 1; }
+      if (f > .8) { g.save(); g.globalCompositeOperation = 'lighter'; B.chacune(g, (l, y) => { const a = Math.max(0, Math.sin((f - .8) * 6 - y / 80)) ** 8; if (a > .05) { g.globalAlpha = a * .5; B.rangee(g, l); } }); g.restore(); }
+    }
+    if (!noir && !B) o.trio.forEach((_, i) => { const l = lit(t - hit[i]) * tout; if (l > 0) met(g, i, l); });
+    if (f > .8 && !B) { g.save(); g.globalCompositeOperation = 'lighter'; o.trio.forEach((_, i) => { const [x, y] = S.at(i), a = Math.max(0, Math.sin((f - .8) * 6 - (x + y) / 80)) ** 8; if (a > .05) met(g, i, a * .5); }); g.restore(); }
+    // Le cadre d'ampoules : elles courent autour de la façade.
+    const tour = [], pas = 14.6; for (let x = 30; x < 296; x += pas) tour.push([x, 167.5]); for (let y = 170; y < 694; y += pas) tour.push([296, y]); for (let x = 294; x > 28; x -= pas) tour.push([x, 693]); for (let y = 690; y > 168; y -= pas) tour.push([28, y]);
+    const part = (hit.filter(x => t >= x).length / N) * tour.length; tour.forEach(([x, y], i) => { const on = !noir && i < part && (f < .34 || (i + Math.floor(t * 9)) % 3 > 0); g.fillStyle = on ? '#fff2b8' : '#3a5a60'; if (on) { g.globalAlpha = .3; g.beginPath(); g.arc(x, y, 5, 0, TAU); g.fill(); g.globalAlpha = 1; } g.beginPath(); g.arc(x, y, 2.1, 0, TAU); g.fill(); });
+    // Le titre en tubes : rose, un halo, un cœur clair.
+    const e = noir ? .12 : f >= .34 ? tout : lit(t - .35), m = o.titre; g.textAlign = 'center'; g.textBaseline = 'alphabetic'; g.lineJoin = 'round'; let s = 50; do g.font = `400 ${s}px KNeonTexte, ${SYS}`; while (g.measureText(m).width > 238 && --s > 14); const y = 106 + s * .16;
+    g.fillStyle = '#0a2f3a'; g.fillText(m, 164, y + 3); if (e > .1) { g.save(); g.globalAlpha = e; g.shadowColor = '#ff2f8e'; g.shadowBlur = 22 * dpr; g.fillStyle = '#ff5aa6'; g.fillText(m, 162, y); g.shadowBlur = 8 * dpr; g.fillText(m, 162, y); g.shadowBlur = 0; g.strokeStyle = '#ff4f9e'; g.lineWidth = 2.4; g.strokeText(m, 162, y); g.fillStyle = '#fff2f8'; g.fillText(m, 162, y); g.restore(); } else { g.fillStyle = '#5e7f8a'; g.fillText(m, 162, y); }
+    s = 21; do g.font = `400 ${s}px KNeonTexte, ${SYS}`; while (g.measureText(o.sous).width > 236 && --s > 10); g.fillStyle = '#d8fbff'; g.globalAlpha = noir ? .35 : 1; g.shadowColor = '#39dcff'; g.shadowBlur = 9 * dpr; g.fillText(o.sous, 162, 142); g.shadowBlur = 0; g.globalAlpha = 1;
+    // La pluie, qui prend la couleur des enseignes à la fin.
+    g.lineCap = 'round'; const j = clamp(t / .4); F.drops.forEach(([x, y, l, k, a], i) => { const v = (y + t * 520 * k) % 900 - 30, X = x - v * .13; g.strokeStyle = f > .4 ? ['#ffd9ec', '#d2fbff', '#fff4cc'][i % 3] : '#fff'; g.globalAlpha = a * j; g.lineWidth = k; g.beginPath(); g.moveTo(X, v); g.lineTo(X - l * .13, v + l); g.stroke(); });
+    g.globalAlpha = 1; g.restore();
+  }
   /* ---------- Passages ---------- */
   // Grands passages : le courant saute. L'écran s'éteint par bandes, le suivant se rallume de même : une seule extinction, un seul allumage.
   function passage(o, P) {
@@ -431,6 +473,12 @@ const Neon = (() => {
       done: (c, o, t) => { relay(c, o, t, .4); buzz(c, o, t + .04, .08, .3); [9, 14, 21].forEach((n, i) => lead(c, o, t + .08 + i * .075, n, .13, .5)); },
       stamp: (c, o, t, i) => { relay(c, o, t, .5); buzz(c, o, t + .03, .13, .42); lead(c, o, t + .2, [2, 9, 14][i], .13, .45); if (!i) pluie(c, o, t, .04, 1.3); },
       // Boucle originale en si mineur, 104 à la minute : basse en croches, nappe, caisse claire, une phrase en écho.
+      // Le courant saute, revient, et la nuit démarre : huit temps en si mineur.
+      grande: (c, o, t) => {
+        relay(c, o, t - .05 < 0 ? t : t, .5); buzz(c, o, t + .16, .16, .5); relay(c, o, t + .15, .5); const B = 60 / 118, E = B / 2, D = t + .18; pad(c, o, D, [-10, -3, 2, 5], .022, B * 2.2); pad(c, o, D + B * 2, [-14, -7, 0, 5], .022, B * 2.2); pad(c, o, D + B * 4, [-12, -5, 4, 7], .022, B * 1.8); pad(c, o, D + B * 5.6, [-10, -3, 2, 9], .024, B * 2);
+        [-34, -34, -22, -34, -38, -38, -26, -38, -36, -36, -24, -29].forEach((n, i) => bass(c, o, D + i * E, n, .2, E * .85)); bass(c, o, D + B * 6, -34, .25, 1.1); [0, 1, 2, 3, 4, 5, 6].forEach(i => S.kick(c, o, D + i * B, .4)); [1, 3, 5, 5.5, 5.75].forEach(i => S.snare(c, o, D + i * B, .15)); for (let i = 0; i < 24; i++) S.hat(c, o, D + i * E / 2, i % 2 ? .02 : .045, .02);
+        [[0, 21], [1.5, 17], [2, 14], [3, 17], [4, 19], [5.5, 17], [6, 12], [7, 17], [8, 16], [9, 19], [10, 23], [11, 24], [12, 26]].forEach(([s, n]) => S.echo((x, k) => lead(c, o, x, n, .1 * k, s === 12 ? .9 : .32), D + s * E, E * 1.5)); [2, 9, 14, 17].forEach(n => lead(c, o, D + B * 6, n, .055, 1));
+      },
       party: (c, o, t) => {
         const B = 60 / 104, E = B / 2;
         pad(c, o, t, [-10, -3, 2, 5], .022, B * 2.3); pad(c, o, t + B * 2, [-14, -7, 2, 5], .022, B * 2.4);
@@ -441,7 +489,7 @@ const Neon = (() => {
       }
     };
   };
-  return { make, quest, turn, band, cut, fin, passage, flair, kit, picto };
+  return { make, quest, turn, band, cut, fin, grande, passage, flair, kit, picto };
 })();
 Styles.add('neon', {
   fonts: ['KNeon', 'KNeonTexte', 'KNeonLed', 'KNeonUnite'], long: 5.2,

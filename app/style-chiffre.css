@@ -1,0 +1,87 @@
+/* © 2026 Léo Fournier. All rights reserved. */
+/* Le chiffre, le style de base, aux règles d'un iPhone : texte de 17 points, marges de 20, zones à toucher de 44 au moins, grand titre qui se range dans la barre. */
+:root:has(> body[data-skin=chiffre]) { font-size: 17px; line-height: 1.294; }
+[data-skin=chiffre] { --side: 20px; --discret: color-mix(in srgb, var(--menuink) 86%, var(--menu)); --champ: rgba(255, 255, 255, .36); --low: max(20px, calc(env(safe-area-inset-bottom) + 8px)); }
+/* Kocchi et Violette : le texte secondaire passerait sous 4,5:1. */
+[data-skin=chiffre][data-menu=kocchi], [data-skin=chiffre]:not([data-menu]) { --discret: color-mix(in srgb, var(--menuink) 95%, var(--menu)); } [data-skin=chiffre][data-menu=violette] { --discret: var(--menuink); }
+[data-skin=chiffre]:is([data-menu=kocchi], [data-menu=cobalt], [data-menu=foret], [data-menu=prune]) { --champ: rgba(0, 0, 0, .2); }
+
+/* Écran principal et flèche */
+[data-skin=chiffre] :is(.big, #num) { letter-spacing: -.04em; }
+[data-skin=chiffre] .band .big { margin-left: -.045em; }
+[data-skin=chiffre] :is(.label b, #unit) { font-weight: 600; }
+[data-skin=chiffre] .band .in { bottom: 22px; } [data-skin=chiffre] .band:last-child .in { bottom: calc(var(--low) + 8px); }
+[data-skin=chiffre] .band + .band { border-top: 0; box-shadow: inset 0 .5px rgba(7, 38, 63, .3); }
+[data-skin=chiffre] .side .emo { font-size: 38px; margin-bottom: 10px; } [data-skin=chiffre] .dir { font-size: 15px; line-height: 20px; }
+[data-skin=chiffre] #top { font-size: 17px; } [data-skin=chiffre] #top .score { font-weight: 600; }
+[data-skin=chiffre] #more { right: 10px; font-size: 0; } [data-skin=chiffre] #more::before { content: ''; position: absolute; left: 50%; top: 50%; width: 22px; height: 5px; translate: -50% -50%; background: radial-gradient(circle, currentColor 2.1px, transparent 2.6px) 0 50% / 33.33% 5px; }
+[data-skin=chiffre] #qname { width: calc(100vw - 150px); bottom: calc(var(--low) + 8px); } [data-skin=chiffre] #qname.solo { bottom: calc(var(--low) + 8px + 1.25em); }
+/* Le retour est en haut à gauche, à la même place que dans toutes les autres pages : le nom a toute la largeur. */
+[data-skin=chiffre] #back { left: 8px; top: var(--high); bottom: auto; width: 44px; height: 44px; margin: 0; } [data-skin=chiffre] #back svg { display: none; }
+[data-skin=chiffre] #back::before { content: ''; position: absolute; inset: 11px 14px 11px 13px; background: currentColor; -webkit-mask: url(retour.svg) 50% / contain no-repeat; mask: url(retour.svg) 50% / contain no-repeat; }
+[data-skin=chiffre] #done { font-weight: 600; padding-bottom: calc(var(--low) + 8px + 1.25em); } [data-skin=chiffre] #done::after { bottom: calc(var(--low) + 8px + 1.875em - 24px); }
+
+/* Bandes du bas : même hauteur, texte de 20 points. */
+[data-skin=chiffre] :is(.go, .second, .ajouter) { font-size: 20px; line-height: 25px; font-weight: 600; padding: 20px var(--side); }
+[data-skin=chiffre] :is(.sheet, .question) > :last-child:is(.go, .second), [data-skin=chiffre] .page > .pied:last-child { padding-bottom: calc(20px + var(--low)); }
+[data-skin=chiffre] .choix { padding-block: 0; min-height: 84px; } [data-skin=chiffre] .choix small { font-size: 15px; line-height: 20px; margin-top: 1px; opacity: 1; } [data-skin=chiffre] .sheet > :last-child.choix { padding-bottom: calc(var(--low) - 6px); min-height: calc(84px + var(--low) - 6px); }
+[data-skin=chiffre] .loupe { width: 28px; height: 28px; }
+[data-skin=chiffre] .mid { gap: 8px; padding-bottom: 28px; } [data-skin=chiffre] .mid h1:not(.big) { font-size: 34px; line-height: 41px; font-weight: 700; letter-spacing: 0; }
+[data-skin=chiffre] .question .mid h1:not(.big) { font-size: 22px; line-height: 28px; } [data-skin=chiffre] .question .mid { padding: 26px var(--side) 24px; gap: 6px; }
+[data-skin=chiffre] .sheet .corner { left: 8px; } [data-skin=chiffre] .corner svg { width: 26px; height: 26px; stroke-width: 2.3; }
+
+/* Pages : le retour, puis un grand titre de 34 points sur sa propre ligne. Il monte avec la liste. */
+[data-skin=chiffre] .page h1 { font-weight: 700; letter-spacing: 0; }
+[data-skin=chiffre] .page:not(.tous) .tete { position: absolute; top: var(--high); left: 0; right: 0; margin: 0; padding: 0 var(--side) 0 8px; min-height: 0; display: block; pointer-events: none; }
+[data-skin=chiffre] .page:not(.tous) .tete > button { pointer-events: auto; }
+[data-skin=chiffre] .page:not(.tous) .tete .droite { position: absolute; right: var(--side); top: 0; }
+[data-skin=chiffre] .page:not(.tous) .tete::before { content: attr(data-titre); position: absolute; left: 64px; right: 64px; top: 0; height: 44px; line-height: 44px; font-weight: 600; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; opacity: 0; }
+[data-skin=chiffre] .page:not(.tous) .tete:has(.droite)::before { left: 118px; right: 118px; }
+[data-skin=chiffre] .page:not(.tous) .tete.colle::before { opacity: 1; transition: opacity .2s; }
+[data-skin=chiffre] .page:not(.tous) .tete h1 { font-size: 34px; line-height: 41px; margin: 3px 0 0 12px; translate: 0 calc(-1 * var(--y, 0px)); opacity: var(--vu, 1); }
+/* Safari garde une trace pâle d'un titre à l'opacité 0 : une fois rangé, on le retire pour de bon. */
+[data-skin=chiffre] .page:not(.tous):not(:has(.pick)) .tete.colle h1 { visibility: hidden; }
+[data-skin=chiffre] .page:not(.tous) .tete h1.long { font-size: 24px !important; line-height: 28px; margin-top: 0; } [data-skin=chiffre] .tete:has(h1.long) { padding-block: 0; }
+[data-skin=chiffre] .page:not(.tous) .corps { padding-top: 104px; -webkit-mask: none; mask: none; }
+/* La barre cache la liste qui passe dessous : une bande unie, bien plus légère qu'un masque avec 168 lieux. */
+[data-skin=chiffre] .page:not(.tous) .tete { z-index: 1; } [data-skin=chiffre] .page:not(.tous) .tete::after { content: ''; position: absolute; z-index: -1; left: 0; right: 0; top: calc(-1 * var(--high)); height: calc(var(--high) + 56px); background: linear-gradient(var(--menu) calc(100% - 10px), transparent); }
+/* Pages de choix (style, couleur, lieux proposés) : titre dans la barre. Dans « Style », la liste garde la place qu'elle a dans les autres styles : elle ne bouge pas quand on en change. */
+[data-skin=chiffre] .page:not(.tous):has(.pick) .tete h1 { position: absolute; left: 56px; right: 56px; top: 0; margin: 0; height: 44px; font-size: 17px !important; line-height: 44px; font-weight: 600; text-align: center; translate: none; opacity: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+[data-skin=chiffre] .page:not(.tous):has(.pick) .tete::before { content: none; } [data-skin=chiffre] .page:not(.tous) .corps:has(> .pick) { padding-top: 72px !important; }
+[data-skin=chiffre] .page:has(.chip.pixel) { --side: 28px; }
+
+/* Lignes : texte courant, valeur plus discrète, petite flèche si la ligne ouvre une page, filet qui part du texte. */
+[data-skin=chiffre] .item:not(.pick) { min-height: 52px; padding-block: 11px; gap: 12px; }
+[data-skin=chiffre] .item { width: calc(100% + var(--side)); padding-right: var(--side); } [data-skin=chiffre] .item::after { inset: 0 0 0 calc(-1 * var(--side)); }
+[data-skin=chiffre] :is(button, a).item:not(.trouve, .pick) { font-weight: 400; }
+[data-skin=chiffre] :is(.corps, .corps > div) > .item:first-child { border-top-color: transparent; }
+[data-skin=chiffre] .item .value { color: var(--discret); }
+[data-skin=chiffre] .item:not(.pick, .coche) > span:first-child { flex: 1; } [data-skin=chiffre] .item.va::before { content: ''; order: 9; flex: none; width: 8px; height: 14px; background: currentColor; opacity: .55; -webkit-mask: url(fleche.svg) 50% / contain no-repeat; mask: url(fleche.svg) 50% / contain no-repeat; }
+[data-skin=chiffre] .item.hit::after { opacity: .22; }
+[data-skin=chiffre] :is(.item b, .trouve b) { font-weight: 600; } [data-skin=chiffre] .item b small { color: var(--discret); line-height: 20px; }
+[data-skin=chiffre] .page .fine { font-size: 13px; line-height: 18px; color: var(--discret); border-top: 0; margin-top: 14px; padding-top: 0; text-wrap: pretty; }
+[data-skin=chiffre] .bascule .value { font-size: 0; width: 64px; height: 28px; border-radius: 14px; background: color-mix(in srgb, var(--menuink) 26%, var(--menu)); position: relative; transition: background .25s; }
+[data-skin=chiffre] .bascule .value::before { content: ''; position: absolute; left: 2px; top: 2px; width: 38px; height: 24px; border-radius: 12px; background: var(--menuink); transition: translate .25s cubic-bezier(.32, .72, 0, 1); }
+[data-skin=chiffre] .bascule[aria-pressed=true] .value { background: var(--menuink); } [data-skin=chiffre] .bascule[aria-pressed=true] .value::before { translate: 22px 0; background: var(--menu); }
+[data-skin=chiffre] .pick .on { stroke-width: 2.8; width: 22px; height: 22px; }
+[data-skin=chiffre] .cochecase { width: 24px; height: 24px; border: 1.5px solid currentColor; border-radius: 50%; } [data-skin=chiffre] .cochecase .on { width: 15px; height: 15px; }
+
+/* Champs et onglets */
+[data-skin=chiffre] .page .corps input[type=search] { height: 44px; margin: 0; padding: 0 14px; border: 0; border-radius: 12px; background: var(--champ); color: var(--menuink); caret-color: var(--menuink); font-size: 17px; font-weight: 400; }
+[data-skin=chiffre] .page .corps input[type=search]::placeholder { color: var(--menuink); opacity: .86; }
+[data-skin=chiffre] .corps > input[type=search] { padding-left: 40px !important; } [data-skin=chiffre] .corps > input[type=search] + * { position: relative; }
+[data-skin=chiffre] .corps > input[type=search] + *::before { content: ''; position: absolute; left: 12px; bottom: calc(100% + 12px); width: 20px; height: 20px; background: var(--menuink); -webkit-mask: url(loupe.svg) 50% / contain no-repeat; mask: url(loupe.svg) 50% / contain no-repeat; pointer-events: none; }
+[data-skin=chiffre] .corps > input.cherche + div { padding-top: 10px; } 
+[data-skin=chiffre] .segments { margin: 0 0 2px; gap: clamp(12px, 4.6vw, 24px); } [data-skin=chiffre] .segments button { opacity: 1; white-space: nowrap; color: var(--discret); } [data-skin=chiffre] .segments button[aria-pressed=true] { font-weight: 600; color: var(--menuink); box-shadow: inset 0 -2.5px var(--menuink); }
+[data-skin=chiffre] .champ { padding-top: 16px; font-size: 13px; line-height: 18px; } [data-skin=chiffre] .champ input[type=search] { margin: 5px 0 0 !important; }
+[data-skin=chiffre] .page .emo { margin: 0; gap: 16px; } [data-skin=chiffre] .page .emo i { font-size: 72px; } [data-skin=chiffre] .vide { padding-top: 6px; }
+[data-skin=chiffre] .trouve i { font-size: 28px; } [data-skin=chiffre] .trouve { min-height: 64px !important; }
+
+/* Tous les lieux */
+[data-skin=chiffre] .tous .tete { padding-right: var(--side); min-height: 60px; } [data-skin=chiffre] .tous h1 { font-size: 34px; font-variant-numeric: tabular-nums; }
+[data-skin=chiffre] .pick.lieu { min-height: 72px !important; } [data-skin=chiffre] .lieu .chip { box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--menuink) 40%, transparent); }
+
+@media (max-width: 360px) { [data-skin=chiffre] .page:not(.tous) .tete:has(.droite)::before { left: 46px; text-align: left; } }
+
+/* Un long conseil (position refusée ou approximative) prend la place de l'emoji au lieu de le couvrir. */
+[data-skin=chiffre] #quest:has(#hint.long:not(:empty)) #qemo { visibility: hidden; }

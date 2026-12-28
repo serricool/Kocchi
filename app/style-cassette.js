@@ -304,6 +304,34 @@
     g.fillStyle = BLEU; g.textAlign = 'left'; g.textBaseline = 'middle'; g.fillText(txt, 22, 24); g.restore();
   }
 
+  /* ---------- La grande fête : la compilation. Une cassette au titre de la liste, une gommette par lieu sur sa fiche ---------- */
+  let compil = null;
+  const FICHE = { ...BOISFIN, fiche: hex('fdfaf0'), bande: hex('e0200f') };
+  function grande(g, w, h, t, o, { out, semis, tombe, pose, rangs, titre, wrap }) {
+    charge(); const cle = [w, h, !!pic.relief, regleFixe].join(), N = o.trio.length, z = Math.min(2.5, devicePixelRatio || 2), k = Math.min(w / 390 * .86, h * .29 / BOX.h);
+    if (!compil || compil.o !== o || compil.cle !== cle) {
+      const table = mk(w * z, h * z), q = table.getContext('2d'), Y = 58 + BOX.h * k / 2, y0 = Y + BOX.h * k / 2 + 20; q.scale(z, z); q.fillStyle = css(BOISFIN.bois); q.fillRect(0, 0, w, h);
+      const P = compil = { o, cle, table, x: w / 2, y: Y, y0, S: semis(N, 30, y0 + 66, w - 60, h - y0 - 66 - 34, 82) }; if (!pic.relief) { g.drawImage(table, 0, 0, w, h); return; }
+      bois(q, BOISFIN, w, h); q.save(); q.translate(w / 2, y0 + (h - y0) / 2); q.rotate(.008); fiche(q, FICHE, -w / 2 + 14, -(h - y0) / 2 + 4, w - 28, h - y0 - 22, 10); q.restore();
+      q.fillStyle = BLEU; q.textAlign = 'center'; q.textBaseline = 'alphabetic'; titre(q, o.sous, w / 2, y0 + 48, w - 80, 27, n => `${n}px KCassette, -apple-system, system-ui, sans-serif`); P.large = q.measureText(o.sous).width; lumiere(q, BOISFIN.ombre, .42, w, h);
+      const s = LOT[0]; P.m = s.m; P.b = mk(IW * k * z, IH * k * z); P.c = mk(IW * k * z, IH * k * z); let c = P.b.getContext('2d'); c.scale(k * z, k * z); dessous(c, .5, null); c = P.c.getContext('2d'); c.scale(k * z, k * z); dessus(c, { ...s, papier: BOISFIN.papier, trait: s.volet, fond: BOISFIN.fond }, false);
+      c.fillStyle = BLEU; c.textAlign = 'left'; c.textBaseline = 'alphabetic'; let n = 38; do c.font = `${n}px KCassette, -apple-system, system-ui, sans-serif`; while (c.measureText(o.titre).width > ETI.w - 28 && --n > 12); c.fillText(o.titre, ETI.x + 12, ETI.y + 33); P.mot = c.measureText(o.titre).width;
+    }
+    const P = compil, S = P.S, R = S.s * .4, hit = tombe(N, S.c), end = hit[N - 1], f = t - end - .25; clearTimeout(P.bye); P.bye = setTimeout(() => { if (compil === P) { [P.table, P.b, P.c].forEach(c => { if (c) c.width = 1; }); compil = null; } }, 1500); g.globalAlpha = 1; g.drawImage(P.table, 0, 0, w, h); if (!P.c) return;
+    // La musique s'échappe de derrière la cassette, sans cacher le titre.
+    if (f > .3) for (let j = 0; j < 12; j++) { const s = (f - .3 - j * .24) / 1.7; if (s <= 0 || s >= 1) continue; const sens = j % 2 ? 1 : -1, x = P.x + sens * (w / 2 - 20) * [1, .45, .98, .72][(j >> 1) % 4] + Math.sin(s * 6 + j) * 7, y = P.y + 56 - s * 215, e = (.8 + (j % 3) * .25) * Math.min(1, s * 6); g.save(); g.globalAlpha = Math.min(1, (1 - s) * 2.5); g.translate(x, y); g.rotate(Math.sin(s * 5 + j) * .25); g.scale(e, e); const deux = j % 3 === 0; [['#fdfaf0', 9], [['#d8281a', '#2492e0', '#e39a08', BLEU][j % 4], 3.4]].forEach(([c, L]) => { g.strokeStyle = g.fillStyle = c; g.lineWidth = L; g.lineJoin = g.lineCap = 'round'; g.beginPath(); g.moveTo(5, 12); g.lineTo(5, -14); if (deux) { g.lineTo(23, -18); g.lineTo(23, 8); } else g.quadraticCurveTo(8, -7, 15, -4); g.stroke(); const T = L > 5 ? 3 : 0; (deux ? [[0, 12], [18, 8]] : [[0, 12]]).forEach(([a, b]) => { g.beginPath(); g.ellipse(a, b, 6 + T, 4.6 + T, -.35, 0, 7); g.fill(); }); }); g.restore(); }
+    // La cassette descend, ses bobines tournent, de plus en plus vite.
+    const u = out(clamp((t - .15) / .5)), vite = t * 2.2 + (f > 0 ? f * f * 3 : 0), bat = f > 0 ? 1 + .018 * Math.abs(Math.sin(f * 5.2)) : 1, K = k * (1 + (1 - u) * .3) * bat; g.save(); g.globalAlpha = clamp((t - .1) / .15); g.translate(P.x, P.y - (1 - u) * 260); g.rotate(-.022 - (1 - u) * .2); g.scale(K, K); g.translate(-BOX.x - BOX.w / 2, -BOX.y - BOX.h / 2); g.drawImage(P.b, 0, 0, IW, IH); tourne(g, vite, P.m); g.drawImage(P.c, 0, 0, IW, IH); languette(g, f > 0 ? smooth2(f / .16) : 0);
+    // Le feutre souligne le titre deux fois.
+    if (f > .15) { g.strokeStyle = '#d8281a'; g.lineCap = 'round'; g.lineWidth = 4.2; [[0, 38.5], [.22, 43]].forEach(([d, y], j) => { const q = clamp((f - .15 - d) / .24); if (!q) return; g.beginPath(); for (let i = 0; i <= 20 * q; i++) { const x = ETI.x + 12 + (j ? 1 - i / 20 : i / 20) * P.mot; g.lineTo(x, ETI.y + y + Math.sin(i * .5 + j) * 1.1 - i * .08); } g.stroke(); }); } g.restore();
+    // Les gommettes, collées une à une ; le pouce les écrase un peu.
+    const colle = (c, i, x, y, r) => gommette(c, o.trio[i].emoji, x, y, r, ((i * 37) % 11 - 5) * .035), place = (c, i) => colle(c, i, ...S.at(i), R), B = rangs(g, o, w, h, S, hit, t, place), C = !B && pose(o, w, h, hit, t, .3, place);
+    if (B) B.montre(g, .2, (l, s, y) => { const q = clamp((s + .12) / .12), e = (1.4 - .4 * q * q) * (s > 0 ? 1 - .05 * Math.sin(clamp(s / .2) * Math.PI) : 1); g.globalAlpha = q; g.translate(w / 2, y - (1 - q) * 26); g.scale(e, e); g.translate(-w / 2, -y); B.rangee(g, l); }, .12); // une bande de gommettes d'un coup
+    if (C) g.drawImage(C.c, 0, 0, w, h);
+    for (let i = B ? N : C ? C.n : 0; i < N; i++) { const s = t - hit[i]; if (s < -.12) break; const [x, y] = S.at(i), q = clamp((s + .12) / .12), e = (1.9 - .9 * q * q) * (s > 0 ? 1 - .1 * Math.sin(clamp(s / .2) * Math.PI) : 1); g.globalAlpha = q; colle(g, i, x, y - (1 - q) * 26, R * e); g.globalAlpha = 1; }
+    g.globalAlpha = 1;
+  }
+  const smooth2 = x => { x = clamp(x); return x * x * (3 - 2 * x); };
   /* ---------- Passages ---------- */
   // La fiche telle qu'elle est à l'écran, nombre et flèche compris, pour pouvoir la retourner d'un seul geste.
   function photo() {
@@ -366,6 +394,11 @@
       arrive: (c, o, t) => { boitier(c, o, t, .24); volet(c, o, t + .12, .2); [[-2, .34], [5, .46], [10, .58]].forEach(([n, s]) => { koto(c, o, t + s, n, .2); chant(c, o, t + s, n, .06, .9); }); },
       done: (c, o, t) => { lang(c, o, t, .34); koto(c, o, t + .1, 2, .2); koto(c, o, t + .19, 10, .22); },
       stamp: (c, o, t, i) => { boitier(c, o, t, .5); lang(c, o, t + .1, .3); koto(c, o, t + .16, [-2, 2, 5][i], .15); },
+      grande: (c, o, t) => { // la fin de la face A : guitare plus vive, chant à deux voix, puis la touche qui remonte
+        const B = .25, A = [[-14, -7, -2, 2], [-9, -2, 3, 7], [-17, -10, -5, 2], [-12, -5, 0, 5], [-14, -7, -2, 5]]; volet(c, o, t, .16); noise(c, o, t, 'lowpass', 1400, .6, .02, 3.4, .2);
+        A.forEach((a, m) => { nappe(c, o, t + .1 + m * B * 3, a.slice(1), .035, B * (m === 4 ? 5 : 3.2)); koto(c, o, t + .1 + m * B * 3, a[0], .3); if (m < 4) { [1, 2].forEach(j => koto(c, o, t + .1 + (m * 3 + j) * B, a[j + 1], .18)); [1, 3, 2].forEach((j, q) => koto(c, o, t + .1 + (m * 3 + q + .5) * B, a[j], .11)); } else a.forEach((n, j) => koto(c, o, t + .1 + (12 + j * .12) * B, n, .16)); });
+        [[0, 10, 1.4], [1.5, 7, .8], [2.5, 5, .5], [3, 7, 1.6], [5, 10, .8], [6, 14, 1.4], [7.5, 12, .8], [8.5, 10, .5], [9, 12, 1.2], [10.5, 9, 1.2], [12, 10, 4]].forEach(([s, n, d]) => { chant(c, o, t + .1 + s * B, n, .1, d * B); if (s > 5) chant(c, o, t + .1 + s * B, n - (n === 9 ? 4 : 3), .045, d * B); }); lang(c, o, t + .1 + 16.2 * B, .22);
+      },
       party: (c, o, t) => { // air original en sol, 100 à la noire : guitare en croches, nappe douce, petite mélodie
         const B = .3, A = [[-14, -7, -2, 2], [-17, -10, -5, 2], [-21, -9, -5, 2], [-14, -7, -2, 5]]; noise(c, o, t, 'lowpass', 1400, .6, .022, 3.2, .2);
         A.forEach((a, m) => { nappe(c, o, t + m * B * 3, a.slice(1), .035, B * (m === 3 ? 6 : 3.2)); koto(c, o, t + m * B * 3, a[0], .3); [1, 2].forEach(j => koto(c, o, t + (m * 3 + j) * B, a[j], .17)); [3, 2].forEach((j, q) => koto(c, o, t + (m * 3 + q + 1.500) * B, a[j], .12)); });
@@ -374,5 +407,5 @@
     };
   }
 
-  Styles.add('cassette', { fonts: ['KFeutre', 'KFeutreBord', 'KFeutreStrie', 'KCassette'], long: 5, make, quest, band, cut: () => ['0 0 1 1', ''], fin, passage, flair, fly: FLY, leave, kit });
+  Styles.add('cassette', { fonts: ['KFeutre', 'KFeutreBord', 'KFeutreStrie', 'KCassette'], long: 5, make, quest, band, cut: () => ['0 0 1 1', ''], fin, grande, passage, flair, fly: FLY, leave, kit });
 })();

@@ -173,5 +173,60 @@ function fin(g, w, h, t, o, T) {
   });
   g.globalAlpha = 1;
 }
-return { make, quest, cut, lame, rayons, dice, fin, free: () => { page = null; } };
+/* ---------- La grande fête : une page entière, une case par lieu, et le titre qui frappe la grande case du haut ---------- */
+let une = null;
+function planche(g, w, h, o, T) {
+  const z = g.canvas.width / w, css = getComputedStyle(document.body), v = n => css.getPropertyValue(n).trim(), r = dice(71), N = o.trio.length, bas = Math.min(292, h * .335), X = 10;
+  const sheet = (W, H, f) => { const c = document.createElement('canvas'); c.width = Math.ceil(W * z); c.height = Math.ceil(H * z); const k = c.getContext('2d'); k.scale(z, z); k.lineJoin = 'round'; f(k); return c; };
+  const box = [[X, 58], [w - X, 58], [w - X, bas - 12], [X, bas + 8]], cy = (58 + bas) / 2, cx = w / 2, spot = v('--go');
+  // La case du haut, avant puis après le choc.
+  const haut = choc => sheet(w, bas + 20, k => {
+    k.save(); k.clip(poly(box)); k.fillStyle = choc ? '#fff' : K; k.fillRect(0, 0, w, bas + 20);
+    if (!choc) { trame(k, 0, 50, w, bas + 20, 6, (a, b) => clamp(1 - Math.hypot(a - cx, (b - cy) * 1.4) / 210) * .6, '#fff'); k.translate(cx, cy); k.fillStyle = '#fff'; k.fill(P(rayons(dice(9), 40, 122, 84, 420, 7))); }
+    else { k.translate(cx, cy); k.fillStyle = K; k.fill(P(rayons(dice(12), 84, 172, 104, 460, 19))); }
+    k.restore(); cadre(k, box, 4.4, dice(5));
+  });
+  const L = w - 74, M = bas - 58, e = eclat(dice(4), 19, w * .47, M * .47, .74, .2), cri = sheet(w, bas + 20, k => {
+    k.translate(cx, cy - 4); k.lineJoin = 'miter'; k.miterLimit = 6; k.strokeStyle = '#fff'; k.lineWidth = 10; k.stroke(e); k.strokeStyle = K; k.lineWidth = 5; k.stroke(e); k.fillStyle = spot; k.fill(e); k.save(); k.clip(e); trame(k, -w / 2, -M / 2, w / 2, M / 2, 5, (a, b) => clamp((Math.hypot(a, b * 1.7) - w * .27) / 130) * .5); k.restore();
+    // Le titre, sur une ou deux lignes, aussi gros que possible.
+    const mots = o.titre.toUpperCase(); let s = 58, l; do { k.font = `400 ${s}px KManga, sans-serif`; l = T.wrap(k, mots, L * .84); } while ((l.length > 2 || l.length * s * 1.02 > M * .5 || l.some(x => k.measureText(x).width > L * .84)) && --s > 16);
+    k.rotate(-.05); k.textAlign = 'center'; k.textBaseline = 'alphabetic'; k.lineJoin = 'round';
+    l.forEach((x, j) => { const y = (j - (l.length - 1) / 2) * s * 1.04 + s * .36; k.fillStyle = k.strokeStyle = K; k.lineWidth = s * .2; k.strokeText(x, 0, y); k.fillText(x, s * .07, y + s * .09); k.lineWidth = s * .2; k.strokeText(x, s * .05, y + s * .07); k.fillStyle = '#fff'; k.fillText(x, 0, y); });
+  });
+  const sous = sheet(w, 60, k => { let s = 17; do k.font = `800 ${s}px ${T.SYS}`; while (k.measureText(o.sous).width > w - 90 && --s > 10); const W = k.measureText(o.sous).width + 26, x = w - X - W - 12, c = [[x, 13], [x + W, 11], [x + W + 1, 41], [x - 1, 43]]; k.fillStyle = K; k.fill(poly(c.map(([a, b]) => [a + 4, b + 4]))); k.fillStyle = '#fff'; k.fill(poly(c)); cadre(k, c, 2.8, r); k.fillStyle = K; k.textAlign = 'left'; k.textBaseline = 'alphabetic'; k.font = `800 ${s}px ${T.SYS}`; k.fillText(o.sous, x + 13, 33); });
+  // Les cases du bas : des rangées pleines, coupées en biais.
+  const S = T.semis(N, X, bas + 14, w - 2 * X, h - bas - 14 - 20, 200), H = (h - bas - 34) / S.l, G = Math.min(3.4, S.s * .045), cases = o.trio.map((_, i) => {
+    const l = i / S.c | 0, m = Math.min(S.c, N - l * S.c), q = i % S.c, W = (w - 2 * X) / m, p = Math.min(9, W * .09), biais = (n, up) => n === 0 || n === m ? 0 : ((n + l) % 2 ? 1 : -1) * p * (up ? 1 : -1), y = n => bas + 14 + H * n + (n === 0 ? 0 : 0), pente = x => (l === 0 ? -((x - X) / (w - 2 * X)) * 20 + 8 : 0), x0 = X + W * q + (q ? G : 0), x1 = X + W * (q + 1) - (q < m - 1 ? G : 0), y0 = y(l) + (l ? G : 0), y1 = y(l + 1) - (l < S.l - 1 ? G : 0);
+    return { p: [[x0 + biais(q, 1), y0 + pente(x0)], [x1 + biais(q + 1, 1), y0 + pente(x1)], [x1 + biais(q + 1, 0), y1], [x0 + biais(q, 0), y1]], x: (x0 + x1) / 2, y: (y0 + y1) / 2 + pente((x0 + x1) / 2) / 2, W, H };
+  });
+  return { o, z, w, h, bas, cy, spot, S, rang: l => [bas + 14 + H * l, H], avant: haut(false), apres: haut(true), cri, sous, cases, sheet };
+}
+// Une case : quatre fonds qui tournent, l'emoji au milieu.
+function vignette(c, q, i, e, T, spot) {
+  const r = dice(101 + i * 17), m = Math.min(q.W, q.H), n = i % 4, z = m / 100, forme = poly(q.p); c.save(); c.clip(forme); c.fillStyle = n === 2 ? K : '#fff'; c.fillRect(q.x - q.W, q.y - q.H, q.W * 2, q.H * 2); c.translate(q.x, q.y);
+  if (n === 0) { c.fillStyle = K; c.fill(P(rayons(r, m < 44 ? 20 : 38, m * .43, m * .4, q.W + q.H, 9 * z))); }
+  else if (n === 1) { trame(c, -q.W * .6, -q.H * .6, q.W * .6, q.H * .6, Math.max(3.4, 5.5 * Math.min(1, z * 1.4)), (a, b) => clamp((b + a * .4) / q.H + .3) * .5); }
+  else if (n === 2) { c.fillStyle = '#fff'; c.beginPath(); c.arc(0, 0, m * .34, 0, TAU); c.fill(); c.fill(P(rayons(r, m < 44 ? 14 : 30, m * .4, m * .4, m * .62, 3.4 * z))); if (m > 40) [[-.36, -.34, .1], [.38, .32, .13], [.36, -.36, .07]].forEach(([a, b, k]) => c.fill(etoile(a * q.W, b * q.H, k * m, k * m * .6))); }
+  else { c.fillStyle = K; let d = ''; for (let k = 0; k < (m < 44 ? 6 : 13); k++) { const a = (k / (m < 44 ? 6 : 13) - .5) * 2 * q.W; d += plume(r, a + q.H * .5, -q.H * .7, a - q.H * .5, q.H * .7, 5 * z * r(), 1.2 * z, 4); } c.fill(P(d)); const b = eclat(r, 12, m * .43, m * .41, .78, .16); c.fillStyle = spot; c.strokeStyle = '#fff'; c.lineWidth = 4 * z; c.stroke(b); c.fill(b); c.strokeStyle = K; c.lineWidth = 2 * z; c.stroke(b); }
+  c.restore(); T.emoji(c, e, q.x, q.y, m * .56); cadre(c, q.p, Math.max(1.3, 3.6 * Math.min(1, z * 1.1)), r);
+}
+function grande(g, w, h, t, o, T) {
+  if (!une || une.o !== o || une.w !== w || une.h !== h) une = planche(g, w, h, o, T);
+  const N = o.trio.length, u = une, hit = T.tombe(N, u.S.c), fin = hit[N - 1], f = t - fin - .3, coup = f > 0 ? Math.exp(-f * 9) : 0, css = getComputedStyle(document.body), ink = css.getPropertyValue('--menuink').trim();
+  g.globalAlpha = 1; g.fillStyle = css.getPropertyValue('--menu').trim(); g.fillRect(0, 0, w, h); g.save(); g.translate(Math.sin(f * 70) * 9 * coup, Math.sin(f * 58 + 1) * 7 * coup);
+  const pl = (c, x = 0, y = 0) => g.drawImage(c, x, y, c.width / u.z, c.height / u.z);
+  pl(f > 0 ? u.apres : u.avant);
+  if (f <= 0) { // le compte, avant le choc
+    const n = hit.filter(x => t >= x).length, s = n ? t - hit[n - 1] : 1, z = 1 + .16 * Math.exp(-Math.max(0, s) * 14); g.save(); g.translate(w / 2, u.cy); g.scale(z, z); g.globalAlpha = out((t - .2) / .3); g.font = `400 ${Math.min(104, u.bas * .4)}px KManga, sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineJoin = 'round'; g.strokeStyle = K; g.lineWidth = 16; g.strokeText(n, 0, 0); g.fillStyle = '#fff'; g.fillText(n, 0, 0); g.restore();
+  } else { const k = clamp(f / .13), z = f < .13 ? mix(1.9, 1, k * k) : 1 + .05 * Math.exp(-(f - .13) * 8) * Math.cos((f - .13) * 30); g.save(); g.translate(w / 2, u.cy); g.scale(z, z); g.translate(-w / 2, -u.cy); pl(u.cri); g.restore(); const q = clamp((f - .35) / .12); if (q > 0) { g.globalAlpha = q; pl(u.sous, (1 - q) * 60, u.bas - 46); g.globalAlpha = 1; } }
+  // Les cases claquent sur la page.
+  const B = T.rangs(g, o, w, h, u.S, hit, t, (c, i) => vignette(c, u.cases[i], i, o.trio[i].emoji, T, u.spot), { bord: u.rang });
+  if (B) B.montre(g, .12, (l, s, y) => { const k = clamp((s + .05) / .16), z = mix(1.35, 1, k * k); g.globalAlpha = k; g.translate(w / 2, y); g.scale(z, z); g.translate(-w / 2, -y); B.rangee(g, l); }, .05); // une rangée entière claque
+  const C = !B && T.pose(o, w, h, hit, t, .16, (c, i) => vignette(c, u.cases[i], i, o.trio[i].emoji, T, u.spot)); if (C) g.drawImage(C.c, 0, 0, w, h);
+  for (let i = B ? N : C ? C.n : 0; i < N; i++) { const s = t - hit[i]; if (s < -.05) break; const q = u.cases[i], k = clamp((s + .05) / .16), z = mix(1.7, 1, k * k); g.save(); g.globalAlpha = k; g.translate(q.x, q.y); g.scale(z, z); g.translate(-q.x, -q.y); vignette(g, q, i, o.trio[i].emoji, T, u.spot); g.restore(); }
+  // Des éclats dans les cases, une fois la page finie.
+  if (f > .4) for (let j = 0; j < 11; j++) { const s = (f - .4 - j * .26) / .5; if (s <= 0 || s >= 1) continue; const q = u.cases[j * 7 % N], m = Math.max(17, Math.min(q.W, q.H) * .3) * Math.sin(s * Math.PI), e = etoile(q.x + q.W * (j % 2 ? .3 : -.3), q.y - q.H * (j % 3 ? .28 : -.26), m, m * .62); g.strokeStyle = K; g.lineWidth = 5; g.lineJoin = 'round'; g.stroke(e); g.fillStyle = '#fff'; g.fill(e); }
+  g.restore(); if (f > 0 && f < .1) { g.globalAlpha = 1 - f / .1; g.fillStyle = '#fff'; g.fillRect(0, 0, w, h); } g.globalAlpha = 1;
+}
+return { make, quest, cut, lame, rayons, dice, fin, grande, free: () => { page = une = null; } };
 })();

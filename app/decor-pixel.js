@@ -282,9 +282,9 @@ const DecorPixel = (() => {
     }
   }
 
-  let ready = '', far, mid, near, tmp;
+  let ready = '', far, mid, near, tmp, nuit = false;
   function size(gh, floor, low) { GH = gh; FLOOR = floor; LOW = low; ready = ''; }
-  function paint() { const n = (h => h >= 17 || h < 6)(new Date().getHours()), key = n + ' ' + GH + ' ' + FLOOR; if (key === ready) return; if (n !== night || !near) { night = n; far = horizon(); mid = roofs(); near = street(); } ready = key; plan(GH, FLOOR); skyC = board(GW, GH); puffC = board(CW, GH); tmp = tmp || board(GW, UP); skyKey = ''; }
+  function paint() { const n = nuit || (h => h >= 17 || h < 6)(new Date().getHours()), key = n + ' ' + GH + ' ' + FLOOR; if (key === ready) return; if (n !== night || !near) { night = n; far = horizon(); mid = roofs(); near = street(); } ready = key; plan(GH, FLOOR); skyC = board(GW, GH); puffC = board(CW, GH); tmp = tmp || board(GW, UP); skyKey = ''; }
   function layer(g, [c, l], x, tint, a) { const t = tmp.getContext('2d'), y = UP - c.height; t.globalCompositeOperation = 'source-over'; t.clearRect(0, 0, GW, UP); t.drawImage(c, -x, y); t.globalCompositeOperation = 'source-atop'; t.fillStyle = css(tint, a); t.fillRect(0, 0, GW, UP); if (night) { t.globalAlpha = .8; t.drawImage(l, -x, y); t.globalAlpha = 1; } g.drawImage(tmp, 0, FLOOR - UP + 1); }
   function back(g, s, base) {
     paint(); sky(base); g.drawImage(skyC, 0, 0); g.drawImage(puffC, -Math.round(s * .12), 0);
@@ -379,7 +379,49 @@ const DecorPixel = (() => {
   }
 
   // Accueil : la silhouette d'un quartier au bas de chaque bande, dans la couleur de la bande.
+  /* ---------- La grande fête : la coupe au milieu de la rue, un feu d'artifice par lieu ---------- */
+  let gala = null;
+  function place(gh) { // la rue de nuit, l'estrade et la coupe : peintes une fois
+    const garde = [GH, FLOOR, LOW, night], c = board(GW, gh), g = c.getContext('2d'); GH = gh; FLOOR = gh - 92; LOW = 36; ready = ''; nuit = true; back(g, 205, [44, 34, 104]); nuit = false; g.drawImage(c, 110, FLOOR * .2 - 16 | 0, 34, 32, 29, FLOOR * .2 - 16 | 0, 34, 32); // la lune, à moitié cachée par le titre, s'efface
+    [GH, FLOOR, LOW] = garde; ready = ''; if (night !== garde[3]) { night = garde[3]; near = null; } // l'écran de la flèche se repeint à son heure
+    const w = 150, k = 62; open(w, k); const pierre = (x, h, l, e, v) => { box(tone(0x9a98b4, v), x, h, l, e); for (let j = 1; j < e - 1; j++) for (let i = 1; i < l - 1; i++) if (rnd(x + i, h - j) > .82) P(x + i, h - j, tone(0x9a98b4, v - .16)); R(tone(0x9a98b4, v + .45), x + 1, h - 1, l - 2, 2); R(tone(0x9a98b4, v - .4), x + 1, h - e + 2, l - 2, 1); };
+    pierre(0, 14, 150, 14, -.2); pierre(16, 27, 118, 14, -.08); pierre(32, 40, 86, 14, .04); R(0xb3264a, 57, 41, 36, 41); for (let j = 0; j < 41; j++) { P(57, 41 - j, K); P(92, 41 - j, K); P(59, 41 - j, 0xffd060); P(90, 41 - j, 0xffd060); } [27, 14].forEach(h => R(0x7a1838, 58, h, 34, 2));
+    [[6, 14], [128, 14]].forEach(([x, h]) => lantern(x, h + 24, 16, 24, 0xf0a03c, 1)); const est = cutout();
+    return { gh, c, est, coupe: treasure(2) };
+  }
+  const FEU = [['#fff3a8', '#ffc93c', '#ff8a3c'], ['#e2fbff', '#6fd8ff', '#3c8cf4'], ['#ffd8e6', '#ff7a9c', '#e8336a'], ['#e6fff4', '#6fe8b4', '#22b47c'], ['#f6e8ff', '#cf8cff', '#8a4cf0']];
+  function grande(g, w, h, t, o, U) {
+    const N = o.trio.length, z = w / GW, gh = Math.ceil(h / z), S = U.semis(N, 8, 122, GW - 16, gh - 276, 62), hit = U.tombe(N, S.c), T = hit[N - 1]; if (!gala || gala.gh !== gh) gala = { ...place(gh), v: board(GW, gh) };
+    clearTimeout(gala.fin); const moi = gala; moi.fin = setTimeout(() => { if (gala === moi) gala = null; }, 1500);
+    const p = gala.v.getContext('2d'), sol = gh - 34, cx = GW / 2 | 0, but = sol - 40 - 66; p.globalAlpha = 1; p.drawImage(gala.c, 0, 0);
+    // Deux projecteurs derrière la coupe.
+    const jour = U.out((t - T) / .5); if (jour > 0) { p.save(); p.beginPath(); p.rect(0, 0, GW, sol - 40); p.clip(); p.fillStyle = '#ffe9a0'; for (let i = 0; i < 10; i++) { const a = i / 10 * Math.PI * 2 + Math.floor(t * 10) / 10 * .35; p.globalAlpha = .13 * jour; p.beginPath(); p.moveTo(cx, but + 34); p.lineTo(cx + Math.cos(a - .13) * 190, but + 34 + Math.sin(a - .13) * 190); p.lineTo(cx + Math.cos(a + .13) * 190, but + 34 + Math.sin(a + .13) * 190); p.fill(); } p.restore(); }
+    p.drawImage(gala.est, cx - 75, sol - 62);
+    // Les lieux : une fusée monte, éclate, l'objet reste dans le ciel.
+    const q = Math.max(1, Math.round(S.s / 34)), e = Math.min(40, Math.round(S.s * .82));
+    const B = U.rangs(p, o, GW, gh, S, hit, t, (c, i) => { const [X, Y] = S.at(i).map(Math.round); c.imageSmoothingEnabled = e !== 40; c.drawImage(Skin.item(o.trio[i].emoji), X - (e >> 1), Y - (e >> 1), e, e); }, { z: 1 });
+    // Une longue liste : trois fusées par rangée, et toute la rangée reste dans le ciel.
+    if (B) { p.imageSmoothingEnabled = false; if (t > T + .4) B.chacune(p, l => B.rangee(p, l, (t * 3 + l * .7) % 3 < .3 ? -2 : 0)); else B.montre(p, .3, (l, s) => { if (s >= 0) B.rangee(p, l, -Math.round(Math.sin(U.clamp(s / .3) * Math.PI) * e * .3)); }, .42); }
+    const tirs = B ? Array.from({ length: S.l * 3 }, (_, j) => Math.min(N - 1, (j / 3 | 0) * S.c + Math.round((j % 3 + .5) / 3 * S.c - .5 + (j / 3 | 0) % 2))) : o.trio.map((_, i) => i);
+    tirs.forEach(i => {
+      const l = o.trio[i], [X, Y] = S.at(i).map(Math.round), s = t - hit[i], F = FEU[i % 5];
+      if (s > -.42 && s < 0) { const u = U.out(1 + s / .42), y = Math.round(sol - 30 + (Y - sol + 30) * u); for (let j = 0; j < 9; j++) { p.fillStyle = F[Math.min(2, j / 3 | 0)]; p.fillRect(X + (j % 3 ? 0 : (j & 1) * 2 - 1), y + j * 4, j < 2 ? 3 : 2, 3); } }
+      if (s < 0) return;
+      if (s < .95) for (let c = 0; c < 2; c++) for (let j = 0; j < 14 + c * 6; j++) { const a = j / (14 + c * 6) * Math.PI * 2 + c * .2, d = S.s * (c ? .92 : .56) * U.out(s / .5) * (1 + rnd(j, i) * .16), x = Math.round(X + Math.cos(a) * d), y = Math.round(Y + Math.sin(a) * d + s * s * 16); if (s > .6 && (j + (s * 20 | 0)) % 2) continue; p.fillStyle = F[s < .2 ? 0 : s < .5 ? 1 : 2]; p.fillRect(x, y, q, q); if (s < .5) { p.fillStyle = F[2]; p.fillRect(Math.round(X + Math.cos(a) * d * .8), Math.round(Y + Math.sin(a) * d * .8), q, q); } }
+      if (B) return;
+      const saut = Math.round(Math.sin(U.clamp(s / .3) * Math.PI) * e * .16) + (t > T + .4 && (t * 3 + i * .7) % 3 < .3 ? 2 : 0), k = s < .07 ? .6 : 1, E = Math.round(e * k); p.imageSmoothingEnabled = E !== 40; p.drawImage(Skin.item(l.emoji), X - (E >> 1), Y - (E >> 1) - saut, E, E);
+    });
+    // Le bouquet final, de chaque côté de la coupe.
+    const eclat = (X, Y, s, F, n, D) => { for (let j = 0; j < n; j++) { const a = j / n * Math.PI * 2, d = D * U.out(s / .55) * (j % 2 ? 1 : .62); if (s > .7 && (j + (s * 20 | 0)) % 2) continue; p.fillStyle = F[s < .2 ? 0 : s < .55 ? 1 : 2]; p.fillRect(Math.round(X + Math.cos(a) * d), Math.round(Y + Math.sin(a) * d + s * s * 14), 2, 2); } };
+    for (let j = 0; j < 9; j++) { const s = t - T - .5 - j * .32; if (s > 0 && s < 1) eclat(cx + (j % 2 ? 1 : -1) * (58 + rnd(j, 8) * 66), but - 26 + rnd(j, 9) * 58, s, FEU[j % 5], 26, 30); }
+    // La coupe tombe quand la liste est au complet.
+    const s = t - T - .15; if (s > -.2) { const u = U.clamp((s + .2) / .2), reb = s > 0 ? Math.round(Math.abs(Math.sin(U.clamp(s / .4) * Math.PI * 2)) * 9 * (1 - U.clamp(s / .4))) : 0; p.drawImage(gala.coupe, cx - 36, but - reb - Math.round((1 - u * u) * 150)); }
+    if (s > 0) for (let j = 0; j < 70; j++) { const v = 34 + rnd(j, 3) * 46, y = (rnd(j, 1) * gh + (s * v)) % gh, a = s * 1.2 - rnd(j, 1) * .4; if (y > s * 220 || a < 0) continue; const x = Math.round(rnd(j, 2) * GW + Math.sin(s * 3 + j) * 7); p.fillStyle = FEU[j % 5][1]; p.fillRect(x, Math.round(y), (s * 6 + j | 0) % 2 ? 3 : 1, 3); }
+    const cadre = t > .3; if (cadre) panel(p, 14, 48, GW - 28, 62);
+    g.imageSmoothingEnabled = false; g.drawImage(gala.v, 0, 0, w, gh * z); g.imageSmoothingEnabled = true;
+    if (cadre) { g.fillStyle = '#07263f'; g.textAlign = 'center'; g.textBaseline = 'middle'; const F = `KPixelText, ${U.SYS}`; let a = 29; do g.font = `400 ${a}px ${F}`; while (g.measureText(o.titre).width > w - 76 && --a > 13); U.milieu(g, o.titre, w / 2, 69.500 * z); a = 17; do g.font = `400 ${a}px ${F}`; while (g.measureText(o.sous).width > w - 76 && --a > 10); U.milieu(g, o.sous, w / 2, 93 * z); }
+  }
   function frieze(i) { paint(); const c = board(GW, 128), g = c.getContext('2d'), x = [-10, -205, -360][i % 3]; g.drawImage(mid[0], x, 0); g.globalCompositeOperation = 'source-in'; g.fillStyle = '#07263f'; g.fillRect(0, 0, GW, 128); g.globalCompositeOperation = 'source-over'; return c; }
 
-  return { frieze, end, GW, END, size, back, panel, isNight: () => night, _: { get near() { return near; }, get mid() { return mid; }, get far() { return far; }, paint } };
+  return { frieze, end, grande, GW, END, size, back, panel, isNight: () => night, _: { get near() { return near; }, get mid() { return mid; }, get far() { return far; }, paint } };
 })();

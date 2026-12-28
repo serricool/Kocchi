@@ -171,7 +171,7 @@ const Hi8 = (() => {
   function quest(box, { d, e, here, q }) {
     const num = document.getElementById('num'), t = num.textContent, bar = box.querySelector('.zoom i'), x = clamp(Math.log(LOIN / d) / Math.log(LOIN / 20));
     step(q.dataset, 'len', /[.,]/.test(t) ? 'v' : String(t.length));
-    step(q.dataset, 'km', String(d >= 999.5));
+    step(q.dataset, 'km', String(Geo.loin(d)));
     step(bar.style, 'left', (x * 100).toFixed(1) + '%');
     const em = box.querySelector('.cible'); if (em.dataset.e !== e) { em.dataset.e = e; em.replaceChildren(copie(emoji(e))); }
     const n = cran(d, box.n === null ? undefined : box.n), vol = q.classList.contains('flying');
@@ -283,6 +283,39 @@ const Hi8 = (() => {
     g.imageSmoothingEnabled = true; g.save(); g.translate(24, y); g.scale(1.22, s < .08 ? 1.14 : 1); g.textAlign = 'left'; g.textBaseline = 'alphabetic'; dit(g, `${o.score - o.trio.length + n}/${o.total}`, -2.5, 0, 44, 'KHi8, sans-serif', 4.6); g.restore();
   }
 
+  /* ---------- La grande fête : le mur d'images de la cassette, un plan par lieu ---------- */
+  let mur = null;
+  function grande(g, w, h, t, o, { out, semis, tombe, pose, rangs, titre }) {
+    const N = o.trio.length, z = Math.min(3, devicePixelRatio || 1), haut = h < 740 ? 156 : 168, bas = h < 740 ? 48 : 62;
+    if (!mur || mur.o !== o || mur.w !== w || mur.h !== h) {
+      const S = semis(N, 0, 0, w - 24, h - haut - bas, 400), c = S.c, l = Math.ceil(N / c), H = (h - haut - bas) / l, now = new Date(), deux = x => String(x).padStart(2, '0'), pris = {};
+      const cases = o.trio.map((p, i) => { const r = i / c | 0, m = Math.min(c, N - r * c), W = (w - 24) / m, k = genre({ desc: p.desc, emoji: p.emoji, name: p.name || '' }), n = pris[k] = (pris[k] || 0) + 1, V = LIEUX[k], v = V[(n - 1) % V.length], G = Math.min(2.5, W * .03); load(v[0]); return { x: 12 + W * (i % c) + G, y: haut + H * r + G, W: W - 2 * G, H: H - 2 * G, v, jour: (n - 1) % 3 }; });
+      const trame = mk(4, Math.max(2, Math.round(ligne() * z))), q = trame.getContext('2d'); q.fillStyle = 'rgba(8,8,16,.13)'; q.fillRect(0, 0, 4, Math.max(1, Math.round(z / 2)));
+      mur = { o, w, h, S, rang: l => [haut + H * l, H], cases, trame, vus: new Map(), date: `${now.getDate()}.${deux(now.getMonth() + 1)}.${now.getFullYear()}`, heure: `${deux(now.getHours())}:${deux(now.getMinutes())}` };
+    }
+    const M = mur, hit = tombe(N, M.S.c), end = hit[N - 1], f = t - end - .25; clearTimeout(M.bye); M.bye = setTimeout(() => { if (mur === M) mur = null; }, 1500);
+    // Un même plan, à la même taille, n'est développé qu'une fois.
+    const plan = q => { const src = pic[q.v[0]]; if (!src) return null; const key = [...q.v, q.jour, Math.round(q.W)].join(); if (!M.vus.has(key)) { const [, fx, fy, F] = q.v, u = Math.min(src.width, src.height * q.W / q.H) / F, v = u * q.H / q.W, c = mk(1, 1); filme(c, src, [(src.width - u) * fx, (src.height - v) * fy, u, v], Math.max(8, Math.round(q.W)), Math.max(6, Math.ceil(q.H / ligne())), { ton: JOUR[q.jour], seed: 21 + M.vus.size, sat: 1.15, bruit: .6 }); M.vus.set(key, c); } return M.vus.get(key); };
+    { const q = M.cases.find(q => pic[q.v[0]] && !q.vu); if (q) { q.vu = true; plan(q); } }
+    const im = Math.floor(t * 14) % 3; g.globalAlpha = 1; g.fillStyle = '#1420c8'; g.fillRect(0, 0, w, h);
+    const montre = (c, i, s) => { const q = M.cases[i], p = plan(q), m = Math.min(q.W, q.H), E = emoji(o.trio[i].emoji); c.save(); c.beginPath(); c.rect(q.x, q.y, q.W, q.H); c.clip(); c.fillStyle = '#0a0f60'; c.fillRect(q.x, q.y, q.W, q.H); c.imageSmoothingEnabled = true; if (p) c.drawImage(p, q.x, q.y, q.W, q.H); c.imageSmoothingEnabled = false;
+      if (s < .3) { const e = 1 - s / .3; if (p) for (let k = 0; k < 12; k++) c.drawImage(p, 0, k * p.height / 12, p.width, p.height / 12, q.x + (Math.sin(k * 1.7 + im * 2 + s * 40) * .3 * e * e - .05 * e) * q.W, q.y + k * q.H / 12, q.W * (1 + .1 * e), q.H / 12 + .6); c.drawImage(neige(26, im), q.x, q.y + q.H - (q.H * 1.4) * out(s / .3), q.W, q.H * .4); c.fillStyle = `rgba(255,255,255,${(.7 * e * e).toFixed(3)})`; c.fillRect(q.x, q.y, q.W, q.H); }
+      const L = Math.min(m * .62, 60) * (s < .1 ? 1.35 : 1), r = E.height / E.width; c.imageSmoothingEnabled = L < E.width; c.drawImage(E, q.x + q.W / 2 - L / 2, q.y + q.H / 2 - L * r / 2, L, L * r); c.imageSmoothingEnabled = true; c.restore(); };
+    // Les plans encore vides : un écran bleu, sans signal.
+    { const vide = [new Path2D(), new Path2D()]; for (let i = N; i-- && t < hit[i];) { const q = M.cases[i]; vide[(i + im) % 7 ? 0 : 1].rect(q.x, q.y, q.W, q.H); } vide.forEach((p, j) => { g.fillStyle = j ? '#1018ac' : '#0c14a0'; g.fill(p); }); }
+    const attend = !M.cases.every(q => pic[q.v[0]]), place = (c, i) => montre(c, i, 1), B = rangs(g, o, w, h, M.S, hit, t, place, { bord: M.rang, attend }), C = B ? null : pose(o, w, h, hit, t, .34, place, attend && 'attend'); if (C) g.drawImage(C.c, 0, 0, w, h);
+    // Une longue liste : une rangée d'écrans s'allume ensemble, décalée puis calée, sous un éclair de neige.
+    if (B) B.montre(g, .3, (l, s) => { const [y, H] = M.rang(l), e = 1 - clamp(s / .3); B.rangee(g, l); for (let k = 0; k < 3; k++) { g.save(); g.beginPath(); g.rect(12, y + k * H / 3, w - 24, H / 3); g.clip(); g.translate(Math.sin(k * 2.3 + im * 2 + s * 40) * 26 * e * e, 0); B.rangee(g, l); g.restore(); } g.globalAlpha = .7 * e * e; g.fillStyle = '#fff'; g.fillRect(12, y, w - 24, H); g.globalAlpha = 1; if (s < .3) g.drawImage(neige(26, im), 12, y + H * (1 - 1.3 * out(s / .3)), w - 24, H * .5); });
+    for (let i = B ? N : C ? C.n : 0; i < N; i++) { const s = t - hit[i]; if (s < 0) break; montre(g, i, s); }
+    g.fillStyle = g.createPattern(M.trame, 'repeat'); g.save(); g.scale(1 / z, 1 / z); g.fillRect(0, 0, w * z, h * z); g.restore();
+    // L'avance rapide : deux barres de neige balaient le mur, l'image saute.
+    if (f > 0 && f < .75) { const e = 1 - f / .75; g.imageSmoothingEnabled = false; for (let k = 0; k < 30; k++) { const y = haut + k * (h - haut - bas) / 30, H = (h - haut - bas) / 30; if ((k * 7 + im * 5) % 4 === 0) { const c = B || C, x = Math.sin(k * 2.1 + t * 50) * 34 * e; if (c) g.drawImage(c.c, 0, y * c.z, w * c.z, H * c.z, x, y, w, H); } } [0, .3].forEach((d, j) => { const u = clamp((f - d) / .45); if (u > 0 && u < 1) g.drawImage(neige(26, (im + j) % 3), 0, h - bas - u * (h - haut - bas + 90), w, j ? 60 : 96); }); g.imageSmoothingEnabled = true; }
+    // L'incrustation : compteur, titre, date.
+    const n = hit.filter(x => t >= x).length, s = n ? t - hit[n - 1] : 1; g.textAlign = 'left'; g.textBaseline = 'alphabetic'; g.save(); g.translate(24, 92); g.scale(1.22, s < .08 ? 1.14 : 1); dit(g, `${o.total - N + n}/${o.total}`, -2.5, 0, 40, 'KHi8, sans-serif', 4.6); g.restore();
+    if (f < 0) blocs(g, LIRE, w - 48, 74, 2.8, 2.5, 2); else if (Math.floor(f * 3) % 2 === 0 || f > 2.4) { g.fillStyle = ENCRE; g.fillRect(w - 50, 72, 24, 24); g.fillStyle = BLANC; g.fillRect(w - 48, 74, 20, 20); }
+    let k = 27; do g.font = `400 ${k}px ${DOT}`; while (g.measureText(o.titre).width > w - 48 && --k > 11); if (f < 0 || f > .9 || Math.floor(f * 9) % 2) dit(g, o.titre, 24, 126, k); k = 19; do g.font = `400 ${k}px ${DOT}`; while (g.measureText(o.sous).width > w - 48 && --k > 10); dit(g, o.sous, 24, 150, k);
+    const y = h - bas + (h < 740 ? 30 : 34); dit(g, M.date, 24, y, 22); g.textAlign = 'right'; dit(g, M.heure, w - 24, y, 22); g.textAlign = 'left'; g.globalAlpha = 1;
+  }
   /* ---------- Passages ---------- */
   const VITE = ['##......##......', '####....####....', '######..######..', '################', '################', '######..######..', '####....####....', '##......##......'];
   function barre(P, W, n, i, h) { const c = copie(neige(n, i)); c.style.width = '100%'; c.style.height = '100%'; c.style.display = 'block'; return P.edge(W, h, c); }
@@ -324,6 +357,12 @@ const Hi8 = (() => {
       done: (c, o, t) => { touche(c, o, t, .34); bip(c, o, t + .07, .11, .07); bip(c, o, t + .19, .11, .07); clac(c, o, t + .3, .34); tete(c, o, t + .32, .07, .16, false); },
       stamp: (c, o, t, i) => { tete(c, o, t - .005, .17, .15); clac(c, o, t + .12, .4); piano(c, o, t + .13, [3, 8, 12][i], .16, .45); },
       // Film de famille : une petite valse originale, à trois temps, avec le souffle de la bande.
+      // Avance rapide, puis le générique : la valse repart, plus haute, et la bande s'arrête.
+      grande: (c, o, t) => {
+        tete(c, o, t, .12, .5); moteur(c, o, t, 110, 260, .05, .5); clac(c, o, t + .56, .3); const B = .2, D = t + .62, f = c.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = 4600; f.Q.value = .5; f.connect(o); noise(c, o, D, 'bandpass', 5200, .5, .015, 2.8, .15);
+        [[0, 1.5, 15], [1.5, .5, 17], [2, 1, 20], [3, 2, 24], [5, 1, 22], [6, 1.5, 20], [7.5, .5, 19], [8, 1, 17], [9, 2, 19], [11, 1, 22], [12, 3.6, 20]].forEach(([a, d, n]) => piano(c, f, D + a * B, n, .16, d * B * 1.25)); [[0, -16], [3, -8], [6, -11], [9, -9], [12, -16]].forEach(([a, n]) => pleure(c, f, D + a * B, n, .2, B * (a === 12 ? 3 : 1.8)));
+        [[1, [-1, 3]], [2, [-1, 3]], [4, [0, 3]], [5, [0, 3]], [7, [1, 5]], [8, [1, 5]], [10, [-2, 1]], [11, [-2, 1]], [12, [-4, 3, 8]]].forEach(([a, l]) => l.forEach(n => pleure(c, f, D + a * B, n, .055, a === 12 ? B * 3.4 : B * .8))); bip(c, o, D + 15.4 * B, .06); touche(c, o, D + 16 * B, .2);
+      },
       party: (c, o, t) => {
         const B = .232, f = c.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = 4300; f.Q.value = .5; f.connect(o);
         noise(c, o, t, 'bandpass', 5200, .5, .016, 2.9, .15); clac(c, o, t, .16);
@@ -334,10 +373,10 @@ const Hi8 = (() => {
       }
     };
   }
-  return { make, quest, turn, band, fin, passage, flair, kit };
+  return { make, quest, turn, band, fin, grande, passage, flair, kit };
 })();
 Styles.add('hi8', {
   fonts: ['KHi8', 'KHi8Text'], long: 5.4,
-  make: Hi8.make, quest: Hi8.quest, turn: Hi8.turn, band: Hi8.band, fin: Hi8.fin, passage: Hi8.passage, flair: Hi8.flair, kit: Hi8.kit,
+  make: Hi8.make, quest: Hi8.quest, turn: Hi8.turn, band: Hi8.band, fin: Hi8.fin, grande: Hi8.grande, passage: Hi8.passage, flair: Hi8.flair, kit: Hi8.kit,
   fly: [600, 'cubic-bezier(.45, .1, .2, 1)'],
 });

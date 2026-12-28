@@ -34,7 +34,7 @@ body[data-skin=hi8] #unit { left: 24px; right: auto; top: calc(var(--t) + var(--
 /* Le conseil : le bandeau bleu de lecture. */
 body[data-skin=hi8] #hint { top: calc(var(--t) + var(--digit) * .924 + 50px); }
 body[data-skin=hi8] #hint:not(:empty) { left: 0; right: 0; z-index: 3; padding: 11px 24px 12px; font-size: 24px; line-height: 1.12; text-align: left; color: var(--blanc); background: var(--trame), #1420c8; text-shadow: .6px 0 #ff9a8a, -.6px 0 #6af0ff; }
-body[data-skin=hi8] #hint.long:not(:empty) { font-size: 21.34px; line-height: 1.14; }
+body[data-skin=hi8] #hint.long:not(:empty) { padding-block: 8px; font-size: 18.67px; line-height: 1.14; }
 [data-skin=hi8] #more { top: var(--high); right: 13px; font-size: 0; } [data-skin=hi8] #more::before { content: '\b7\b7\b7'; font: 38px/50px KHi8; margin-left: -8px; text-shadow: var(--osd); }
 [data-skin=hi8] #qname { left: 24px; right: 24px; width: auto; bottom: calc(var(--low) + 55px); text-shadow: var(--osd); } [data-skin=hi8] #qname.solo { bottom: calc(var(--low) + 59px); }
 [data-skin=hi8] #qname b { font-size: 32px !important; line-height: 1.06; } [data-skin=hi8] #qname[data-long="1"] b { font-size: 26.67px !important; } [data-skin=hi8] #qname[data-long="2"] b { font-size: 21.34px !important; } [data-skin=hi8] #qname span { font-size: 24px !important; line-height: 1.15; }
@@ -69,7 +69,7 @@ body[data-skin=hi8] #hint.long:not(:empty) { font-size: 21.34px; line-height: 1.
 [data-skin=hi8] :is(.item, .ask, .page .fine) { border-top: 0; } [data-skin=hi8] :is(.item, .ask, .page .fine) { background: repeating-linear-gradient(90deg, color-mix(in srgb, var(--menuink) 70%, transparent) 0 2px, transparent 2px 8px) 0 0 / 100% 2px no-repeat; }
 [data-skin=hi8] .item .value { padding: 3px 8px 4px; color: var(--menu); background: var(--menuink); } [data-skin=hi8] .page .fine { font-size: 17px; line-height: 1.25; }
 [data-skin=hi8] .segments { gap: 8px; } [data-skin=hi8] .segments button { padding: 0 8px; font-size: 18.67px; opacity: 1; } [data-skin=hi8] .segments button[aria-pressed=true] { font-weight: 400; color: var(--menu); background: var(--menuink); }
-[data-skin=hi8] .pick b { font-size: 24px; } [data-skin=hi8] .pick b small { font-size: 17px; } [data-skin=hi8] .pick .on { width: 24px; height: 24px; stroke-linecap: butt; stroke-linejoin: miter; stroke-width: 4; } [data-skin=hi8] input[type=search] { font-size: 21.34px; }
+[data-skin=hi8] .pick b { font-size: 24px; } [data-skin=hi8] .pick:not(.lieu) { height: auto; min-height: 73px !important; } [data-skin=hi8] .pick:not(.lieu) b { padding-block: 7px 9px; } [data-skin=hi8] .pick b small { font-size: 17px; } [data-skin=hi8] .pick .on { width: 24px; height: 24px; stroke-linecap: butt; stroke-linejoin: miter; stroke-width: 4; } [data-skin=hi8] input[type=search] { font-size: 21.34px; }
 [data-skin=hi8] #note { font-size: 20px; color: var(--blanc); background: var(--trame), #1420c8; }
 [data-skin=hi8] :is(.band, .go, .second)::after { background: var(--blanc); } [data-skin=hi8] .hit::after { opacity: .28; }
 
