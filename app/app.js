@@ -1,5 +1,5 @@
 /* © 2026 Léo Fournier. All rights reserved. */
-const VERSION = '3.5.2';
+const VERSION = '3.5.3';
 const KEY = 'kocchi';
 const $ = id => document.getElementById(id);
 const note = $('note');
@@ -1260,7 +1260,7 @@ function tickChoose() {
     message('wait', () => [mid(el('h1', {}, T('waiting')), el('p', { id: 'wait' })), btn(T('cancel'), endTest, 'second')]);
     return put($('wait'), me ? T('waitNow', precision()) : T('waitOut'));
   }
-  if (!me) return message('gps', () => [mid(el('h1', {}, T(geoError ? 'gpsNoneShort' : 'gpsSearch')))]);
+  if (!me) return message('gps' + (geoError || ''), () => [mid(el('h1', {}, T(geoError ? 'gpsNoneShort' : 'gpsSearch')))]);
   // La liste ne change que si tu as vraiment bougé : elle ne saute pas sous ton doigt.
   // Tant que les lieux sont défilés, ils gardent aussi leur place.
   const moved = picks && glisse < 40 && (Geo.distance(pickedFrom, me) > Math.max(50, me.acc) || pickedFrom.acc > me.acc * 3 + 20);

@@ -56,6 +56,8 @@ Each style has its own artwork, transitions and sounds. Change it in Menu, then 
 2. Tap Share, then "Add to Home Screen". On iOS 27, Share is behind the three lines to the left of the address; on iOS 26, behind "···" to its right.
 3. Open Kocchi! from its new icon, then search for a place or import your own list.
 
+Said no to your position by mistake? The app tells you which iPhone setting to change.
+
 Just want to try the arrow? Go to Menu, then Settings, then "Try it around me": the app drops three random points near you, or five if "Places shown" is set to five or all.
 
 **Updates:** a banner tells you when a new version is ready. Tap "Update" and you get the latest one, with your places, progress and settings untouched. It waits until your current walk is over. Versions before 3.3 have no banner: open Kocchi! online, wait a minute, close it completely, then open it again.
