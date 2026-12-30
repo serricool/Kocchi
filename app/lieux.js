@@ -12,10 +12,14 @@ const Lieux = (() => {
   const type = p => TYPES.find(t => t[0].test(p.osm_value)) || TYPES.find(t => t[0].test(p.osm_key)) || [0, '📍'];
   // Un lieu de culte n'est pas toujours une église.
   const culte = (nom, lat, lng) => /mosqu|mosch|camii|masjid|moskee|mezquita/i.test(nom) ? '🕌' : lat > 24 && lat < 46 && lng > 123 && lng < 146 && !/教会|church|église|cathedral/i.test(nom) ? '⛩️' : '⛪';
+  // Les sept langues s'écrivent en lettres latines : un nom japonais, grec ou arabe ne se lit pas.
+  const etranger = t => /[^\P{L}\p{Script=Latin}]/u.test(t || ''), lisible = t => !etranger(t) || /\p{Script=Latin}/u.test(t);
   function lire(json) {
     return json.features.filter(f => f.properties.name).map(f => {
-      const p = f.properties, [lng, lat] = f.geometry.coordinates, t = type(p);
-      return { name: p.name, lat, lng, emoji: t[1] === '⛪' ? culte(p.name, lat, lng) : t[1], desc: T('kinds')[TYPES.indexOf(t)] || '', ville: p.city || p.county || p.country || '' };
+      const p = f.properties, [lng, lat] = f.geometry.coordinates, t = type(p), genre = T('kinds')[TYPES.indexOf(t)] || '', vo = p.vo || p.name;
+      // Aucun nom lisible connu : le genre dans la langue choisie, puis le nom écrit sur la devanture.
+      const seul = !lisible(p.name) && genre;
+      return { name: seul ? `${genre} ${p.name}` : p.name, vo, lat, lng, emoji: t[1] === '⛪' ? culte(vo, lat, lng) : t[1], desc: seul ? '' : genre, ville: [p.city, p.county, p.country].find(v => v && lisible(v)) || '' };
     }).sort((a, b) => (a.emoji === '🚉') - (b.emoji === '🚉')); // les arrêts du même nom passent après le lieu
   }
   // D'abord le nom exact, puis ce qui est à moins de 30 km, du plus près au plus loin, puis le reste. Un arrêt du même nom reste après le lieu.
@@ -23,21 +27,40 @@ const Lieux = (() => {
   function ranger(liste, q, me) {
     if (!me || !liste.length) return liste;
     const pres = p => Geo.distance(me, p) < 30000, ici = pres(liste[0]);
-    const rang = p => plat(p.name) === plat(q) && p.emoji !== '🚉' ? 0 : pres(p) ? 1 : 2, proche = (a, b) => (pres(b) - pres(a)) || (pres(a) ? Geo.distance(me, a) - Geo.distance(me, b) : 0);
+    const rang = p => [p.name, p.vo].some(n => plat(n) === plat(q)) && p.emoji !== '🚉' ? 0 : pres(p) ? 1 : 2, proche = (a, b) => (pres(b) - pres(a)) || (pres(a) ? Geo.distance(me, a) - Geo.distance(me, b) : 0);
     return liste.map((p, i) => [rang(p), i, p]).sort(([r, i, a], [s, j, b]) => r - s || (r === 1 ? (a.emoji === '🚉') - (b.emoji === '🚉') : 0) || (r === 1 || (r === 0 && ici) ? proche(a, b) : 0) || i - j).map(x => x[2]);
   }
   async function chercher(q, me) {
     // La position envoyée est arrondie à environ 10 km : juste de quoi trouver la bonne ville.
-    const u = 'https://photon.komoot.io/api/?limit=6&layer=house&layer=other&' + (['fr', 'en', 'de'].includes(Langues.code) ? 'lang=' + Langues.code : 'lang=default') + (me ? `&lat=${me.lat.toFixed(1)}&lon=${me.lng.toFixed(1)}` : '') + '&q=' + encodeURIComponent(q);
+    const code = ['fr', 'en', 'de'].includes(Langues.code) ? Langues.code : 'default';
+    const demande = (lang, limit, delai) => fetch(`https://photon.komoot.io/api/?limit=${limit}&layer=house&layer=other&lang=${lang}` + (me ? `&lat=${me.lat.toFixed(1)}&lon=${me.lng.toFixed(1)}` : '') + '&q=' + encodeURIComponent(q), { signal: AbortSignal.timeout(delai) }).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); });
     // Le serveur est public et gratuit : il lui arrive de rater une demande, on réessaie une fois, sauf s'il a déjà fait attendre.
     const debut = Date.now();
     for (let i = 0; ; i++) {
       try {
-        const r = await fetch(u, { signal: AbortSignal.timeout(6000) });
-        if (!r.ok) throw new Error(r.status);
-        return ranger(lire(await r.json()), q, me);
+        const json = await demande(code, 6, 6000);
+        if (code !== 'en') await traduire(json, () => demande('en', 15, 3000));
+        return ranger(lire(json), q, me);
       } catch (e) { if (i || Date.now() - debut > 2500) throw e; await new Promise(f => setTimeout(f, 500)); }
     }
+  }
+  // Sans nom dans la langue choisie, le serveur rend celui du pays. S'il ne se lit pas, on redemande la même chose en anglais,
+  // la langue la plus souvent remplie dans OpenStreetMap. Sans réponse, les résultats s'affichent quand même.
+  async function traduire(json, enAnglais) {
+    const p = json.features.map(f => f.properties), champs = ['name', 'city', 'county', 'country'];
+    if (!p.some(x => champs.some(c => etranger(x[c])))) return;
+    const cle = x => x.osm_type + x.osm_id;
+    try {
+      const en = new Map((await enAnglais()).features.map(f => [cle(f.properties), f.properties])), connus = new Map();
+      // Un lieu absent de la réponse anglaise reprend ce qu'on vient d'apprendre : même ville, ou même nom dans la même ville.
+      const mot = (x, c) => c + '|' + x[c] + (c === 'name' ? '|' + x.city : '');
+      for (const x of p) { const e = en.get(cle(x)); if (e) for (const c of champs) if (e[c] && !connus.has(mot(x, c))) connus.set(mot(x, c), e[c]); }
+      for (const x of p) {
+        const e = en.get(cle(x)) || {}, lu = champs.map(c => etranger(x[c]) && (e[c] || connus.get(mot(x, c))));
+        x.vo = x.name;
+        champs.forEach((c, i) => { if (lu[i]) x[c] = lu[i]; });
+      }
+    } catch { /* tant pis pour l'anglais */ }
   }
   // Secours, seulement quand on touche « Réessayer » : le service officiel d'OpenStreetMap, qui refuse la recherche pendant la frappe.
   // Ses règles : une demande par seconde au plus, et un site qui se présente (referrerPolicy).
@@ -47,10 +70,10 @@ const Lieux = (() => {
     dernier = Date.now() + Math.max(0, attente);
     if (attente > 0) await new Promise(f => setTimeout(f, attente));
     const a = me && +me.lat.toFixed(1), b = me && +me.lng.toFixed(1), zone = me ? `&viewbox=${[b - .5, a + .5, b + .5, a - .5].map(n => n.toFixed(1))}` : '';
-    const r = await fetch(`https://nominatim.openstreetmap.org/search?format=jsonv2&addressdetails=1&limit=6&accept-language=${Langues.code}${zone}&q=${encodeURIComponent(q)}`, { signal: AbortSignal.timeout(8000), referrerPolicy: 'origin' });
+    const r = await fetch(`https://nominatim.openstreetmap.org/search?format=jsonv2&addressdetails=1&limit=6&namedetails=1&accept-language=${Langues.code},en${zone}&q=${encodeURIComponent(q)}`, { signal: AbortSignal.timeout(8000), referrerPolicy: 'origin' });
     if (!r.ok) throw new Error(r.status);
     const l = await r.json();
-    return ranger(lire({ features: l.map(p => ({ properties: { name: p.name, osm_key: p.category, osm_value: p.type, city: p.address.city || p.address.town || p.address.village, county: p.address.county, country: p.address.country }, geometry: { coordinates: [+p.lon, +p.lat] } })) }), q, me);
+    return ranger(lire({ features: l.map(p => ({ properties: { name: p.name, vo: (p.namedetails || {}).name, osm_key: p.category, osm_value: p.type, city: p.address.city || p.address.town || p.address.village, county: p.address.county, country: p.address.country }, geometry: { coordinates: [+p.lon, +p.lat] } })) }), q, me);
   }
   // Rend { lat, lng, name }, { court, name } (lien sans position, avec parfois un nom) ou null (ni lien ni position).
   function lien(texte) {

@@ -1,5 +1,5 @@
 /* © 2026 Léo Fournier. All rights reserved. */
-const VERSION = '3.5.3';
+const VERSION = '3.5.4';
 const KEY = 'kocchi';
 const $ = id => document.getElementById(id);
 const note = $('note');
