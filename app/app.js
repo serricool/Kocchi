@@ -1,5 +1,5 @@
 /* © 2026 Léo Fournier. All rights reserved. */
-const VERSION = '3.5.4';
+const VERSION = '3.5.5';
 const KEY = 'kocchi';
 const $ = id => document.getElementById(id);
 const note = $('note');
@@ -588,6 +588,7 @@ const pages = {
     const accueil = () => { montre([], T('typeHint')); if (!autour() && !demandee && geoError !== 'denied' && navigator.geolocation) rows.prepend(el('p', { class: 'vide' }, T('nearHint'))); };
     const cherche = () => {
       clearTimeout(minuterie);
+      pret = false;
       const q = tape.trim(), l = Lieux.lien(q);
       if (l || q.length < 3) trouve = null;
       // Une position se montre d'abord : ouvrir la suite en pleine frappe la couperait en route.
@@ -596,20 +597,35 @@ const pages = {
       if (l) return montre([], T('shortLink'));
       if (q.length < 3) return accueil();
       if (!trouve || !trouve.length) montre([], '…'); // sinon les résultats d'avant restent le temps de la recherche
-      const n = ++numero; // une réponse partie avant la dernière demande est ignorée
-      const demander = async (ou, panne) => {
-        try {
-          const l = await ou(q, autour());
-          if (n !== numero || q !== tape.trim()) return;
-          trouve = l;
-          montre(trouve, T('notFound'));
-          [...rows.children].forEach((r, i) => play(r, { opacity: [0, 1], transform: ['translateY(10px)', 'none'] }, 260, { delay: i * 35 }));
-        } catch { if (n === numero && q === tape.trim()) panne(); }
-      };
-      const panne = () => { montre([], T('searchDown')); rows.append(item(T('retry'), '', () => { montre([], '…'); demander(Lieux.secours, panne); })); };
-      minuterie = setTimeout(demander, 450, Lieux.chercher, panne);
+      ++numero; // une réponse partie avant la dernière demande est ignorée
+      lance = '';
+      if (Lieux.enPanne()) return validee() ? lancer() : bouton();
+      minuterie = setTimeout(demander, 450, Lieux.chercher, () => validee() ? lancer() : bouton());
     };
-    const champ = el('input', { type: 'search', class: 'cherche', placeholder: T('placeName'), 'aria-label': T('nameOrLink'), value: tape, onfocus: () => situer(() => { if (champ.isConnected) cherche(); }), oninput: e => { tape = e.target.value; cherche(); }, onkeydown: e => { if (e.key === 'Enter') champ.blur(); } });
+    const demander = async (ou, panne) => {
+      const n = numero, q = tape.trim();
+      try {
+        const l = await ou(q, autour());
+        if (n !== numero || q !== tape.trim()) return;
+        trouve = l;
+        montre(trouve, T('notFound'));
+        [...rows.children].forEach((r, i) => play(r, { opacity: [0, 1], transform: ['translateY(10px)', 'none'] }, 260, { delay: i * 35 }));
+      } catch { if (n === numero && q === tape.trim()) panne(); }
+    };
+    // Le service de secours n'accepte qu'une recherche finie : clavier fermé, ou bouton « Rechercher ».
+    let lance = '', pret = false;
+    const validee = () => document.activeElement !== champ;
+    const bouton = () => { pret = true; rows.replaceChildren(item(T('searchIt'), '', lancer)); };
+    const lancer = () => {
+      const q = tape.trim();
+      pret = false;
+      if (q.length < 3 || lance === q) return;
+      lance = q;
+      ++numero;
+      montre([], '…');
+      demander(Lieux.secours, () => { montre([], T('searchDown')); rows.append(item(T('retry'), '', () => { lance = ''; lancer(); })); });
+    };
+    const champ = el('input', { type: 'search', class: 'cherche', placeholder: T('placeName'), 'aria-label': T('nameOrLink'), value: tape, enterkeyhint: 'search', onfocus: () => situer(() => { if (champ.isConnected) cherche(); }), onblur: () => { if (pret && champ.isConnected) lancer(); }, oninput: e => { tape = e.target.value; cherche(); }, onkeydown: e => { if (e.key === 'Enter') champ.blur(); } });
     if (trouve && tape) montre(trouve, T('notFound')); else cherche();
     return [chevron(() => open(depuis)), el('h1', {}, T('whereTo')),
       champ,

@@ -64,7 +64,7 @@ Just want to try the arrow? Go to Menu, then Settings, then "Try it around me": 
 
 ## Privacy
 
-Your places, your progress and your exact position stay on your iPhone. There is no account and no analytics. When you tap the search bar, the app asks for your position so that nearby places come first. If you say no, search still works. Only when you search for a place, the text you type and your position rounded to about 10 km go to Photon, the search service run by komoot. The same search may be sent to it a second time to get names you can read. If Photon is down, "Try again" sends the same thing to [Nominatim](https://nominatim.org), the search service run by OpenStreetMap. "Open in Google Maps" sends the place you chose to Google, and only when you tap it. Once installed, the app also opens offline; only the search needs a connection.
+Your places, your progress and your exact position stay on your iPhone. There is no account and no analytics. When you tap the search bar, the app asks for your position so that nearby places come first. If you say no, search still works. Only when you search for a place, the text you type and your position rounded to about 10 km go to Photon, the search service run by komoot. The same search may be sent to it a second time to get names you can read. If Photon does not answer, the search you confirm goes to [Nominatim](https://nominatim.org) instead, the search service run by OpenStreetMap. "Open in Google Maps" sends the place you chose to Google, and only when you tap it. Once installed, the app also opens offline; only the search needs a connection.
 
 > [!IMPORTANT]
 > Deleting the icon also deletes your places and your progress. Go to Menu, then Settings, then "Back up my places" first.
@@ -83,7 +83,7 @@ Your places, your progress and your exact position stay on your iPhone. There is
 
 No file needed. Tap "Where to?", type a name and pick the right result. Places near you come first, and faraway ones are still there: type "Tokyo Tower" from Paris and you will find it. You can change its name, emoji, description and note before adding it. A small number next to Menu, then next to "My places", shows you where your new place went.
 
-The search uses [OpenStreetMap](https://www.openstreetmap.org/copyright) data through [Photon](https://photon.komoot.io). Landmarks, parks and stations are easy to find, small shops not always. Results come in your language when OpenStreetMap knows the name, otherwise in English. If a place only has a name in another alphabet, the app puts the kind of place in front of it, such as "Restaurant すし塚". New in 3.5.4. If a place is missing, paste its coordinates from Google Maps. Links that contain the position work too, but the short links from the Share button (maps.app.goo.gl) do not: type the name instead.
+The search uses [OpenStreetMap](https://www.openstreetmap.org/copyright) data through [Photon](https://photon.komoot.io). Landmarks, parks and stations are easy to find, small shops not always. Each place appears once, with its city and country. Results come in your language when OpenStreetMap knows the name, otherwise in English. If a place only has a name in another alphabet, the app puts the kind of place in front of it, such as "Restaurant すし塚". New in 3.5.5. If a place is missing, paste its coordinates from Google Maps. Links that contain the position work too, but the short links from the Share button (maps.app.goo.gl) do not: type the name instead.
 
 </details>
 
