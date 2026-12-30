@@ -3,8 +3,8 @@
 :root:has(> body[data-skin=chiffre]) { font-size: 17px; line-height: 1.294; }
 [data-skin=chiffre] { --side: 20px; --discret: color-mix(in srgb, var(--menuink) 86%, var(--menu)); --champ: rgba(255, 255, 255, .36); --low: max(20px, calc(env(safe-area-inset-bottom) + 8px)); }
 /* Kocchi et Violette : le texte secondaire passerait sous 4,5:1. */
-[data-skin=chiffre][data-menu=kocchi], [data-skin=chiffre]:not([data-menu]) { --discret: color-mix(in srgb, var(--menuink) 95%, var(--menu)); } [data-skin=chiffre][data-menu=violette] { --discret: var(--menuink); }
-[data-skin=chiffre]:is([data-menu=kocchi], [data-menu=cobalt], [data-menu=foret], [data-menu=prune]) { --champ: rgba(0, 0, 0, .2); }
+[data-skin=chiffre]:not([data-menu=soleil], [data-menu=lagon]) { --discret: color-mix(in srgb, var(--menuink) 95%, var(--menu)); }
+[data-skin=chiffre]:not([data-menu=soleil], [data-menu=lagon]) { --champ: rgba(0, 0, 0, .2); }
 
 /* Écran principal et flèche */
 [data-skin=chiffre] :is(.big, #num) { letter-spacing: -.04em; }

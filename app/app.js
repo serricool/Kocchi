@@ -1,5 +1,5 @@
 /* © 2026 Léo Fournier. All rights reserved. */
-const VERSION = '3.5.5';
+const VERSION = '3.5.6';
 const KEY = 'kocchi';
 const $ = id => document.getElementById(id);
 const note = $('note');
@@ -673,7 +673,6 @@ const pages = {
     state.test || wantTest ? null : item(T('threeTests'), '', startTest),
     item(T('loadFile'), '', () => $('file').click()),
     state.places.length ? item(T('backup'), '', backup) : null,
-    state.places.length ? item(T('erase'), '', askErase) : null,
     el('p', { class: 'fine' }, T('keepIcon'), el('br'), T('about'))
   ].filter(Boolean),
   style: () => {
@@ -717,19 +716,28 @@ const pages = {
       if (me) list.sort((a, b) => Geo.distance(me, a) - Geo.distance(me, b));
       list.sort((a, b) => frais.includes(b.id) - frais.includes(a.id)); // les nouveaux d'abord
       if (choisis) rows.replaceChildren(...list.map(p => {
-        const b = el('button', { type: 'button', class: 'item coche', 'aria-pressed': String(choisis.has(p.id)), onclick: () => { if (document.activeElement !== b) document.activeElement?.blur(); if (!choisis.delete(p.id)) choisis.add(p.id); b.setAttribute('aria-pressed', String(choisis.has(p.id))); compte(); } },
+        const b = el('button', { type: 'button', class: 'item coche', 'aria-pressed': String(choisis.has(p.id)), 'data-id': p.id, onclick: () => { if (document.activeElement !== b) document.activeElement?.blur(); coche(b, !choisis.has(p.id)); compte(); } },
           el('i', { class: 'cochecase' }, check()), el('span', {}, ...intitule(p), pour && rang(p.id) !== 'vrac' && el('small', {}, nom(rang(p.id)))), me && el('span', { class: 'value' }, far(Geo.distance(me, p))));
         return b;
       }));
       else rows.replaceChildren(...list.map(p => va(frais.includes(p.id) ? el('span', { class: 'marque' }, el('span', {}, ...intitule(p)), pastille()) : el('span', {}, ...intitule(p)), me && far(Geo.distance(me, p)), () => { page = null; sel = p.id; scrolled = corps().scrollTop; draw(); })));
       if (!list.length) rows.append(item(T(q ? 'noMatch' : 'nothing')));
+      if (choisis) { montres = list.map(p => p.id); compte(); }
     };
+    // Ce que montre l'onglet, recherche comprise, d'un seul toucher ; les lieux cochés ailleurs le restent.
+    let montres = [];
+    const tous = () => montres.length > 0 && montres.every(id => choisis.has(id));
+    const mot = el('span'), tout = choisis && el('button', { type: 'button', class: 'item coche tout', onclick: () => { const non = tous(); montres.forEach(id => choisis[non ? 'delete' : 'add'](id)); rows.querySelectorAll('.coche').forEach(b => b.setAttribute('aria-pressed', String(!non))); compte(); } }, el('i', { class: 'cochecase' }, check()), mot);
+    const coche = (b, oui) => { choisis[oui ? 'add' : 'delete'](b.dataset.id); b.setAttribute('aria-pressed', String(oui)); };
     // Les boutons du bas comptent tous les lieux cochés, ceux des autres onglets compris.
     const reste = () => { const y = corps().scrollTop; open('list'); corps().scrollTop = y; };
     const ranger = choisis && el('button', { type: 'button', class: (pour ? 'go' : 'second') + ' pied', onclick: () => { const ids = [...choisis]; if (pour) { const l = pour; vueListe = l; range(ids, l, () => open('list')); } else { rangement = { ids, retour: () => { open('list'); choisis = new Set(ids); draw(); }, apres: l => range(ids, l, () => open('list')) }; open('ranger'); } } });
     const pied = choisis && !pour && el('button', { type: 'button', class: 'go pied', onclick: () => demande([...choisis], reste) });
     const compte = () => {
       const n = choisis.size;
+      tout.hidden = !montres.length;
+      tout.setAttribute('aria-pressed', String(tous()));
+      put(mot, T(tous() ? 'selNone' : 'selAll'));
       ranger.disabled = !n;
       put(ranger, n ? T('put', { n }) : T('putHint'));
       if (pour) return;
@@ -737,7 +745,7 @@ const pages = {
       pied.disabled = !n;
       put(pied, n ? T('delMany', { n }) : T('selHint'));
     };
-    if (choisis) compte();
+    if (choisis) balayer(rows, coche, compte);
     fill();
     return [
       chevron(() => { if (pour) open('list'); else open(listes().length ? 'lieux' : 'menu'); }),
@@ -745,7 +753,7 @@ const pages = {
       // En haut, pour ne pas faire défiler tous les lieux.
       choisis || state.test || wantTest || !lot.length && !vraie ? null : vraie ? pool().some(p => rang(p.id) !== vue) && item(T('addTo'), '+', () => remplir(vue)) : !listes().length && item(T('newList'), '+', () => { nommer = { retour: 'list', apres: id => { vueListe = id; remplir(id); } }; open('nouvelle'); }),
       el('input', { type: 'search', placeholder: T('search'), 'aria-label': T('searchPlace'), value: query, oninput: e => { query = e.target.value; fill(); } }),
-      tabs, rows,
+      tabs, tout, rows,
       vraie && !choisis && el('div', { class: 'gestion' },
         item(T('rename'), '', () => { nommer = { id: vue, retour: 'list', apres: () => open('list') }; open('nouvelle'); }),
         item(T('delList'), '', () => jeter(vue))),
@@ -796,6 +804,72 @@ const pages = {
       va(motMenu(), '', () => open('menu'))].filter(Boolean);
   }
 };
+
+/* ---------- Cocher plusieurs lieux en glissant le doigt ---------- */
+// Sur les cases, le doigt coche dès qu'il glisse. Ailleurs, il reste d'abord posé un instant : un geste rapide fait défiler, comme partout.
+// Tout ce qui est entre le départ et le doigt prend l'état du premier lieu touché ; en revenant en arrière, chaque lieu retrouve le sien.
+function balayer(rows, coche, compte) {
+  const POSE = 350, JEU = 8, LENT = 100, VITE = 520; // ms, px, puis px par seconde
+  const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
+  let g = null, defile = -1e9, fin = -1e9;
+  const stop = () => { if (g) { clearTimeout(g.pose); cancelAnimationFrame(g.image); } g = null; };
+  const part = () => {
+    document.activeElement?.blur();
+    g.lignes = [...rows.querySelectorAll('.coche')];
+    g.avant = g.lignes.map(b => b.getAttribute('aria-pressed') === 'true');
+    g.de = g.a = g.lignes.indexOf(g.b);
+    if (g.de < 0) return stop();
+    g.oui = !g.avant[g.de];
+    coche(g.b, g.oui); compte();
+    g.haut = g.haut0 = corps().scrollTop; g.quand = performance.now();
+    g.image = requestAnimationFrame(avance);
+  };
+  const suit = () => {
+    const r = corps().getBoundingClientRect(), y = clamp(g.y, r.top, r.bottom - 1), i = g.lignes.findIndex(b => b.getBoundingClientRect().bottom > y), a = Math.max(i < 0 ? g.lignes.length - 1 : i, g.y > r.bottom && g.haut >= g.haut0 ? g.de : 0); // le bouton « Ranger » arrivé sous le doigt a pu couvrir le premier lieu
+    if (a === g.a) return;
+    for (let k = Math.min(g.de, g.a, a); k <= Math.max(g.de, g.a, a); k++) coche(g.lignes[k], k >= Math.min(g.de, a) && k <= Math.max(g.de, a) ? g.oui : g.avant[k]);
+    g.a = a; compte();
+  };
+  // Près du bas ou du haut, la liste avance toute seule, de plus en plus vite vers le bord.
+  const avance = t => {
+    if (!g) return;
+    if (!g.b.isConnected) return stop(); // la page a changé sous le doigt
+    const c = corps(), r = c.getBoundingClientRect(), bord = Math.min(90, r.height / 5), bas = (g.y - r.bottom + bord) / bord, haut = (r.top + bord - g.y) / bord, dt = Math.min(50, Math.max(0, t - g.quand)) / 1000;
+    const sens = bas > 0 && g.y > g.y0 + JEU ? 1 : haut > 0 && g.y < g.y0 - JEU ? -1 : 0;
+    g.quand = t;
+    if (sens) { g.haut = clamp(g.haut + sens * dt * (LENT + (VITE - LENT) * Math.min(1, sens > 0 ? bas : haut)), 0, c.scrollHeight - c.clientHeight); c.scrollTop = g.haut; } else g.haut = c.scrollTop;
+    suit();
+    g.image = requestAnimationFrame(avance);
+  };
+  rows.addEventListener('touchstart', e => {
+    const b = e.target.closest('.coche'), t = e.touches[0];
+    stop();
+    fin = -1e9;
+    corps().onscroll = () => { defile = performance.now(); };
+    if (!b || e.touches.length > 1 || performance.now() - defile < 120) return; // un doigt qui arrête la liste lancée ne coche rien
+    g = { b, x: t.clientX, y: t.clientY, y0: t.clientY, cases: t.clientX < b.firstChild.getBoundingClientRect().right + 14 };
+    g.pose = setTimeout(part, POSE);
+  }, { passive: true });
+  rows.addEventListener('touchmove', e => {
+    if (!g) return;
+    const t = e.touches[0], loin = Math.hypot(t.clientX - g.x, t.clientY - g.y0) > JEU;
+    if (!e.cancelable || !g.lignes && !g.cases && loin) return stop(); // la liste défile
+    g.y = t.clientY;
+    if (!g.lignes && !g.cases) return;
+    e.preventDefault();
+    g.bouge = true;
+    if (!g.lignes && loin) { clearTimeout(g.pose); part(); }
+  }, { passive: false });
+  rows.addEventListener('touchend', e => {
+    if (!g) return;
+    if (!g.lignes && g.bouge) part(); // un toucher à peine tremblé sur une case
+    if (g && g.lignes) { suit(); e.preventDefault(); fin = performance.now(); if (g.bouge) sound('tap'); }
+    stop();
+  });
+  rows.addEventListener('touchcancel', stop);
+  // Après un appui long sans bouger, l'iPhone envoie quand même un clic : il décocherait.
+  rows.addEventListener('click', e => { if (performance.now() - fin < 700) { e.stopPropagation(); e.preventDefault(); } fin = -1e9; }, true);
+}
 
 /* ---------- Listes ---------- */
 // Ouvre une liste. Les lieux ajoutés depuis la dernière fois y passent en premier, puis le chiffre s'en va.
@@ -876,13 +950,14 @@ function annonce(texte, defaire) {
 }
 function retire(ids, apres) {
   // De quoi tout remettre à sa place, sans toucher à ce qui aurait changé entre-temps.
-  const avant = { places: state.places, status: { ...state.status }, dans: { ...state.dans }, trio: state.trio || [], neufs: state.neufs || [], current: state.current }, garde = l => l.filter(id => !ids.includes(id));
+  const avant = { places: state.places, status: { ...state.status }, dans: { ...state.dans }, trio: state.trio || [], neufs: state.neufs || [], current: state.current, grandes: state.grandes }, garde = l => l.filter(id => !ids.includes(id));
   state.places = state.places.filter(p => !ids.includes(p.id));
   ids.forEach(id => { delete state.status[id]; if (state.dans) delete state.dans[id]; });
   if (state.trio) state.trio = garde(state.trio);
   if (state.neufs) state.neufs = garde(state.neufs);
   if (ids.includes(state.current)) state.current = null;
   if (undo && ids.includes(undo.id)) undo = null;
+  if (!state.places.length) delete state.grandes; // plus aucun lieu : on repart de zéro, fêtes comprises
   save();
   reset();
   apres();
@@ -892,6 +967,7 @@ function retire(ids, apres) {
     rendus.forEach(id => { if (avant.status[id]) state.status[id] = avant.status[id]; if (existe(avant.dans[id])) place([id], avant.dans[id]); });
     ['trio', 'neufs'].forEach(k => { const l = avant[k].filter(id => rendus.includes(id)); if (l.length) state[k] = [...(state[k] || []), ...l]; });
     if (!state.current && rendus.includes(avant.current)) state.current = avant.current;
+    if (avant.grandes && !state.grandes) state.grandes = avant.grandes;
   });
 }
 
@@ -1162,21 +1238,6 @@ function endTest() {
   save();
   reset();
   draw();
-}
-// Une question, deux réponses : confirm() bloquerait la page.
-function askErase(e) {
-  const row = e.currentTarget;
-  row.replaceWith(el('div', { class: 'ask' }, el('span', {}, T('eraseAsk')), el('span', {},
-    btn(T('eraseNo'), () => open('settings')), btn(T('eraseYes'), eraseAll, 'danger'))));
-  hush();
-}
-function eraseAll() {
-  state = { places: [], status: {}, current: null, test: null, trio: [] };
-  wantTest = 0;
-  undo = null;
-  save();
-  reset();
-  open(null);
 }
 async function backup() {
   const name = `${T('backupFile')}-${new Date().toLocaleDateString('sv')}.json`;

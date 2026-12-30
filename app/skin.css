@@ -13,16 +13,16 @@
 @font-face { font-family: KMaillotText; src: url(barlow-plus.woff2); unicode-range: U+A1,U+AA,U+BA,U+BF,U+C1,U+C3-C6,U+CC-CD,U+D0-D3,U+D5-D6,U+D8,U+DA,U+DD-DF,U+E1,U+E3,U+E5-E6,U+EC-ED,U+F0-F3,U+F5,U+F8,U+FA,U+FD-FF,U+178,U+201A,U+201E,U+20AC; size-adjust: 116%; }
 /* Menus : une couleur à eux, jamais sur l'échelle chaud / froid. */
 :root, [data-menu=kocchi] { --menu: #d9140b; --menuink: #fff; --go: #fff; --goink: #d9140b; --second: #ffc62e; --secondink: #07263f; --line: rgba(255,255,255,.32); --accent: #ffc62e; --alerte: #ffc62e; }
-[data-menu=cobalt] { --menu: #1d4ed8; --menuink: #fff; --go: #fff; --goink: #1d4ed8; --second: #ffd34d; --secondink: #0b1f5c; --line: rgba(255,255,255,.32); --accent: #ffd34d; --alerte: #ffd34d; }
-[data-menu=foret] { --menu: #0f6b43; --menuink: #fff; --go: #fff; --goink: #0f6b43; --second: #ffb38a; --secondink: #0a3322; --line: rgba(255,255,255,.32); --accent: #ffb38a; --alerte: #ffb38a; }
-[data-menu=prune] { --menu: #6d1f8f; --menuink: #fff; --go: #fff; --goink: #6d1f8f; --second: #ffc247; --secondink: #340b47; --line: rgba(255,255,255,.32); --accent: #ffc247; --alerte: #ffc247; }
-[data-menu=lagon] { --menu: #19c7c2; --menuink: #04302f; --go: #04302f; --goink: #fff; --second: #ffe27a; --secondink: #04302f; --line: rgba(4,48,47,.28); --accent: #fff; --alerte: #8a0f06; }
-[data-menu=soleil] { --menu: #ffc62e; --menuink: #3b2600; --go: #d9140b; --goink: #fff; --second: #fff; --secondink: #3b2600; --line: rgba(59,38,0,.26); --accent: #d9140b; --alerte: #a81008; }
-[data-menu=mandarine] { --menu: #ff7a1a; --menuink: #35102c; --go: #4b1fa8; --goink: #fff; --second: #fff; --secondink: #35102c; --line: rgba(53,16,44,.28); --accent: #4b1fa8; --alerte: #7a0528; }
-[data-menu=flamant] { --menu: #ff5fa2; --menuink: #3d0626; --go: #1b2a8f; --goink: #fff; --second: #ffe14a; --secondink: #3d0626; --line: rgba(61,6,38,.28); --accent: #1b2a8f; --alerte: #7a0010; }
-[data-menu=pomme] { --menu: #8fd128; --menuink: #12331a; --go: #c9175f; --goink: #fff; --second: #fff; --secondink: #12331a; --line: rgba(18,51,26,.28); --accent: #c9175f; --alerte: #8f0a3c; }
-[data-menu=azur] { --menu: #2ea8ff; --menuink: #0a2350; --go: #c93200; --goink: #fff; --second: #fff; --secondink: #0a2350; --line: rgba(10,35,80,.28); --accent: #d23a00; --alerte: #8f1a00; }
-[data-menu=violette] { --menu: #9c55ff; --menuink: #1c0640; --go: #ffe14a; --goink: #220a4a; --second: #fff; --secondink: #220a4a; --line: rgba(34,10,74,.3); --accent: #ffe14a; --alerte: #4a0020; }
+[data-menu=cobalt] { --menu: #1d4ed8; --menuink: #fff; --go: #fff; --goink: #1d4ed8; --second: #0d2a80; --secondink: #fff; --line: rgba(255,255,255,.32); --accent: #fff; --alerte: #fff; }
+[data-menu=foret] { --menu: #0f6b43; --menuink: #fff; --go: #fff; --goink: #0f6b43; --second: #073d26; --secondink: #fff; --line: rgba(255,255,255,.32); --accent: #fff; --alerte: #fff; }
+[data-menu=prune] { --menu: #6d1f8f; --menuink: #fff; --go: #fff; --goink: #6d1f8f; --second: #3f0c58; --secondink: #fff; --line: rgba(255,255,255,.32); --accent: #fff; --alerte: #fff; }
+[data-menu=lagon] { --menu: #19c7c2; --menuink: #04302f; --go: #04302f; --goink: #fff; --second: #fff; --secondink: #04302f; --line: rgba(4,48,47,.28); --accent: #04302f; --alerte: #04302f; }
+[data-menu=soleil] { --menu: #ffc62e; --menuink: #3b2600; --go: #7a4300; --goink: #fff; --second: #fff; --secondink: #3b2600; --line: rgba(59,38,0,.26); --accent: #7a4300; --alerte: #5c3000; }
+[data-menu=mandarine] { --menu: #cf4500; --menuink: #fff; --go: #fff; --goink: #cf4500; --second: #7a2600; --secondink: #fff; --line: rgba(255,255,255,.32); --accent: #fff; --alerte: #fff; }
+[data-menu=flamant] { --menu: #d81b72; --menuink: #fff; --go: #fff; --goink: #d81b72; --second: #7d0a3f; --secondink: #fff; --line: rgba(255,255,255,.32); --accent: #fff; --alerte: #fff; }
+[data-menu=pomme] { --menu: #24801c; --menuink: #fff; --go: #fff; --goink: #24801c; --second: #0d4513; --secondink: #fff; --line: rgba(255,255,255,.32); --accent: #fff; --alerte: #fff; }
+[data-menu=azur] { --menu: #0b70cc; --menuink: #fff; --go: #fff; --goink: #0b70cc; --second: #083a7d; --secondink: #fff; --line: rgba(255,255,255,.32); --accent: #fff; --alerte: #fff; }
+[data-menu=violette] { --menu: #7a35e8; --menuink: #fff; --go: #fff; --goink: #7a35e8; --second: #3b0d86; --secondink: #fff; --line: rgba(255,255,255,.32); --accent: #fff; --alerte: #fff; }
 /* iOS teinte le haut de l'écran avec la couleur du fond : elle suit l'écran affiché. */
 body { background: var(--menu); } body:has(#sheet:not([hidden]) > .rouge) { background: #d9140b; }
 .sheet, .page, .page::before { background: var(--menu); color: var(--menuink); }

@@ -145,7 +145,7 @@ name,latitude,longitude,note
 
 The app shows the emoji, the name and the short line after the "·" dot. If you import another file later, it adds to your list and your progress stays.
 
-To remove a place, open it from "My places" and tap "Delete". To remove several at once, tap "Select" at the top of the list. Kocchi! shows your new score and asks before deleting, and you can undo right after. A deleted place comes back if you import a file that contains it.
+To remove a place, open it from "My places" and tap "Delete". To remove several at once, tap "Select" at the top of the list, then tap their boxes or slide your finger down over them: near the bottom of the screen, the list moves on by itself. You can also hold any row for a moment, then slide. Kocchi! shows your new score and asks before deleting, and you can undo right after. A deleted place comes back if you import a file that contains it.
 
 </details>
 
